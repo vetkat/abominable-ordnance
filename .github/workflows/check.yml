@@ -13,11 +13,16 @@ on:
 permissions:
   contents: read
 
-# A new push to a PR cancels the run that it replaces. Runs on main and
-# release runs never cancel each other: each one checks a different commit.
+# A new push to a PR cancels the run that it replaces: the old run checks
+# an old commit, whose result no longer counts. A label or description
+# change keeps the commit, so it waits for the running check instead. A
+# cancelled run would leave a failed all-checks on the commit that counts,
+# and GitHub kept such a PR blocked after its checks passed (PR #67).
+# Runs on main and release runs never cancel each other: each one checks a
+# different commit.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}
 
 jobs:
   text:
