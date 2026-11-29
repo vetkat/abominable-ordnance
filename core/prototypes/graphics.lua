@@ -171,6 +171,22 @@ function Graphics.launcher(size)
   return { layers = { turret_layer("rocket-turret-attack.png", k), shadow } }
 end
 
+-- A sound from sound/<folder>/. With count 1 it is the file <stem>.ogg.
+-- With more, it is the variations <stem>-1.ogg to <stem>-<count>.ogg, and
+-- the game picks one at random. Each variation carries the volume, because
+-- the game ignores a volume beside variations.
+function Graphics.sound(folder, stem, count, volume)
+  local dir = MOD .. "sound/" .. folder .. "/"
+  if count == 1 then
+    return { filename = dir .. stem .. ".ogg", volume = volume }
+  end
+  local variations = {}
+  for i = 1, count do
+    variations[i] = { filename = dir .. stem .. "-" .. i .. ".ogg", volume = volume }
+  end
+  return { variations = variations }
+end
+
 function Graphics.chamber_sound()
   local dir = MOD .. "sound/loading-chamber/"
   return {

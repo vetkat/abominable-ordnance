@@ -116,4 +116,12 @@ return {
     unstable_per_minute = 0.002,
     warning_ticks = 180,
   },
+  -- The volume of each of the mod's own sounds. The maintainer tunes them
+  -- in the game against the vanilla sounds.
+  sound = {
+    machine = 0.7,
+    shot = 0.7,
+    landing = 0.7,
+    item = 0.5,
+  },
 }

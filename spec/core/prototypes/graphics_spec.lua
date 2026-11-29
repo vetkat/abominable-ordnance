@@ -1,3 +1,4 @@
+local Balance = require("core.balance")
 local Graphics = require("core.prototypes.graphics")
 local Names = require("core.names")
 local Payloads = require("core.payloads")
@@ -25,6 +26,26 @@ local function sprites(value, out)
 end
 
 describe("the graphics module", function()
+  it("builds one sound file, or variations that each carry the volume", function()
+    local dir = "__abominable-ordnance__/sound/larva-launcher/"
+    assert.are.same(
+      { filename = dir .. "launcher-shot.ogg", volume = 0.4 },
+      Graphics.sound("larva-launcher", "launcher-shot", 1, 0.4)
+    )
+    local four = Graphics.sound("larva-launcher", "launcher-shot", 4, 0.4)
+    assert.is_nil(four.volume)
+    assert.are.equal(4, #four.variations)
+    for i, v in ipairs(four.variations) do
+      assert.are.same({ filename = dir .. "launcher-shot-" .. i .. ".ogg", volume = 0.4 }, v)
+    end
+  end)
+
+  it("keeps every sound volume in Balance.sound", function()
+    for _, key in ipairs({ "machine", "shot", "landing", "item" }) do
+      assert.are.equal("number", type(Balance.sound[key]), key)
+    end
+  end)
+
   it("fits the pod to 5×5", function()
     local g = Graphics.machine("breeding-pod", 5)
     local k = 5 / 7
