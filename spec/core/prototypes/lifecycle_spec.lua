@@ -1,3 +1,4 @@
+local Common = require("core.prototypes.common")
 local Graphics = require("core.prototypes.graphics")
 local Lifecycle = require("core.prototypes.lifecycle")
 local Names = require("core.names")
@@ -57,6 +58,20 @@ describe("the lifecycle prototypes", function()
       { { icon = Graphics.tech_path("monster-husbandry.png"), icon_size = 256 } },
       tech.icons
     )
+  end)
+
+  it("give every egg and chow the sounds of its group", function()
+    local all = build(true)
+    local groups = { [Names.MONSTER_CHOW] = "chow", [Names.SPITTER_CHOW] = "chow" }
+    for _, species in ipairs(Species.ALL) do
+      groups[species.egg] = "egg"
+    end
+    for name, group in pairs(groups) do
+      local item = all["item/" .. name]
+      assert.are.same(Common.with_sounds({}, group).pick_sound, item.pick_sound, name)
+      assert.are.same(Common.with_sounds({}, group).drop_sound, item.drop_sound, name)
+      assert.are.same(item.pick_sound, item.inventory_move_sound, name)
+    end
   end)
 
   it("give each chow its own icon with no tint", function()

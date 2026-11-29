@@ -15,13 +15,13 @@ local Ordnance = {}
 local PROJECTILE_LOOKS =
   { "picture", "shadow", "chart_picture", "map_color", "height_from_ground", "rotatable" }
 
--- An item that spoils into one script effect per item. numbers has stack
--- and spoil_ticks.
-local function spoiling(name, icons, numbers, effect_id)
+-- An item that spoils into one script effect per item, with the sounds
+-- of group. numbers has stack and spoil_ticks.
+local function spoiling(name, icons, numbers, effect_id, group)
   local p = Common.item(name, icons, "intermediate-product", numbers.stack)
   p.spoil_ticks = numbers.spoil_ticks
   p.spoil_to_trigger_result = Common.spoil_trigger(effect_id, 1)
-  return p
+  return Common.with_sounds(p, group)
 end
 
 -- A recipe with one fresh result that the recycler must not undo.
@@ -44,7 +44,8 @@ local function rocket(species, payload)
     Payloads.loaded_name(species, payload),
     Graphics.loaded_larva(species, payload),
     Balance.loaded,
-    Payloads.effect_id(species, payload)
+    Payloads.effect_id(species, payload),
+    "loaded-larva"
   )
   p.type = "ammo"
   p.subgroup = "ammo"
@@ -130,7 +131,7 @@ local function incubation(space_travel)
   local recipes = {}
   for _, species in ipairs(Species.ALL) do
     local icons = Common.icon(Graphics.icon_path("larva-" .. species.name .. ".png"))
-    out[#out + 1] = spoiling(species.larva, icons, Balance.larva, species.effect_id)
+    out[#out + 1] = spoiling(species.larva, icons, Balance.larva, species.effect_id, "larva")
     recipes[#recipes + 1] = fresh_recipe(
       "ao-incubate-" .. species.name,
       Names.INCUBATION,

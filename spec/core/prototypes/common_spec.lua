@@ -1,3 +1,5 @@
+local Graphics = require("core.prototypes.graphics")
+local Balance = require("core.balance")
 local Common = require("core.prototypes.common")
 
 local function numbers()
@@ -26,6 +28,15 @@ describe("the shared prototype helpers", function()
     assert.are.equal("item", i.type)
     assert.are.equal(20, i.stack_size)
     assert.are.same(icons, i.icons)
+  end)
+
+  it("give an item the pick, move and drop sounds of its group", function()
+    local item = Common.with_sounds({ type = "item", name = "ao-x" }, "egg")
+    local pick = Graphics.sound("items", "egg-pick", 3, Balance.sound.item)
+    assert.are.same(pick, item.pick_sound)
+    assert.are.same(pick, item.inventory_move_sound)
+    assert.are.same(Graphics.sound("items", "egg-drop", 3, Balance.sound.item), item.drop_sound)
+    assert.are.equal("ao-x", item.name)
   end)
 
   it("make a disabled recipe", function()

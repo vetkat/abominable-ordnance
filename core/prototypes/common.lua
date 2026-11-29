@@ -1,5 +1,8 @@
 -- Prototype helpers that more than one builder uses. This module reads no
--- game globals: only its parameters.
+-- game globals: only its parameters and other core modules.
+local Balance = require("core.balance")
+local Graphics = require("core.prototypes.graphics")
+
 local Common = {}
 
 -- A deep copy of a value. Plain values come back as they are.
@@ -24,6 +27,18 @@ Common.SURFACE_CONDITIONS = { { property = "pressure", min = 400 } }
 -- One 64 px icon layer.
 function Common.icon(path)
   return { { icon = path, icon_size = 64 } }
+end
+
+-- item with the pick-up and drop sounds of its group (egg, larva,
+-- loaded-larva or chow). When the player moves the item in the
+-- inventory, it plays the pick-up sound. Changes item, which the caller
+-- built.
+function Common.with_sounds(item, group)
+  local volume = Balance.sound.item
+  item.pick_sound = Graphics.sound("items", group .. "-pick", 3, volume)
+  item.inventory_move_sound = Graphics.sound("items", group .. "-pick", 3, volume)
+  item.drop_sound = Graphics.sound("items", group .. "-drop", 3, volume)
+  return item
 end
 
 function Common.item(name, icons, subgroup, stack)

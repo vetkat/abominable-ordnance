@@ -95,6 +95,20 @@ describe("the stasis ward", function()
     assert.are.equal(10, warded)
   end)
 
+  it("gives every warded item the sounds of its source, and the wards none", function()
+    local all, src = build()
+    for _, name in ipairs(Stasis.lifecycle_names()) do
+      local source = src["item/" .. name] or src["ammo/" .. name]
+      local warded = all["item/" .. Stasis.warded_name(Stasis.BASE, name)]
+      assert.is_table(source.pick_sound, name)
+      for _, key in ipairs({ "pick_sound", "drop_sound", "inventory_move_sound" }) do
+        assert.are.same(source[key], warded[key], name .. " " .. key)
+        assert.are_not.equal(source[key], warded[key], name .. " " .. key)
+      end
+    end
+    assert.is_nil(all["item/" .. Stasis.BASE.name].pick_sound)
+  end)
+
   it("slows the spoil timer and keeps the item's spoil effect", function()
     local all, src = build()
     for _, name in ipairs(Stasis.lifecycle_names()) do

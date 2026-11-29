@@ -253,6 +253,10 @@ local function warded(source, kind)
   p.spoil_to_trigger_result = Common.copy(source.spoil_to_trigger_result)
   p.weight = source.weight
   p.auto_recycle = false
+  -- The same sounds as its source.
+  p.pick_sound = Common.copy(source.pick_sound)
+  p.inventory_move_sound = Common.copy(source.inventory_move_sound)
+  p.drop_sound = Common.copy(source.drop_sound)
   return p
 end
 

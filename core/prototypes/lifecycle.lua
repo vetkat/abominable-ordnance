@@ -23,7 +23,7 @@ local function egg(species)
   )
   p.spoil_ticks = Balance.egg_spoil_ticks
   p.spoil_to_trigger_result = Common.spoil_trigger(species.effect_id, Balance.hatch_ratio)
-  return p
+  return Common.with_sounds(p, "egg")
 end
 
 local function breed(species)
@@ -97,11 +97,14 @@ function Lifecycle.prototypes(opts)
   local out = { { type = "recipe-category", name = Names.CATEGORY } }
   local recipes = feed_recipes()
   for _, feed in ipairs(FEEDS) do
-    out[#out + 1] = Common.item(
-      feed.name,
-      Common.icon(Graphics.icon_path(feed.icon)),
-      "intermediate-product",
-      Balance.chow_stack
+    out[#out + 1] = Common.with_sounds(
+      Common.item(
+        feed.name,
+        Common.icon(Graphics.icon_path(feed.icon)),
+        "intermediate-product",
+        Balance.chow_stack
+      ),
+      "chow"
     )
   end
   for _, species in ipairs(Species.ALL) do

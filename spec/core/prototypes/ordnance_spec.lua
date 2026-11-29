@@ -1,3 +1,4 @@
+local Common = require("core.prototypes.common")
 local Graphics = require("core.prototypes.graphics")
 local Lifecycle = require("core.prototypes.lifecycle")
 local Names = require("core.names")
@@ -44,6 +45,22 @@ describe("the ordnance prototypes", function()
     assert.are.same(Graphics.machine_sound("incubator"), incubator.working_sound)
     assert.are.equal("ao-incubator-remnants", incubator.corpse)
     assert.are.same(Graphics.remnants("incubator"), all["corpse/ao-incubator-remnants"])
+  end)
+
+  it("give every larva and loaded larva the sounds of its group, and the casing none", function()
+    local all = build()
+    local function check(item, group)
+      assert.are.same(Common.with_sounds({}, group).pick_sound, item.pick_sound, item.name)
+      assert.are.same(Common.with_sounds({}, group).drop_sound, item.drop_sound, item.name)
+      assert.are.same(item.pick_sound, item.inventory_move_sound, item.name)
+    end
+    for _, species in ipairs(Species.ALL) do
+      check(all["item/" .. species.larva], "larva")
+      for _, payload in ipairs(Payloads.ALL) do
+        check(all["ammo/" .. Payloads.loaded_name(species, payload)], "loaded-larva")
+      end
+    end
+    assert.is_nil(all["item/" .. Names.CASING].pick_sound)
   end)
 
   it("name no vanilla corpse", function()
