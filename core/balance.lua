@@ -129,6 +129,8 @@ return {
     life_time = 3600,
     smoke_ticks = 75,
     trigger_ticks = 60,
+    -- A landing puts out the sticks and dots this close to it.
+    put_out_radius = 0.2,
   },
   -- The volume of each of the mod's own sounds. The maintainer tunes them
   -- in the game against the vanilla sounds.

@@ -20,8 +20,17 @@ local function stick(position)
   })
 end
 
+-- The entities named name, or every stick and dot, within half a tile.
+local function near(position, name)
+  return surface().find_entities_filtered({
+    name = name or { Names.FLARE, Names.FLARE_DOT },
+    position = position,
+    radius = 0.5,
+  })
+end
+
 local function count(name, position)
-  return #surface().find_entities_filtered({ name = name, position = position, radius = 0.5 })
+  return #near(position, name)
 end
 
 test("a larva flare stick makes one laser dot where it is", function()
@@ -29,17 +38,12 @@ test("a larva flare stick makes one laser dot where it is", function()
   Helpers.arena(surface(), position)
   local s = stick(position)
   assert(count(Names.FLARE_DOT, position) == 1, "no laser dot")
-  local dot = surface().find_entities_filtered({
-    name = Names.FLARE_DOT,
-    position = position,
-    radius = 0.5,
-  })[1]
+  local dot = near(position, Names.FLARE_DOT)[1]
   assert(
     dot.position.x == s.position.x and dot.position.y == s.position.y,
     "the dot is beside the stick"
   )
-  s.destroy()
-  dot.destroy()
+  Helpers.destroy_all(near(position))
 end)
 
 test("a larva rocket that lands on a flare puts out the stick and the dot", function()
@@ -90,13 +94,7 @@ test("vanilla artillery fires at neither the stick nor the dot", function()
   after_ticks(10 * 60, function()
     local fired = Helpers.ammo(vanilla) == 0
     vanilla.destroy()
-    for _, name in ipairs({ Names.FLARE, Names.FLARE_DOT }) do
-      for _, e in
-        ipairs(surface().find_entities_filtered({ name = name, position = target, radius = 0.5 }))
-      do
-        e.destroy()
-      end
-    end
+    Helpers.destroy_all(near(target))
     assert(not fired, "vanilla artillery fired at a larva flare")
   end)
 end)

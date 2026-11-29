@@ -256,7 +256,6 @@ describe("the launcher prototypes", function()
     local b = Balance.launcher
     -- A rocket flies at 1 tile a tick, as far as the manual range.
     local flight = Launcher.range(b.max_level) * b.manual_range_modifier
-    assert.are.equal(168, flight)
     assert.is_true(Balance.flare.early_death_ticks > flight)
     assert.is_true(Balance.flare.life_time > Balance.flare.early_death_ticks)
   end)

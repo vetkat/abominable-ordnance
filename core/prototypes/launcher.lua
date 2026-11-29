@@ -136,24 +136,31 @@ local function launcher_kit()
   return item, recipe
 end
 
+-- What the stick and the dot share: the vanilla flare's kept fields, the
+-- remote's icon, one shot, the start speed and the life_time.
+local function flare_base(looks, name, shot_category)
+  local p = Common.pick(looks, FLARE_LOOKS)
+  p.type = "artillery-flare"
+  p.name = name
+  p.icons = remote_icons()
+  p.shot_category = shot_category
+  p.hidden = true
+  p.shots_per_flare = 1
+  p.initial_vertical_speed = Balance.flare.initial_vertical_speed
+  p.life_time = Balance.flare.life_time
+  return p
+end
+
 -- The larva flare stick. Only larva launchers fire at it. It falls onto
 -- the target, where it makes the laser dot and clinks. While it burns, it
 -- puffs smoke and hisses once a second: each puff and hiss outlasts the
 -- second, so they overlap into a steady trail and hiss.
 local function flare(looks)
   local f = Balance.flare
-  local p = Common.pick(looks, FLARE_LOOKS)
-  p.type = "artillery-flare"
-  p.name = Names.FLARE
-  p.icons = remote_icons()
-  p.shot_category = Names.AMMO
-  p.hidden = true
+  local p = flare_base(looks, Names.FLARE, Names.AMMO)
   p.pictures, p.shadows = Graphics.flare_stick()
   p.initial_height = f.initial_height
-  p.initial_vertical_speed = f.initial_vertical_speed
   p.early_death_ticks = f.early_death_ticks
-  p.life_time = f.life_time
-  p.shots_per_flare = 1
   p.created_effect = {
     type = "direct",
     action_delivery = {
@@ -190,17 +197,9 @@ end
 -- The map shows only the stick's marker. It goes out with the stick, at
 -- the same life_time, or when the rocket lands (control.lua).
 local function dot(looks)
-  local p = Common.pick(looks, FLARE_LOOKS)
-  p.type = "artillery-flare"
-  p.name = Names.FLARE_DOT
-  p.icons = remote_icons()
-  p.shot_category = Names.NO_SHOT
-  p.hidden = true
+  local p = flare_base(looks, Names.FLARE_DOT, Names.NO_SHOT)
   p.pictures = Graphics.flare_dot()
   p.initial_height = 0
-  p.initial_vertical_speed = 0
-  p.life_time = Balance.flare.life_time
-  p.shots_per_flare = 1
   p.map_color = { r = 1, g = 0, b = 0, a = 0 }
   return p
 end

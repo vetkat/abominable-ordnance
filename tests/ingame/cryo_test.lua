@@ -252,14 +252,6 @@ local function aquilo(x, y)
   return on
 end
 
-local function destroy_all(entities)
-  for _, entity in ipairs(entities) do
-    if entity.valid then
-      entity.destroy()
-    end
-  end
-end
-
 -- Calls fn once the plant is no longer frozen, within tries seconds. When
 -- the plant stays frozen, it destroys the entities in cleanup first, so
 -- the failure leaves nothing behind.
@@ -268,7 +260,7 @@ local function once_warm(plant, tries, cleanup, fn)
     return fn()
   end
   if tries <= 0 then
-    destroy_all(cleanup)
+    Helpers.destroy_all(cleanup)
     error("the cryogenic plant stayed frozen")
   end
   after_ticks(60, function()
@@ -286,7 +278,7 @@ test("a heated cryogenic plant on Aquilo makes a cryo ward and stays unfrozen", 
     plant.insert({ name = "lithium-plate", count = 2 })
     local poured = plant.insert_fluid({ name = "fluoroketone-cold", amount = 10 })
     if poured ~= 10 then
-      destroy_all({ plant, tower })
+      Helpers.destroy_all({ plant, tower })
       error("poured " .. poured .. " cold fluoroketone")
     end
     after_ticks(300, function()
@@ -296,7 +288,7 @@ test("a heated cryogenic plant on Aquilo makes a cryo ward and stays unfrozen", 
       -- still warm after the same window got its heat from the tower.
       after_ticks(300, function()
         local frozen = plant.frozen
-        destroy_all({ plant, tower })
+        Helpers.destroy_all({ plant, tower })
         assert(wards == 1, wards .. " cryo wards")
         assert(hot >= 4.99, hot .. " hot fluoroketone back")
         assert(not frozen, "the heated plant froze")
