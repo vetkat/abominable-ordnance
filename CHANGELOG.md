@@ -15,6 +15,14 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   casing, and for five technologies. A loaded larva shows a rocket in the
   colour of its species, with its payload in the corner.
 - The loading chamber has its own sound.
+- The breeding pod and the incubator have their own working and idle
+  sounds, and all three machines leave their own rubble.
+- Own icons for monster chow, spitter chow and the larva targeting
+  remote. The larva flare uses the remote's icon.
+- Eggs, larvae, loaded larvae and chow have their own pick-up and drop
+  sounds. A warded item sounds like its source.
+- The larva launcher has its own shot, and a larva rocket lands with a
+  wet splat.
 - An empty mod that loads in Factorio 2.1, with and without Space Age.
 - In-game smoke tests that run in the headless server.
 - Biter and spitter eggs, monster chow, spitter chow and the breeding

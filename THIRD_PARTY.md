@@ -82,8 +82,7 @@
 
 ## Machine sounds (breeding pod and incubator)
 
-- Files: `sound/breeding-pod/` and `sound/incubator/`. Until the code uses
-  them, they wait in `art/waiting/sound/`.
+- Files: `sound/breeding-pod/` and `sound/incubator/`.
 - Source: recordings from Freesound (<https://freesound.org>), listed
   below with their authors and licences.
 - Licences: CC0 1.0 (<https://creativecommons.org/publicdomain/zero/1.0/>),
@@ -122,8 +121,7 @@
 
 ## Larva launcher sounds (shot and landing)
 
-- Files: `sound/larva-launcher/`. Until the code uses them, they wait in
-  `art/waiting/sound/larva-launcher/`.
+- Files: `sound/larva-launcher/`.
 - Source: recordings from Freesound (<https://freesound.org>), listed
   below with their authors and licences.
 - Licences: CC0 1.0, CC BY 3.0 and CC BY 4.0, as each line says. The
@@ -228,8 +226,7 @@
 
 ## Item sounds (eggs, larvae, loaded larvae, chow)
 
-- Files: `sound/items/`. Until the code uses them, they wait in
-  `art/waiting/sound/items/`.
+- Files: `sound/items/`.
 - Source: recordings from Freesound (<https://freesound.org>), listed
   below with their authors and licences.
 - Licences: CC0 1.0 and CC BY 4.0, as each line says. The machine sounds

@@ -138,8 +138,8 @@ recordings (CC0 and CC BY):
 
 Each machine has a working loop and a quieter idle loop, as the loading
 chamber has. The working loops are at -30 LUFS and the idle loops at
--36 LUFS, the same as the loading chamber's sounds. The files wait in
-`waiting/sound/` until the code uses them.
+-36 LUFS, the same as the loading chamber's sounds. The files are in
+`sound/breeding-pod/` and `sound/incubator/`.
 
 `scripts/audio/collect.py` searches Freesound for candidates.
 `scripts/audio/build_real.py` builds the loops: `pod_a`, `pod_a_idle`,
@@ -159,7 +159,7 @@ four at random each time.
 - **Landing** (about half a second): one heavy, wet impact with a splat.
   It plays where the larva lands, before the payload goes off.
 
-The files wait in `waiting/sound/larva-launcher/`. The shots are at
+The files are in `sound/larva-launcher/`. The shots are at
 about -13 dBFS and the landings at about -16 dBFS over their loudest
 0.4 seconds, with peaks at -1 dB. Set the final volume in the game,
 against the vanilla artillery.
@@ -199,8 +199,8 @@ moves an item inside the inventory, the item plays its pick-up sound.
 | Monster chow and spitter chow | a moist scoop | a sloppy plop |
 
 The files are `<group>-pick-<n>.ogg` and `<group>-drop-<n>.ogg`, with the
-groups `egg`, `larva`, `loaded-larva` and `chow`. They wait in
-`waiting/sound/items/`. They are short (0.1 to 0.3 seconds) and quiet:
+groups `egg`, `larva`, `loaded-larva` and `chow`. They are in
+`sound/items/`. They are short (0.1 to 0.3 seconds) and quiet:
 the loudest 0.1 seconds of each is at -20 dBFS.
 `scripts/audio/build_item_sounds.py` makes them.
 
