@@ -156,12 +156,14 @@ describe("the launcher prototypes", function()
     assert.are.equal(8, a.min_range)
   end)
 
-  it("keep the sound and the muzzle of the vanilla cannon on the gun", function()
-    local opts = Stubs.launcher_opts()
+  it("give every gun the launcher's own shot and the muzzle of the vanilla cannon", function()
+    local opts = Stubs.launcher_opts(Launcher.levels())
     local all = Stubs.by_name(LauncherPrototypes.prototypes(opts))
+    local shot = Graphics.sound("larva-launcher", "launcher-shot", 4, Balance.sound.shot)
+    for _, level in ipairs(opts.levels) do
+      assert.are.same(shot, all["gun/" .. Launcher.gun(level)].attack_parameters.sound, level)
+    end
     local a = all["gun/ao-larva-launcher-gun-0"].attack_parameters
-    assert.are.same(opts.cannon.sound, a.sound)
-    assert.are_not.equal(opts.cannon.sound, a.sound)
     assert.are.same(opts.cannon.projectile_center, a.projectile_center)
     assert.are.same(opts.cannon.projectile_creation_parameters, a.projectile_creation_parameters)
     assert.are.equal(1.6, a.projectile_creation_distance)

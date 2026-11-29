@@ -43,9 +43,8 @@ local TURRET_LOOKS = {
   "damaged_trigger_effect",
 }
 -- The vanilla cannon's attack fields the hidden gun copies, so that a
--- shot sounds and looks like an artillery shot.
+-- shot leaves the barrel where an artillery shot does.
 local CANNON_LOOKS = {
-  "sound",
   "projectile_center",
   "projectile_creation_parameters",
   "projectile_creation_distance",
@@ -93,6 +92,7 @@ local function gun(level, cannon)
   local a = Common.pick(cannon, CANNON_LOOKS)
   a.type = "projectile"
   a.ammo_category = Names.AMMO
+  a.sound = Graphics.sound("larva-launcher", "launcher-shot", 4, Balance.sound.shot)
   a.cooldown = b.cooldown
   a.range = Launcher.range(level)
   a.min_range = b.min_range
