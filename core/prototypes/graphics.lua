@@ -206,13 +206,90 @@ function Graphics.sound(folder, stem, count, volume)
   return { variations = variations }
 end
 
+-- The larva flare's sheets: 128 px a tile, 16 frames, 4 a line. The
+-- shifts come from art/README.md, in tiles.
+local FLARE = ENTITY .. "larva-flare/"
+local STICK_SHIFT = { 0, -0.28125 }
+
+local function flare_sheet(file, px_w, px_h, shift)
+  return {
+    filename = FLARE .. file,
+    width = px_w,
+    height = px_h,
+    frame_count = 16,
+    line_length = 4,
+    animation_speed = 0.5,
+    scale = 0.25,
+    shift = shift or { 0, 0 },
+  }
+end
+
+-- A sheet that glows and adds its light to what lies under it.
+local function glow(s)
+  s.draw_as_glow = true
+  s.blend_mode = "additive"
+  return s
+end
+
+local function light(s)
+  s.draw_as_light = true
+  return s
+end
+
+-- The flare stick: three variations, each with its stick, glow and light,
+-- and one shadow for each.
+function Graphics.flare_stick()
+  local pictures, shadows = {}, {}
+  for i = 1, 3 do
+    local stem = "larva-flare-lure-" .. i
+    pictures[i] = {
+      layers = {
+        flare_sheet(stem .. ".png", 64, 96, STICK_SHIFT),
+        glow(flare_sheet(stem .. "-glow.png", 64, 96, STICK_SHIFT)),
+        light(flare_sheet("larva-flare-lure-light.png", 384, 384)),
+      },
+    }
+    local shadow = flare_sheet(stem .. "-shadow.png", 128, 96, { 0.25, STICK_SHIFT[2] })
+    shadow.draw_as_shadow = true
+    shadows[i] = shadow
+  end
+  return pictures, shadows
+end
+
+-- The laser dot: the scorch on the ground, the stick's glow on the
+-- ground, the red dot and its light.
+function Graphics.flare_dot()
+  return {
+    {
+      layers = {
+        flare_sheet("larva-flare-dot-scorch.png", 64, 64),
+        glow(flare_sheet("larva-flare-lure-ground-glow.png", 384, 384)),
+        glow(flare_sheet("larva-flare-dot.png", 64, 64)),
+        light(flare_sheet("larva-flare-dot-light.png", 128, 128)),
+      },
+    },
+  }
+end
+
+-- The puff of smoke that the burning stick leaves.
+function Graphics.flare_smoke()
+  return flare_sheet("larva-flare-smoke.png", 64, 64)
+end
+
+-- sound, which the caller built, capped at max copies at the same time.
+-- Sounds still playing count too, so the cap also holds when the copies
+-- start a few ticks apart. The game drops the copies above max.
+function Graphics.capped(sound, max)
+  sound.aggregation = { max_count = max, remove = true, count_already_playing = true }
+  return sound
+end
+
 -- The four landings of a larva rocket. At most three landings play at
 -- the same time, also when the rockets of a volley land a few ticks
 -- apart. The game drops the landings above three.
 function Graphics.landing_sound()
   local s = Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing)
-  s.aggregation = { max_count = 3, remove = true, count_already_playing = true }
-  return s
+  return Graphics.capped(s, 3)
 end
 
 -- The sound fields of an item.

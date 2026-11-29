@@ -50,6 +50,12 @@ describe("the graphics module", function()
     assert.are.same({ max_count = 3, remove = true, count_already_playing = true }, s.aggregation)
   end)
 
+  it("caps a sound at a number of copies, counting the ones still playing", function()
+    local s = Graphics.capped({ filename = "x.ogg" }, 2)
+    assert.are.same({ max_count = 2, remove = true, count_already_playing = true }, s.aggregation)
+    assert.are.equal("x.ogg", s.filename)
+  end)
+
   it("gives an item the pick, move and drop sounds of its group", function()
     local item = Graphics.with_sounds({ type = "item", name = "ao-x" }, "egg")
     local pick = Graphics.sound("items", "egg-pick", 3, Balance.sound.item)

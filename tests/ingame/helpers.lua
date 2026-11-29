@@ -165,4 +165,13 @@ function Helpers.loaded_entry(surface, position, item, after)
   end)
 end
 
+-- Destroys each entity of a list that is still valid.
+function Helpers.destroy_all(entities)
+  for _, entity in ipairs(entities) do
+    if entity.valid then
+      entity.destroy()
+    end
+  end
+end
+
 return Helpers

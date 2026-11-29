@@ -17,6 +17,11 @@ return {
   CASING = "ao-larva-rocket-casing",
   REMOTE = "ao-larva-targeting-remote",
   FLARE = "ao-larva-flare",
+  -- The laser dot under the flare stick. No turret fires at it.
+  FLARE_DOT = "ao-larva-flare-dot",
+  FLARE_SMOKE = "ao-larva-flare-smoke",
+  -- An ammo category that no ammo uses, so no turret fires at the dot.
+  NO_SHOT = "ao-no-shot",
   ROCKETS_TECH = "ao-larva-rockets",
   SPEED_TECH = "ao-larva-launcher-speed-",
   RANGE_TECH = "ao-larva-launcher-range-",
@@ -32,6 +37,11 @@ return {
   CRYO_PACK = "ao-cryo-ward-",
   CRYO_UNPACK = "ao-cryo-unward-",
   FERAL = "ao-feral",
+  -- The sounds the script plays.
+  EGG_HATCH = "ao-egg-hatch",
+  LARVA_BURST = "ao-larva-burst",
+  FERAL_STING = "ao-feral-sting",
+  REMOTE_CLICK = "ao-larva-remote-click",
   CLOUD = "ao-poison-cloud",
   POOL = "ao-acid-pool",
   PUDDLE = "ao-acid-puddle",

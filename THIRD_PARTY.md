@@ -179,15 +179,16 @@
 
 ## Larva flare sounds (remote click, flare landing, burning hiss)
 
-- Files: `sound/larva-flare/`. Until the code uses them, they wait in
-  `art/waiting/sound/larva-flare/`.
+- Files: `sound/larva-flare/`.
 - Source: recordings from Freesound (<https://freesound.org>), listed
   below with their authors and licences.
 - Licences: CC0 1.0 and CC BY 4.0, as each line says. The machine sounds
   section links the licence texts.
 - Changes: we cut, filtered, pitched and layered the recordings into four
   clicks, four landings and four pieces of hiss.
-  `art/scripts/audio/build_flare_sounds.py` makes them.
+  `art/scripts/audio/build_flare_sounds.py` makes them. Then we put
+  0.45 seconds of silence before each landing with ffmpeg
+  (`adelay=450`), so the clink comes when the falling stick lands.
 
 - [pen2.wav](https://freesound.org/people/yaron_elh/sounds/85066/) by yaron_elh,
   CC0 1.0
@@ -277,8 +278,7 @@
 
 ## Sounds of monsters coming out (egg hatch, larva burst)
 
-- Files: `sound/hatching/`. Until the code uses them, they wait in
-  `art/waiting/sound/hatching/`.
+- Files: `sound/hatching/`.
 - Source: recordings from Freesound (<https://freesound.org>), listed
   below with their authors and licences.
 - Licences: CC0 1.0 and CC BY 4.0, as each line says. The machine sounds
@@ -318,8 +318,7 @@
 
 ## Feral sounds (shared warning, biter, spitter)
 
-- Files: `sound/feral/`. Until the code uses them, they wait in
-  `art/waiting/sound/feral/`.
+- Files: `sound/feral/`.
 - Source: recordings from Freesound (<https://freesound.org>), listed
   below with their authors and licences. They are animal recordings, with
   no human voices.

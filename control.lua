@@ -121,6 +121,12 @@ local function load_monster(monster, payload)
   script.register_on_object_destroyed(monster)
 end
 
+-- Plays the sound path where a monster appeared. Every player on the
+-- surface can hear it, and it fades with the distance from that spot.
+local function play_at(monster, path)
+  monster.surface.play_sound({ path = path, position = monster.position })
+end
+
 -- The landing blast. It follows the rocket's payload: the payload's
 -- targets and damage type, with the slice 3 amount and radius. The
 -- launcher's force deals it and the launcher is the cause, so kills
@@ -138,6 +144,22 @@ local function blast(surface, position, launcher, payload)
   })
 end
 
+-- A larva rocket lands on its flare, so the stick and its dot go out.
+-- The rocket lands exactly on its target, where the stick and the dot
+-- share one spot. Flares thrown closer together than the radius go out
+-- together, which the design accepts.
+local function put_out(surface, position)
+  for _, flare in
+    ipairs(surface.find_entities_filtered({
+      name = { Names.FLARE, Names.FLARE_DOT },
+      position = position,
+      radius = Balance.flare.put_out_radius,
+    }))
+  do
+    flare.destroy()
+  end
+end
+
 -- A larva rocket lands. The blast goes first, then the loaded monster
 -- takes the nearest free spot, so the blast can't hurt it. With no free
 -- spot, for example in water, the payload goes off where the rocket
@@ -149,16 +171,22 @@ local function land(event, species, payload)
   if not surface or not position or surface.platform then
     return
   end
+  put_out(surface, position)
   blast(surface, position, event.source_entity, payload)
   local monster = spawn(surface, position, species.units, Names.TAMED)
   if monster then
     load_monster(monster, payload)
+    play_at(monster, Names.LARVA_BURST)
     return
   end
   -- No free spot, for example water: the payload goes off through the
   -- queue, as the death effect of the monster that could not appear.
   Damage.queue(surface, position, { payload.name }, Names.TAMED)
 end
+
+script.on_event(defines.events.on_player_used_capsule, function(event)
+  LauncherShell.on_capsule(event, game.get_player)
+end)
 
 script.on_event(defines.events.on_script_trigger_effect, function(event)
   local landed, landed_payload = Payloads.decode_land(event.effect_id)
@@ -178,8 +206,14 @@ script.on_event(defines.events.on_script_trigger_effect, function(event)
     return
   end
   local monster = spawn(surface, position, species.units, loaded and Names.TAMED or "enemy")
-  if monster and loaded then
+  if not monster then
+    return
+  end
+  if loaded then
     load_monster(monster, payload)
+    play_at(monster, Names.LARVA_BURST)
+  else
+    play_at(monster, Names.EGG_HATCH)
   end
 end)
 
@@ -324,6 +358,7 @@ if script.active_mods["factorio-test"] then
     "tests/ingame/ordnance_test",
     "tests/ingame/launcher_test",
     "tests/ingame/launcher_range_test",
+    "tests/ingame/flare_test",
     "tests/ingame/stasis_test",
     "tests/ingame/cryo_test",
     "tests/ingame/feral_test",

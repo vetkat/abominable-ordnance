@@ -49,20 +49,13 @@ local CANNON_LOOKS = {
   "projectile_creation_parameters",
   "projectile_creation_distance",
 }
+-- The vanilla flare's fields that the larva flare keeps. The mod sets its
+-- own pictures, sounds and times.
 local FLARE_LOOKS = {
-  "pictures",
-  "shadows",
-  "life_time",
   "map_color",
-  "initial_height",
-  "initial_vertical_speed",
   "initial_frame_speed",
-  "shots_per_flare",
-  "early_death_ticks",
   "render_layer",
   "render_layer_when_on_ground",
-  "regular_trigger_effect",
-  "regular_trigger_effect_frequency",
   "movement_modifier",
   "movement_modifier_when_on_ground",
   "creation_shift",
@@ -143,16 +136,91 @@ local function launcher_kit()
   return item, recipe
 end
 
--- The larva flare. It looks like the vanilla flare, and only larva
--- launchers fire at it.
-local function flare(looks)
+-- What the stick and the dot share: the vanilla flare's kept fields, the
+-- remote's icon, one shot, the start speed and the life_time.
+local function flare_base(looks, name, shot_category)
   local p = Common.pick(looks, FLARE_LOOKS)
   p.type = "artillery-flare"
-  p.name = Names.FLARE
+  p.name = name
   p.icons = remote_icons()
-  p.shot_category = Names.AMMO
+  p.shot_category = shot_category
   p.hidden = true
+  p.shots_per_flare = 1
+  p.initial_vertical_speed = Balance.flare.initial_vertical_speed
+  p.life_time = Balance.flare.life_time
   return p
+end
+
+-- The larva flare stick. Only larva launchers fire at it. It falls onto
+-- the target, where it makes the laser dot and clinks. While it burns, it
+-- puffs smoke and hisses once a second: each puff and hiss outlasts the
+-- second, so they overlap into a steady trail and hiss.
+local function flare(looks)
+  local f = Balance.flare
+  local p = flare_base(looks, Names.FLARE, Names.AMMO)
+  p.pictures, p.shadows = Graphics.flare_stick()
+  p.initial_height = f.initial_height
+  p.early_death_ticks = f.early_death_ticks
+  p.created_effect = {
+    type = "direct",
+    action_delivery = {
+      type = "instant",
+      target_effects = {
+        { type = "create-entity", entity_name = Names.FLARE_DOT },
+        {
+          type = "play-sound",
+          sound = Graphics.sound(
+            "larva-flare",
+            "larva-flare-landing",
+            4,
+            Balance.sound.flare_landing
+          ),
+        },
+      },
+    },
+  }
+  p.regular_trigger_effect_frequency = f.trigger_ticks
+  p.regular_trigger_effect = {
+    {
+      type = "create-trivial-smoke",
+      smoke_name = Names.FLARE_SMOKE,
+      initial_height = f.smoke_height,
+    },
+    {
+      type = "play-sound",
+      sound = Graphics.capped(
+        Graphics.sound("larva-flare", "larva-flare-hiss", 4, Balance.sound.hiss),
+        3
+      ),
+    },
+  }
+  return p
+end
+
+-- The laser dot on the target. It never moves, and no turret fires at it.
+-- The map shows only the stick's marker. It goes out with the stick, at
+-- the same life_time, or when the rocket lands (control.lua).
+local function dot(looks)
+  local p = flare_base(looks, Names.FLARE_DOT, Names.NO_SHOT)
+  p.pictures = Graphics.flare_dot()
+  p.initial_height = 0
+  p.map_color = { r = 1, g = 0, b = 0, a = 0 }
+  return p
+end
+
+-- A puff of the stick's smoke.
+local function smoke()
+  local f = Balance.flare
+  return {
+    type = "trivial-smoke",
+    name = Names.FLARE_SMOKE,
+    animation = Graphics.flare_smoke(),
+    duration = f.smoke_ticks,
+    fade_away_duration = math.floor(f.smoke_ticks / 2),
+    affected_by_wind = true,
+    start_scale = 0.5,
+    end_scale = 1.5,
+  }
 end
 
 local function remote_kit(looks)
@@ -224,14 +292,17 @@ end
 -- The option levels lists the launcher levels to build. The option
 -- space_travel is true when the game has space travel.
 function LauncherPrototypes.prototypes(opts)
-  local out = {}
+  local out = { { type = "ammo-category", name = Names.NO_SHOT, hidden = true } }
   for _, level in ipairs(opts.levels) do
     out[#out + 1] = gun(level, opts.cannon)
     out[#out + 1] = turret(level, opts.turret, opts.space_travel)
   end
   local item, recipe = launcher_kit()
   local kit, kit_recipe = remote_kit(opts.remote)
-  Common.append(out, { item, recipe, flare(opts.flare), kit, kit_recipe, rockets_tech() })
+  Common.append(
+    out,
+    { item, recipe, flare(opts.flare), dot(opts.flare), smoke(), kit, kit_recipe, rockets_tech() }
+  )
   local speed = {
     { type = "gun-speed", ammo_category = Names.AMMO, modifier = Balance.upgrade_research.speed },
   }

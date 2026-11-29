@@ -7,6 +7,7 @@
 -- break the load. A mod that does so in its own data-final-fixes.lua and
 -- loads after this one still can.
 local LauncherPrototypes = require("core.prototypes.launcher")
+local Names = require("core.names")
 local Ordnance = require("core.prototypes.ordnance")
 
 local function raw(kind, name)
@@ -46,4 +47,11 @@ local category = LauncherPrototypes.vanilla_flare_category(
 )
 if category then
   vanilla_flare.shot_category = category
+end
+
+-- No turret may fire at the larva flare's laser dot, also when another
+-- mod cleared or changed the categories of every flare.
+local dot = raw("artillery-flare", Names.FLARE_DOT)
+if dot then
+  dot.shot_category = Names.NO_SHOT
 end

@@ -99,8 +99,7 @@ chose version 3 of these three:
    behind it.
 
 The flare keeps burning until the loaded rocket lands on it. The sheets
-wait in `waiting/entity/larva-flare/` until the code uses them. Version 3
-uses all of them.
+are in `graphics/entity/larva-flare/`. Version 3 uses all of them.
 
 All sheets are 128 px per tile, for scale 0.25. Each has 16 frames,
 4 per line. A shift is in tiles at 128 px per tile.
@@ -182,7 +181,9 @@ and the code picks one at random.
   into one steady hiss, within about 3 dB. The hiss ends about a second
   after the last piece starts, so it stops soon after the larva lands.
 
-The files wait in `waiting/sound/larva-flare/`.
+The files are in `sound/larva-flare/`. Each flare landing there starts
+with 0.45 seconds of silence (ffmpeg `adelay=450`), the 27 ticks that the
+stick takes to fall, so the clink comes when it lands.
 `scripts/audio/build_flare_sounds.py` makes them.
 
 ## Item sounds
@@ -216,7 +217,7 @@ the code picks one at random.
   lands and the loaded monster comes out. A flesh tear, a gush and a
   squelch. It plays just after the landing splat.
 
-The files wait in `waiting/sound/hatching/`.
+The files are in `sound/hatching/`.
 `scripts/audio/build_hatch_sounds.py` makes them.
 
 ## Feral sounds
@@ -234,7 +235,7 @@ code picks one at random.
 - **Spitter** (`feral-spitter-*.ogg`, about 1.4 seconds): an angry hiss
   with a hissing attack and a wet gurgle.
 
-The files wait in `waiting/sound/feral/`.
+The files are in `sound/feral/`.
 `scripts/audio/build_feral_sounds.py` makes them.
 
 ## Sounds still to make

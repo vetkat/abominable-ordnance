@@ -1,5 +1,6 @@
 local Damage = require("shell.damage")
 local Helpers = require("__abominable-ordnance__/tests/ingame/helpers")
+local LauncherShell = require("shell.launcher")
 local Names = require("core.names")
 
 local surface = function()
@@ -367,8 +368,18 @@ end
 -- failed assert cannot leave a flare or a turret for the next test.
 local function settle(larva, vanilla, lit)
   local larva_fired, vanilla_fired = Helpers.ammo(larva) == 0, Helpers.ammo(vanilla) == 0
+  -- A larva flare stick also leaves its laser dot.
+  if lit.valid then
+    Helpers.destroy_all(lit.surface.find_entities_filtered({
+      name = Names.FLARE_DOT,
+      position = lit.position,
+      radius = 0.5,
+    }))
+  end
   for _, entity in pairs({ larva, vanilla, lit }) do
-    entity.destroy()
+    if entity.valid then
+      entity.destroy()
+    end
   end
   return larva_fired, vanilla_fired
 end
@@ -427,4 +438,52 @@ test("a rocket that spoils in the launcher hatches its monster beside it", funct
       math.sqrt((units[1].position.x - position[1]) ^ 2 + (units[1].position.y - position[2]) ^ 2)
     assert(distance < 8, "the monster hatched " .. distance .. " tiles away")
   end)
+end)
+
+-- A stand-in for a player that records the sounds played for it alone,
+-- and the sounds played on its surface for everyone.
+local function stand_in()
+  local calls, public = {}, {}
+  local s = surface()
+  local fake_surface = setmetatable({
+    play_sound = function(spec)
+      public[#public + 1] = spec
+    end,
+  }, { __index = s })
+  local player = {
+    surface = fake_surface,
+    position = { 3, 4 },
+    play_sound = function(spec)
+      calls[#calls + 1] = spec
+      s.play_sound(spec)
+    end,
+  }
+  return player, calls, public
+end
+
+test("the larva targeting remote clicks for its user alone", function()
+  local player, calls, public = stand_in()
+  LauncherShell.click(Names.REMOTE, player)
+  assert(#calls == 1, "no click")
+  assert(calls[1].path == Names.REMOTE_CLICK, "the wrong sound")
+  assert(calls[1].position == nil, "a click in the world")
+  assert(#public == 0, "other players hear the click")
+end)
+
+test("the capsule handler clicks for the remote's user, and for no one without a player", function()
+  local player, calls = stand_in()
+  local function get_player(index)
+    return index == 7 and player or nil
+  end
+  LauncherShell.on_capsule({ item = { name = Names.REMOTE }, player_index = 7 }, get_player)
+  assert(#calls == 1, "no click for the remote's user")
+  LauncherShell.on_capsule({ item = { name = Names.REMOTE }, player_index = 8 }, get_player)
+  assert(#calls == 1, "a click without a player")
+end)
+
+test("another capsule makes no click", function()
+  local player, calls = stand_in()
+  LauncherShell.click("grenade", player)
+  LauncherShell.click("artillery-targeting-remote", player)
+  assert(#calls == 0, "a click for another capsule")
 end)
