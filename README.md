@@ -27,16 +27,23 @@ model made, what the author did, and where every asset comes from.
 Claude app, wrote:
 
 - the code: the Lua of the mod, its tests, and the build and CI tools
-- the text: the design document, the specs, the plans, the changelog and
-  this README
+- the technical text: the specs, the plans, the changelog and this
+  README
+- the first draft of the design document, which the author then edited
+  heavily
+- the names and descriptions in the game so far
 - the scripts that made the mod's own pictures and sounds (see below)
 
 Of the first 65 pull requests, 64 came from Claude Code.
 
 **What the author did.** The author had the idea for the mod, made every
-design decision, and chose each picture and sound from the options a
-model offered. The author set the rules that the work follows, read and
-approved the changes, and tested the mod in the game.
+design decision, and shaped the design document. The author chose each
+picture and sound from the options a model offered. The author set the
+rules that the work follows, read and approved the changes, and tested
+the mod in the game.
+
+**Creative text.** From now on, the author writes the creative text, such
+as flavour text in the game. A model may polish the wording.
 
 **Where the assets come from.**
 
