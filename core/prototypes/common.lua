@@ -21,9 +21,9 @@ end
 -- Aquilo and no platform, so the builders add them only with it.
 Common.SURFACE_CONDITIONS = { { property = "pressure", min = 400 } }
 
--- One 64 px icon layer. tint is optional.
-function Common.icon(path, tint)
-  return { { icon = path, icon_size = 64, tint = tint } }
+-- One 64 px icon layer.
+function Common.icon(path)
+  return { { icon = path, icon_size = 64 } }
 end
 
 function Common.item(name, icons, subgroup, stack)

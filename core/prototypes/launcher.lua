@@ -10,9 +10,6 @@ local Names = require("core.names")
 
 local LauncherPrototypes = {}
 
--- The tint of the remote and flare icons, which have no art of their own.
-LauncherPrototypes.TINT = { r = 0.8, g = 0.6, b = 0.45, a = 1 }
-
 local PACKS = {
   "automation-science-pack",
   "logistic-science-pack",
@@ -77,8 +74,10 @@ local FLARE_LOOKS = {
 -- only-in-cursor item would vanish when the cursor clears.
 local REMOTE_LOOKS = { "inventory_move_sound", "pick_sound", "drop_sound", "radius_color" }
 
-local function icons(path)
-  return Common.icon(path, LauncherPrototypes.TINT)
+-- The remote's icon. The flare uses it too, as the vanilla flare uses the
+-- vanilla remote's icon.
+local function remote_icons()
+  return Common.icon(Graphics.icon_path("larva-targeting-remote.png"))
 end
 
 local function launcher_icons()
@@ -150,7 +149,7 @@ local function flare(looks)
   local p = Common.pick(looks, FLARE_LOOKS)
   p.type = "artillery-flare"
   p.name = Names.FLARE
-  p.icons = icons("__base__/graphics/icons/artillery-targeting-remote.png")
+  p.icons = remote_icons()
   p.shot_category = Names.AMMO
   p.hidden = true
   return p
@@ -158,12 +157,7 @@ end
 
 local function remote_kit(looks)
   local r = Balance.targeting_remote
-  local item = Common.item(
-    Names.REMOTE,
-    icons("__base__/graphics/icons/artillery-targeting-remote.png"),
-    "defensive-structure",
-    1
-  )
+  local item = Common.item(Names.REMOTE, remote_icons(), "defensive-structure", 1)
   for k, v in pairs(Common.pick(looks, REMOTE_LOOKS)) do
     item[k] = v
   end

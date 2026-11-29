@@ -21,7 +21,7 @@ describe("the shared prototype helpers", function()
   end)
 
   it("make an item from an icons list", function()
-    local icons = Common.icon("x.png", { r = 1 })
+    local icons = Common.icon("x.png")
     local i = Common.item("ao-x", icons, "intermediate-product", 20)
     assert.are.equal("item", i.type)
     assert.are.equal(20, i.stack_size)

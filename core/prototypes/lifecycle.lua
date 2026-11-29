@@ -10,8 +10,8 @@ local Species = require("core.species")
 local Lifecycle = {}
 
 local FEEDS = {
-  { name = Names.MONSTER_CHOW, tint = { r = 0.8, g = 0.4, b = 0.3, a = 1 } },
-  { name = Names.SPITTER_CHOW, tint = { r = 0.6, g = 0.9, b = 0.3, a = 1 } },
+  { name = Names.MONSTER_CHOW, icon = "monster-chow.png" },
+  { name = Names.SPITTER_CHOW, icon = "spitter-chow.png" },
 }
 
 local function egg(species)
@@ -99,7 +99,7 @@ function Lifecycle.prototypes(opts)
   for _, feed in ipairs(FEEDS) do
     out[#out + 1] = Common.item(
       feed.name,
-      Common.icon("__base__/graphics/icons/coal.png", feed.tint),
+      Common.icon(Graphics.icon_path(feed.icon)),
       "intermediate-product",
       Balance.chow_stack
     )

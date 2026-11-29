@@ -90,12 +90,14 @@ describe("the launcher prototypes", function()
     )
   end)
 
-  it("keep the tinted vanilla icons of the remote and the flare", function()
+  it("give the remote and the flare the remote's own icon with no tint", function()
     local all = build()
     for _, key in ipairs({ "capsule/" .. Names.REMOTE, "artillery-flare/" .. Names.FLARE }) do
-      local icon = all[key].icons[1]
-      assert.are.equal("__base__/graphics/icons/artillery-targeting-remote.png", icon.icon, key)
-      assert.are.same(LauncherPrototypes.TINT, icon.tint, key)
+      assert.are.same(
+        { { icon = Graphics.icon_path("larva-targeting-remote.png"), icon_size = 64 } },
+        all[key].icons,
+        key
+      )
     end
   end)
 

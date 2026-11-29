@@ -59,10 +59,17 @@ describe("the lifecycle prototypes", function()
     )
   end)
 
-  it("keep the tinted vanilla coal for the chow", function()
-    local chow = build(false)["item/" .. Names.MONSTER_CHOW]
-    assert.are.equal("__base__/graphics/icons/coal.png", chow.icons[1].icon)
-    assert.truthy(chow.icons[1].tint)
+  it("give each chow its own icon with no tint", function()
+    local all = build(false)
+    for name, file in pairs({
+      [Names.MONSTER_CHOW] = "monster-chow.png",
+      [Names.SPITTER_CHOW] = "spitter-chow.png",
+    }) do
+      assert.are.same(
+        { { icon = Graphics.icon_path(file), icon_size = 64 } },
+        all["item/" .. name].icons
+      )
+    end
   end)
 
   it("give the pod no module or beacon effects", function()
