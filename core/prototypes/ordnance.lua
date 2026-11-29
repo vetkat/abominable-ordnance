@@ -67,9 +67,9 @@ local function rocket(species, payload)
 end
 
 -- The projectile of a larva rocket. Where it lands, it creates the
--- explosion Names.LANDING and runs the script effect of the land. The script deals the blast
--- damage, because an area trigger with force "enemy" also hurts the
--- tamed force (probe, fact 6).
+-- explosion Names.LANDING and runs the script effect Payloads.land_id.
+-- The script deals the blast damage, because an area trigger with force
+-- "enemy" also hurts the tamed force (probe, fact 6).
 local function projectile(species, payload, looks)
   local p = Common.pick(looks, PROJECTILE_LOOKS)
   p.type = "artillery-projectile"
