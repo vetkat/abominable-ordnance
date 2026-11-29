@@ -11,6 +11,8 @@ Species.ALL = {
     feed = Names.MONSTER_CHOW,
     spawner = "biter-spawner",
     effect_id = "ao-hatch-biter",
+    -- The species has its own feral voice, sound ao-feral-<name>.
+    feral_voice = true,
     larva = "ao-biter-larva",
     tint = { r = 1.00, g = 0.52, b = 0.10, a = 1 },
     -- With Space Age, the adopt recipe turns this vanilla item into the egg.
@@ -28,6 +30,7 @@ Species.ALL = {
     feed = Names.SPITTER_CHOW,
     spawner = "spitter-spawner",
     effect_id = "ao-hatch-spitter",
+    feral_voice = true,
     larva = "ao-spitter-larva",
     tint = { r = 0.45, g = 0.85, b = 0.20, a = 1 },
     units = {
@@ -55,6 +58,34 @@ end
 
 function Species.by_spawner(name)
   return find("spawner", name)
+end
+
+-- The species in all (default Species.ALL) whose units hold unit_name,
+-- or nil.
+function Species.by_unit(unit_name, all)
+  for _, species in ipairs(all or Species.ALL) do
+    for _, unit in ipairs(species.units) do
+      if unit[1] == unit_name then
+        return species
+      end
+    end
+  end
+  return nil
+end
+
+-- The sound of a species' feral voice.
+function Species.voice(species)
+  return "ao-feral-" .. species.name
+end
+
+-- The sounds that play when the unit unit_name goes feral, in order: the
+-- shared warning, then its species' voice if it has one.
+function Species.feral_sounds(unit_name, all)
+  local species = Species.by_unit(unit_name, all)
+  if species and species.feral_voice then
+    return { Names.FERAL_STING, Species.voice(species) }
+  end
+  return { Names.FERAL_STING }
 end
 
 return Species

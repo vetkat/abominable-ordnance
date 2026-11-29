@@ -32,6 +32,11 @@ return {
   CRYO_PACK = "ao-cryo-ward-",
   CRYO_UNPACK = "ao-cryo-unward-",
   FERAL = "ao-feral",
+  -- The sounds the script plays.
+  EGG_HATCH = "ao-egg-hatch",
+  LARVA_BURST = "ao-larva-burst",
+  FERAL_STING = "ao-feral-sting",
+  REMOTE_CLICK = "ao-larva-remote-click",
   CLOUD = "ao-poison-cloud",
   POOL = "ao-acid-pool",
   PUDDLE = "ao-acid-puddle",

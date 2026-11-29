@@ -1,3 +1,4 @@
+local Names = require("core.names")
 local Species = require("core.species")
 
 describe("the species table", function()
@@ -36,6 +37,33 @@ describe("the species table", function()
     assert.are.equal("biter", Species.by_spawner("biter-spawner").name)
     assert.is_nil(Species.by_effect_id("ao-probe"))
     assert.is_nil(Species.by_spawner("gleba-spawner"))
+  end)
+
+  it("finds the species of a unit, or nil", function()
+    assert.are.equal("spitter", Species.by_unit("big-spitter").name)
+    assert.are.equal("biter", Species.by_unit("small-biter").name)
+    assert.is_nil(Species.by_unit("small-worm-turret"))
+  end)
+
+  it("plays the warning and then the voice of a feral monster", function()
+    for _, species in ipairs(Species.ALL) do
+      assert.is_true(species.feral_voice, species.name)
+      for _, unit in ipairs(species.units) do
+        assert.are.same(
+          { Names.FERAL_STING, "ao-feral-" .. species.name },
+          Species.feral_sounds(unit[1])
+        )
+      end
+    end
+    assert.are.equal("ao-feral-biter", Species.voice(Species.ALL[1]))
+  end)
+
+  it("plays only the warning for a unit with no voice", function()
+    assert.are.same({ Names.FERAL_STING }, Species.feral_sounds("small-worm-turret"))
+    assert.are.same(
+      { Names.FERAL_STING },
+      Species.feral_sounds("small-biter", { { name = "biter", units = { { "small-biter" } } } })
+    )
   end)
 
   it("gives each species a larva", function()
