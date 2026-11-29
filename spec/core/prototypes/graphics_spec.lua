@@ -47,7 +47,7 @@ describe("the graphics module", function()
       Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing).variations,
       s.variations
     )
-    assert.are.same({ max_count = 3, remove = true }, s.aggregation)
+    assert.are.same({ max_count = 3, remove = true, count_already_playing = true }, s.aggregation)
   end)
 
   it("gives an item the pick, move and drop sounds of its group", function()

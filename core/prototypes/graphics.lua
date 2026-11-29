@@ -206,11 +206,12 @@ function Graphics.sound(folder, stem, count, volume)
   return { variations = variations }
 end
 
--- The four landings of a larva rocket. When many rockets land at once,
--- at most three landings play, and the oldest one stops for a new one.
+-- The four landings of a larva rocket. At most three landings play at
+-- the same time, also when the rockets of a volley land a few ticks
+-- apart. The game drops the landings above three.
 function Graphics.landing_sound()
   local s = Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing)
-  s.aggregation = { max_count = 3, remove = true }
+  s.aggregation = { max_count = 3, remove = true, count_already_playing = true }
   return s
 end
 

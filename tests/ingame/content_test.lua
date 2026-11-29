@@ -92,11 +92,12 @@ test("the machines have their new footprints", function()
   end
 end)
 
-test("the landing explosion exists, copied from the vanilla one", function()
+test("the landing explosion and the vanilla one it copies exist", function()
   local landing = prototypes.entity[Names.LANDING]
   assert(landing and landing.type == "explosion", "no landing explosion")
-  -- With the vanilla explosion present, the landing is its copy and not
-  -- the empty fallback.
+  -- The vanilla explosion exists, so data-final-fixes.lua can copy it.
+  -- The game shows no field that tells the copy from the fallback, so
+  -- the maintainer checks the picture in the game.
   assert(prototypes.entity["grenade-explosion"], "no vanilla grenade explosion")
 end)
 
