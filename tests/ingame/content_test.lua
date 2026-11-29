@@ -102,6 +102,19 @@ test("the landing explosion and the vanilla one it copies exist", function()
   assert(prototypes.entity["grenade-explosion"], "no vanilla grenade explosion")
 end)
 
+test("no turret may fire at the larva flare's laser dot", function()
+  local dot = prototypes.entity[Names.FLARE_DOT]
+  assert(dot and dot.shot_category, "no laser dot, or a dot with no category")
+  assert(
+    dot.shot_category.name == Names.NO_SHOT,
+    "the dot has the category " .. dot.shot_category.name
+  )
+  assert(
+    prototypes.entity[Names.FLARE].shot_category.name == Names.AMMO,
+    "the stick lost its category"
+  )
+end)
+
 test("every script sound loads", function()
   local sounds = Sounds.prototypes()
   assert(#sounds >= 6, "too few script sounds")
