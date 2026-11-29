@@ -1,3 +1,4 @@
+local Balance = require("core.balance")
 local Common = require("core.prototypes.common")
 local Graphics = require("core.prototypes.graphics")
 local Lifecycle = require("core.prototypes.lifecycle")
@@ -202,7 +203,7 @@ describe("the ordnance prototypes", function()
     assert.truthy(all["ammo-category/ao-larva-rocket"])
   end)
 
-  it("land with an explosion picture, then the landing effect", function()
+  it("land with the landing explosion, then the landing effect", function()
     local p = build()["artillery-projectile/ao-larva-projectile-spitter-acid"]
     assert.is_false(p.reveal_map)
     assert.is_true(p.hidden)
@@ -210,7 +211,7 @@ describe("the ordnance prototypes", function()
     local effects = p.action.action_delivery.target_effects
     -- The probe showed that an area trigger with force "enemy" also hurts
     -- the tamed force, so the script deals the blast damage instead.
-    assert.are.same({ type = "create-entity", entity_name = "grenade-explosion" }, effects[1])
+    assert.are.same({ type = "create-entity", entity_name = Names.LANDING }, effects[1])
     assert.are.same({ type = "script", effect_id = "ao-land-spitter-acid" }, effects[2])
     assert.are.equal(2, #effects)
   end)
@@ -477,6 +478,34 @@ describe("the look-alikes", function()
     assert.truthy(all["smoke-with-trigger/ao-poison-cloud"])
   end)
 
+  it("copy the vanilla explosion for the landing, with the landing sounds", function()
+    local opts = Stubs.lookalike_opts()
+    local p = build_with(opts)["explosion/" .. Names.LANDING]
+    assert.are.same(opts.explosion.animations, p.animations)
+    assert.are_not.equal(opts.explosion.animations, p.animations)
+    assert.is_true(p.hidden)
+    assert.are.same(
+      Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing),
+      p.sound
+    )
+    assert.are.equal("grenade-explosion", opts.explosion.name)
+    assert.are.same({ filename = "boom.ogg" }, opts.explosion.sound)
+  end)
+
+  it("build a landing with an empty picture when the vanilla explosion is missing", function()
+    local opts = Stubs.lookalike_opts()
+    opts.explosion = nil
+    local p = build_with(opts)["explosion/" .. Names.LANDING]
+    assert.is_true(p.hidden)
+    assert.are.same({
+      { filename = "__core__/graphics/empty.png", width = 1, height = 1, frame_count = 1 },
+    }, p.animations)
+    assert.are.same(
+      Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing),
+      p.sound
+    )
+  end)
+
   it("skip the pool when the vanilla pool has no damage per tick", function()
     local opts = Stubs.lookalike_opts()
     opts.pool.damage_per_tick = nil
@@ -489,7 +518,7 @@ describe("the look-alikes", function()
       names[#names + 1] = p.name
     end
     assert.are.same(
-      { "ao-acid-pool", "ao-acid-puddle", "ao-poison-cloud", "ao-poison-puff" },
+      { "ao-acid-pool", "ao-acid-puddle", "ao-larva-landing", "ao-poison-cloud", "ao-poison-puff" },
       names
     )
   end)

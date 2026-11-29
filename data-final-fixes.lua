@@ -24,6 +24,7 @@ local function entity_exists(name)
 end
 
 local lookalikes = Ordnance.lookalikes({
+  explosion = raw("explosion", "grenade-explosion"),
   cloud = raw("smoke-with-trigger", "poison-cloud"),
   pool = raw("fire", "acid-splash-fire-spitter-big"),
   puddle = raw("fire", "acid-splash-fire-spitter-small"),

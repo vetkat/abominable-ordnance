@@ -23,6 +23,12 @@ end
 -- puddles, which the look-alikes copy. Every entity and damage type exists.
 function Stubs.lookalike_opts()
   return {
+    explosion = {
+      type = "explosion",
+      name = "grenade-explosion",
+      animations = { { filename = "boom.png", frame_count = 16 } },
+      sound = { filename = "boom.ogg" },
+    },
     cloud = {
       type = "smoke-with-trigger",
       name = "poison-cloud",

@@ -92,6 +92,11 @@ test("the machines have their new footprints", function()
   end
 end)
 
+test("a larva rocket lands with the mod's landing explosion", function()
+  local landing = prototypes.entity[Names.LANDING]
+  assert(landing and landing.type == "explosion", "no landing explosion")
+end)
+
 test("the mod's buildings stay off Aquilo and space platforms", function()
   local space_travel = script.feature_flags["space_travel"]
   -- Space Age turns space travel on, so the flag must follow the mode.

@@ -66,8 +66,8 @@ local function rocket(species, payload)
   return p
 end
 
--- The projectile of a larva rocket. Where it lands it shows an
--- explosion and runs the landing effect. The script deals the blast
+-- The projectile of a larva rocket. Where it lands, it creates the
+-- explosion Names.LANDING and runs the script effect of the land. The script deals the blast
 -- damage, because an area trigger with force "enemy" also hurts the
 -- tamed force (probe, fact 6).
 local function projectile(species, payload, looks)
@@ -82,7 +82,7 @@ local function projectile(species, payload, looks)
     action_delivery = {
       type = "instant",
       target_effects = {
-        { type = "create-entity", entity_name = "grenade-explosion" },
+        { type = "create-entity", entity_name = Names.LANDING },
         { type = "script", effect_id = Payloads.land_id(species, payload) },
       },
     },
@@ -360,9 +360,26 @@ local function puddle(vanilla, name, lifetime, damage_exists)
   return p
 end
 
+-- The explosion where a larva rocket lands: a copy of the vanilla
+-- explosion, with the landing sounds. When another mod removed the
+-- vanilla explosion, it shows nothing and only plays the sound.
+local function landing(explosion)
+  local p = Common.copy(explosion)
+    or {
+      type = "explosion",
+      animations = {
+        { filename = "__core__/graphics/empty.png", width = 1, height = 1, frame_count = 1 },
+      },
+    }
+  p.name = Names.LANDING
+  p.hidden = true
+  p.sound = Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing)
+  return p
+end
+
 -- The look-alikes, in name order, for data-final-fixes.lua. The opts
--- hold the vanilla poison cloud and the big and small acid puddles as
--- they stand then. Any of them can be nil. The opts also hold
+-- hold the vanilla grenade explosion, poison cloud and big and small
+-- acid puddles as they stand then. Any of them can be nil. The opts also hold
 -- entity_exists(name) and damage_exists(name), which read the data
 -- stage. The trail puddle keeps the vanilla lifetime.
 function Ordnance.lookalikes(opts)
@@ -370,6 +387,7 @@ function Ordnance.lookalikes(opts)
   out[#out + 1] =
     puddle(opts.pool, Names.POOL, Balance.payload_damage.acid.ticks, opts.damage_exists)
   out[#out + 1] = puddle(opts.puddle, Names.PUDDLE, nil, opts.damage_exists)
+  out[#out + 1] = landing(opts.explosion)
   out[#out + 1] = cloud(opts.cloud, opts.entity_exists, CLOUD_SHAPE)
   out[#out + 1] = cloud(opts.cloud, opts.entity_exists, PUFF_SHAPE)
   return out
