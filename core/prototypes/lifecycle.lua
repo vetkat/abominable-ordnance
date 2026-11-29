@@ -60,9 +60,9 @@ local function feed_recipes()
   }
 end
 
--- The pod's item, recipe and machine. sound and corpse come from vanilla
--- prototypes, and either can be nil.
-local function pod(sound, corpse, space_travel)
+-- The pod's item, recipe and machine. corpse comes from a vanilla
+-- prototype and can be nil.
+local function pod(corpse, space_travel)
   local r = Balance.pod.recipe
   return Common.machine_kit({
     name = Names.POD,
@@ -70,7 +70,7 @@ local function pod(sound, corpse, space_travel)
     categories = { Names.CATEGORY },
     graphics = {
       graphics_set = Graphics.machine("breeding-pod", Graphics.SIZE["breeding-pod"]),
-      working_sound = sound,
+      working_sound = Graphics.machine_sound("breeding-pod"),
     },
     size = Graphics.SIZE["breeding-pod"],
     space_travel = space_travel,
@@ -92,9 +92,8 @@ local function adopt(species)
   }, { { type = "item", name = species.egg, amount = 1 } }))
 end
 
--- opts.pod_sound is the pod's working sound, and opts.corpse names its
--- remnants. Either can be nil. opts.space_travel is true when the game
--- has space travel.
+-- opts.corpse names the pod's remnants and can be nil. opts.space_travel
+-- is true when the game has space travel.
 -- opts.extra_unlocks names more recipes for Monster husbandry.
 function Lifecycle.prototypes(opts)
   local out = { { type = "recipe-category", name = Names.CATEGORY } }
@@ -114,7 +113,7 @@ function Lifecycle.prototypes(opts)
       recipes[#recipes + 1] = adopt(species)
     end
   end
-  local pod_item, pod_recipe, pod_machine = pod(opts.pod_sound, opts.corpse, opts.space_travel)
+  local pod_item, pod_recipe, pod_machine = pod(opts.corpse, opts.space_travel)
   out[#out + 1] = pod_item
   out[#out + 1] = pod_machine
   recipes[#recipes + 1] = pod_recipe

@@ -176,13 +176,24 @@ describe("the graphics module", function()
     assert.are.near(0.5 * 4 / 6, a.scale, EPS)
   end)
 
-  it("gives the chamber its own sound", function()
-    local s = Graphics.chamber_sound()
-    local dir = "__abominable-ordnance__/sound/loading-chamber/"
-    assert.are.equal(dir .. "simulation-chamber-working.ogg", s.sound.filename)
-    assert.are.equal(dir .. "simulation-chamber-idle.ogg", s.idle_sound.filename)
-    assert.are.equal(0.7, s.sound.volume)
-    assert.are.equal(0.7, s.idle_sound.volume)
+  it("gives each machine its own working and idle sound", function()
+    local files = {
+      ["breeding-pod"] = "breeding-pod/breeding-pod",
+      incubator = "incubator/incubator",
+      ["loading-chamber"] = "loading-chamber/simulation-chamber",
+    }
+    for name, stem in pairs(files) do
+      local s = Graphics.machine_sound(name)
+      local base = "__abominable-ordnance__/sound/" .. stem
+      assert.are.same(
+        { filename = base .. "-working.ogg", volume = Balance.sound.machine },
+        s.sound
+      )
+      assert.are.same(
+        { filename = base .. "-idle.ogg", volume = Balance.sound.machine },
+        s.idle_sound
+      )
+    end
   end)
 
   it("tints only the band and larva layers", function()

@@ -165,12 +165,6 @@ function Common.technology(spec)
   }
 end
 
--- The working sound of the vanilla assembling machine name in raw (the
--- data.raw table), or nil when another mod removed it.
-function Common.vanilla_sound(raw, name)
-  return ((raw["assembling-machine"] or {})[name] or {}).working_sound
-end
-
 -- name, when raw holds that vanilla corpse, or nil when another mod
 -- removed it.
 function Common.vanilla_corpse(raw, name)

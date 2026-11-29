@@ -2,6 +2,7 @@
 -- The values are for the size the artist drew each building at. The
 -- builders fit them to the footprint with one factor, size / drawn. This
 -- module reads no game globals: only its parameters.
+local Balance = require("core.balance")
 local Names = require("core.names")
 
 local Graphics = {}
@@ -187,11 +188,21 @@ function Graphics.sound(folder, stem, count, volume)
   return { variations = variations }
 end
 
-function Graphics.chamber_sound()
-  local dir = MOD .. "sound/loading-chamber/"
+-- The folder and file stem of each machine's sounds in sound/.
+local MACHINE_SOUNDS = {
+  ["breeding-pod"] = { "breeding-pod", "breeding-pod" },
+  incubator = { "incubator", "incubator" },
+  ["loading-chamber"] = { "loading-chamber", "simulation-chamber" },
+}
+
+-- The working_sound of a machine: its working loop and its quieter idle
+-- loop.
+function Graphics.machine_sound(name)
+  local folder, stem = MACHINE_SOUNDS[name][1], MACHINE_SOUNDS[name][2]
+  local volume = Balance.sound.machine
   return {
-    sound = { filename = dir .. "simulation-chamber-working.ogg", volume = 0.7 },
-    idle_sound = { filename = dir .. "simulation-chamber-idle.ogg", volume = 0.7 },
+    sound = Graphics.sound(folder, stem .. "-working", 1, volume),
+    idle_sound = Graphics.sound(folder, stem .. "-idle", 1, volume),
   }
 end
 

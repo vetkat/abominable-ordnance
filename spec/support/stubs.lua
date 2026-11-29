@@ -4,14 +4,12 @@ local Stubs = {}
 function Stubs.lifecycle_opts(space_age)
   return {
     space_age = space_age or false,
-    pod_sound = { sound = { filename = "hum.ogg" } },
     corpse = "medium-remnants",
   }
 end
 
 function Stubs.ordnance_opts()
   return {
-    incubator_sound = { sound = { filename = "hum.ogg" } },
     corpse = "medium-remnants",
     projectile = {
       picture = { filename = "shell.png" },

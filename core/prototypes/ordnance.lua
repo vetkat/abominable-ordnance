@@ -123,10 +123,9 @@ local function ordnance_loading(recipes)
   })
 end
 
--- Larvae, the incubator and their recipes. sound and corpse come from
--- vanilla prototypes, and either can be nil. Returns the prototypes and
--- the recipes.
-local function incubation(sound, corpse, space_travel)
+-- Larvae, the incubator and their recipes. corpse comes from a vanilla
+-- prototype and can be nil. Returns the prototypes and the recipes.
+local function incubation(corpse, space_travel)
   local out = { { type = "recipe-category", name = Names.INCUBATION } }
   local recipes = {}
   for _, species in ipairs(Species.ALL) do
@@ -150,7 +149,7 @@ local function incubation(sound, corpse, space_travel)
     categories = { Names.INCUBATION },
     graphics = {
       graphics_set = Graphics.machine("incubator", Graphics.SIZE.incubator),
-      working_sound = sound,
+      working_sound = Graphics.machine_sound("incubator"),
     },
     numbers = Balance.incubator,
     ingredients = {
@@ -199,7 +198,7 @@ local function loading(projectile_looks, space_travel)
     categories = { Names.LOADING },
     graphics = {
       graphics_set = Graphics.machine("loading-chamber", Graphics.SIZE["loading-chamber"]),
-      working_sound = Graphics.chamber_sound(),
+      working_sound = Graphics.machine_sound("loading-chamber"),
     },
     numbers = Balance.chamber,
     ingredients = {
@@ -374,15 +373,14 @@ function Ordnance.lookalikes(opts)
 end
 
 -- Returns the prototypes, and the names of the recipes that Monster
--- husbandry unlocks. The incubator's sound (opts.incubator_sound) and the
--- corpse (opts.corpse) come from vanilla prototypes. Either can be nil.
+-- husbandry unlocks. The corpse (opts.corpse) comes from a vanilla
+-- prototype and can be nil.
 -- The larva rockets copy the looks of the vanilla artillery projectile
 -- in opts.projectile. opts.space_travel is true when the game has space
 -- travel.
 function Ordnance.prototypes(opts)
   local out = {}
-  local incubation_protos, husbandry =
-    incubation(opts.incubator_sound, opts.corpse, opts.space_travel)
+  local incubation_protos, husbandry = incubation(opts.corpse, opts.space_travel)
   local loading_protos, loading_recipes = loading(opts.projectile, opts.space_travel)
   for _, list in ipairs({
     incubation_protos,

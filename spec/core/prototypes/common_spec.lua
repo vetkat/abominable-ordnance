@@ -84,14 +84,6 @@ describe("the shared prototype helpers", function()
     assert.is_nil(m.corpse)
   end)
 
-  it("finds a vanilla machine's sound, or nil when a mod removed it", function()
-    local hum = { sound = { filename = "hum.ogg" } }
-    local raw = { ["assembling-machine"] = { centrifuge = { working_sound = hum } } }
-    assert.are.equal(hum, Common.vanilla_sound(raw, "centrifuge"))
-    assert.is_nil(Common.vanilla_sound(raw, "chemical-plant"))
-    assert.is_nil(Common.vanilla_sound({}, "centrifuge"))
-  end)
-
   it("names a vanilla corpse only when it exists", function()
     local raw = { corpse = { ["big-remnants"] = { type = "corpse" } } }
     assert.are.equal("big-remnants", Common.vanilla_corpse(raw, "big-remnants"))

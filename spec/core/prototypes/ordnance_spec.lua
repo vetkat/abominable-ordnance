@@ -38,15 +38,14 @@ describe("the ordnance prototypes", function()
     assert.are.same(icon("loading-chamber.png"), all["item/" .. Names.CHAMBER].icons)
   end)
 
-  it("give the incubator the vanilla sound and corpse, which can be nil", function()
+  it("give the incubator its own sound, and the corpse, which can be nil", function()
     local opts = Stubs.ordnance_opts()
     local incubator =
       Stubs.by_name((Ordnance.prototypes(opts)))["assembling-machine/" .. Names.INCUBATOR]
-    assert.are.same(opts.incubator_sound, incubator.working_sound)
+    assert.are.same(Graphics.machine_sound("incubator"), incubator.working_sound)
     assert.are.equal(opts.corpse, incubator.corpse)
-    opts.incubator_sound, opts.corpse = nil, nil
+    opts.corpse = nil
     incubator = Stubs.by_name((Ordnance.prototypes(opts)))["assembling-machine/" .. Names.INCUBATOR]
-    assert.is_nil(incubator.working_sound)
     assert.is_nil(incubator.corpse)
   end)
 
@@ -66,7 +65,7 @@ describe("the ordnance prototypes", function()
   it("give the chamber its own sound and remnants", function()
     local all = build()
     local chamber = all["assembling-machine/" .. Names.CHAMBER]
-    assert.are.same(Graphics.chamber_sound(), chamber.working_sound)
+    assert.are.same(Graphics.machine_sound("loading-chamber"), chamber.working_sound)
     assert.are.equal("ao-loading-chamber-remnants", chamber.corpse)
     assert.are.same(Graphics.remnants(4), all["corpse/ao-loading-chamber-remnants"])
   end)
