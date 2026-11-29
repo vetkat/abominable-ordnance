@@ -127,5 +127,7 @@ return {
     burst = 0.7,
     feral = 0.8,
     click = 0.5,
+    -- How much further than other sounds players hear the feral warning.
+    feral_distance = 1.5,
   },
 }

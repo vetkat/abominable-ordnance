@@ -47,7 +47,7 @@ describe("the species table", function()
 
   it("plays the warning and then the voice of a feral monster", function()
     for _, species in ipairs(Species.ALL) do
-      assert.is_true(species.feral_voice, species.name)
+      assert.are.equal("feral-" .. species.name, species.feral_voice)
       for _, unit in ipairs(species.units) do
         assert.are.same(
           { Names.FERAL_STING, "ao-feral-" .. species.name },
@@ -56,6 +56,7 @@ describe("the species table", function()
       end
     end
     assert.are.equal("ao-feral-biter", Species.voice(Species.ALL[1]))
+    assert.is_nil(Species.voice({ name = "worm" }))
   end)
 
   it("plays only the warning for a unit with no voice", function()

@@ -2,6 +2,7 @@ local Helpers = require("__abominable-ordnance__/tests/ingame/helpers")
 
 local Launcher = require("core.launcher")
 local Names = require("core.names")
+local Sounds = require("core.prototypes.sounds")
 local Species = require("core.species")
 
 test("the items, pod, recipes and research exist", function()
@@ -102,12 +103,10 @@ test("the landing explosion and the vanilla one it copies exist", function()
 end)
 
 test("every script sound loads", function()
-  local paths = { Names.EGG_HATCH, Names.LARVA_BURST, Names.FERAL_STING, Names.REMOTE_CLICK }
-  for _, species in ipairs(Species.ALL) do
-    paths[#paths + 1] = Species.voice(species)
-  end
-  for _, path in ipairs(paths) do
-    assert(helpers.is_valid_sound_path(path), path .. " is no sound")
+  local sounds = Sounds.prototypes()
+  assert(#sounds >= 6, "too few script sounds")
+  for _, sound in ipairs(sounds) do
+    assert(helpers.is_valid_sound_path(sound.name), sound.name .. " is no sound")
   end
 end)
 

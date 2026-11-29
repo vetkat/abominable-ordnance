@@ -18,7 +18,8 @@ describe("the script sounds", function()
       [Names.REMOTE_CLICK] = { "larva-flare", "larva-remote-click", 4, Balance.sound.click },
     }
     for _, species in ipairs(Species.ALL) do
-      want[Species.voice(species)] = { "feral", "feral-" .. species.name, 3, Balance.sound.feral }
+      want["ao-feral-" .. species.name] =
+        { "feral", "feral-" .. species.name, 3, Balance.sound.feral }
     end
     local count = 0
     for name, w in pairs(want) do
@@ -35,6 +36,7 @@ describe("the script sounds", function()
     for key, p in pairs(all) do
       if p.name == Names.FERAL_STING then
         assert.are.equal(1.5, p.audible_distance_modifier)
+        assert.are.equal(Balance.sound.feral_distance, p.audible_distance_modifier)
       else
         assert.is_nil(p.audible_distance_modifier, key)
       end
