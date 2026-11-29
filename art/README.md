@@ -182,7 +182,8 @@ and the code picks one at random.
   into one steady hiss, within about 3 dB. The hiss ends about a second
   after the last piece starts, so it stops soon after the larva lands.
 
-The files wait in `waiting/sound/larva-flare/`.
+The remote click is in `sound/larva-flare/`. The flare landing and the
+hiss wait in `waiting/sound/larva-flare/`.
 `scripts/audio/build_flare_sounds.py` makes them.
 
 ## Item sounds
@@ -216,7 +217,7 @@ the code picks one at random.
   lands and the loaded monster comes out. A flesh tear, a gush and a
   squelch. It plays just after the landing splat.
 
-The files wait in `waiting/sound/hatching/`.
+The files are in `sound/hatching/`.
 `scripts/audio/build_hatch_sounds.py` makes them.
 
 ## Feral sounds
@@ -234,7 +235,7 @@ code picks one at random.
 - **Spitter** (`feral-spitter-*.ogg`, about 1.4 seconds): an angry hiss
   with a hissing attack and a wet gurgle.
 
-The files wait in `waiting/sound/feral/`.
+The files are in `sound/feral/`.
 `scripts/audio/build_feral_sounds.py` makes them.
 
 ## Sounds still to make
