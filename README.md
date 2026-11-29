@@ -18,53 +18,6 @@ Space Age. See the [roadmap](ROADMAP.md) for later versions.
 Until version 3.0.0, an update can break your saves. A new version can
 change buildings, items and recipes without a migration for old saves.
 
-## Use of generative AI
-
-The author made this mod with generative AI. This section says what a
-model made, what the author did, and where every asset comes from.
-
-**What a model made.** Claude (Anthropic), through Claude Code and the
-Claude app, wrote:
-
-- the code: the Lua of the mod, its tests, and the build and CI tools
-- the technical text: the specs, the plans, the changelog and this
-  README
-- the first draft of the design document, which the author then edited
-  heavily
-- the names and descriptions in the game so far
-- the scripts that made the mod's own pictures and sounds (see below)
-
-Of the first 65 pull requests, 64 came from Claude Code.
-
-**What the author did.** The author had the idea for the mod, made every
-design decision, and shaped the design document. The author chose each
-picture and sound from the options a model offered. The author set the
-rules that the work follows, read and approved the changes, and tested
-the mod in the game.
-
-**Creative text.** From now on, the author writes the creative text, such
-as flavour text in the game. A model may polish the wording.
-
-**Where the assets come from.**
-
-- **Building sprites.** Artists drew them, and other mods published them
-  under open licences: Hurricane046 (CC BY 4.0), snouz (MIT) and
-  hlittlezero (MIT). Scripts that a model wrote resized them, removed a
-  name lettering, and made the rubble from them.
-- **Icons, technology icons and the flare.** Blender scripts that a model
-  wrote rendered them from models that the scripts build. No third-party
-  meshes or textures went into them. Three technology icons also show a
-  frame of a building sprite above.
-- **Sounds.** People recorded them, and Freesound publishes them under
-  CC0 1.0, CC BY 3.0 or CC BY 4.0. Scripts that a model wrote cut, slowed,
-  filtered and layered them. The loading chamber's sounds come from
-  snouz's mod (MIT).
-- **No generated images or audio.** No image or audio generator made any
-  asset.
-
-[THIRD_PARTY.md](THIRD_PARTY.md) names each source, its author, its
-licence and the changes. The scripts are in `art/`.
-
 ## Install
 
 The mod has no release yet. To try the test build, run `make package`
@@ -143,3 +96,50 @@ The in-game tests use the `factorio-test` mod. Its zip is in
 - [The repository and CI spec][ci-spec]
 
 [ci-spec]: docs/superpowers/specs/2026-11-12-repo-and-ci-design.md
+
+## Use of generative AI
+
+The author made this mod with generative AI. This section says what a
+model made, what the author did, and where every asset comes from.
+
+**What a model made.** Claude (Anthropic), through Claude Code and the
+Claude app, wrote:
+
+- the code: the Lua of the mod, its tests, and the build and CI tools
+- the technical text: the specs, the plans, the changelog and this
+  README
+- the first draft of the design document, which the author then edited
+  heavily
+- the names and descriptions in the game so far
+- the scripts that made the mod's own pictures and sounds (see below)
+
+Of the first 65 pull requests, 64 came from Claude Code.
+
+**What the author did.** The author had the idea for the mod, made every
+design decision, and shaped the design document. The author chose each
+picture and sound from the options a model offered. The author set the
+rules that the work follows, read and approved the changes, and tested
+the mod in the game.
+
+**Creative text.** The author writes the creative text, such as flavour
+text in the game. A model may polish the wording.
+
+**Where the assets come from.**
+
+- **Building sprites.** Artists drew them, and other mods published them
+  under open licences: Hurricane046 (CC BY 4.0), snouz (MIT) and
+  hlittlezero (MIT). Scripts that a model wrote resized them, removed a
+  name lettering, and made the rubble from them.
+- **Icons, technology icons and the flare.** Blender scripts that a model
+  wrote rendered them from models that the scripts build. No third-party
+  meshes or textures went into them. Three technology icons also show a
+  frame of a building sprite above.
+- **Sounds.** People recorded them, and Freesound publishes them under
+  CC0 1.0, CC BY 3.0 or CC BY 4.0. Scripts that a model wrote cut, slowed,
+  filtered and layered them. The loading chamber's sounds come from
+  snouz's mod (MIT).
+- **No generated images or audio.** No image or audio generator made any
+  asset.
+
+[THIRD_PARTY.md](THIRD_PARTY.md) names each source, its author, its
+licence and the changes. The scripts are in `art/`.
