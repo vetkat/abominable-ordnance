@@ -219,6 +219,9 @@ end
 -- A player used a capsule. The event has no filter, so every capsule
 -- reaches it. get_player(index) returns the player, or nil.
 function LauncherShell.on_capsule(event, get_player)
+  if event.item.name ~= Names.REMOTE then
+    return
+  end
   local player = get_player(event.player_index)
   if player then
     LauncherShell.click(event.item.name, player)
