@@ -451,6 +451,17 @@ test("the larva targeting remote clicks where the player stands", function()
   assert(calls[1].position[1] == 3 and calls[1].position[2] == 4, "not at the player")
 end)
 
+test("the capsule handler clicks for the remote's user, and for no one without a player", function()
+  local player, calls = stand_in()
+  local function get_player(index)
+    return index == 7 and player or nil
+  end
+  LauncherShell.on_capsule({ item = { name = Names.REMOTE }, player_index = 7 }, get_player)
+  assert(#calls == 1, "no click for the remote's user")
+  LauncherShell.on_capsule({ item = { name = Names.REMOTE }, player_index = 8 }, get_player)
+  assert(#calls == 1, "a click without a player")
+end)
+
 test("another capsule makes no click", function()
   local player, calls = stand_in()
   LauncherShell.click("grenade", player)

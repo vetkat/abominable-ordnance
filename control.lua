@@ -121,8 +121,8 @@ local function load_monster(monster, payload)
   script.register_on_object_destroyed(monster)
 end
 
--- Plays the sound path where a monster appeared. The game plays it only
--- for players who know that spot on their map.
+-- Plays the sound path where a monster appeared. Every player on the
+-- surface can hear it, and it fades with the distance from that spot.
 local function play_at(monster, path)
   monster.surface.play_sound({ path = path, position = monster.position })
 end
@@ -167,12 +167,8 @@ local function land(event, species, payload)
   Damage.queue(surface, position, { payload.name }, Names.TAMED)
 end
 
--- The event has no filter, so every capsule a player uses reaches it.
 script.on_event(defines.events.on_player_used_capsule, function(event)
-  local player = game.get_player(event.player_index)
-  if player then
-    LauncherShell.click(event.item.name, player)
-  end
+  LauncherShell.on_capsule(event, game.get_player)
 end)
 
 script.on_event(defines.events.on_script_trigger_effect, function(event)

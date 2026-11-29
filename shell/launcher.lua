@@ -216,4 +216,13 @@ function LauncherShell.click(item_name, player)
   end
 end
 
+-- A player used a capsule. The event has no filter, so every capsule
+-- reaches it. get_player(index) returns the player, or nil.
+function LauncherShell.on_capsule(event, get_player)
+  local player = get_player(event.player_index)
+  if player then
+    LauncherShell.click(event.item.name, player)
+  end
+end
+
 return LauncherShell
