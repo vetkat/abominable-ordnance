@@ -95,19 +95,27 @@ describe("the stasis ward", function()
     assert.are.equal(10, warded)
   end)
 
-  it("gives every warded item the sounds of its source, and the wards none", function()
-    local all, src = build()
-    for _, name in ipairs(Stasis.lifecycle_names()) do
-      local source = src["item/" .. name] or src["ammo/" .. name]
-      local warded = all["item/" .. Stasis.warded_name(Stasis.BASE, name)]
-      assert.is_table(source.pick_sound, name)
-      for _, key in ipairs(Graphics.ITEM_SOUNDS) do
-        assert.are.same(source[key], warded[key], name .. " " .. key)
-        assert.are_not.equal(source[key], warded[key], name .. " " .. key)
+  it(
+    "gives every warded item of both kinds the sounds of its source, and the wards none",
+    function()
+      local src = sources()
+      local kinds = { Stasis.BASE, Stasis.CRYO }
+      local all = Stubs.by_name(Stasis.prototypes(src, kinds))
+      src = Stubs.by_name(src)
+      for _, kind in ipairs(kinds) do
+        for _, name in ipairs(Stasis.lifecycle_names()) do
+          local source = src["item/" .. name] or src["ammo/" .. name]
+          local warded = all["item/" .. Stasis.warded_name(kind, name)]
+          assert.is_table(source.pick_sound, name)
+          for _, key in ipairs(Graphics.ITEM_SOUNDS) do
+            assert.are.same(source[key], warded[key], name .. " " .. key)
+            assert.are_not.equal(source[key], warded[key], name .. " " .. key)
+          end
+        end
+        assert.is_nil(all["item/" .. kind.name].pick_sound, kind.name)
       end
     end
-    assert.is_nil(all["item/" .. Stasis.BASE.name].pick_sound)
-  end)
+  )
 
   it("slows the spoil timer and keeps the item's spoil effect", function()
     local all, src = build()

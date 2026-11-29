@@ -55,8 +55,8 @@ local INCUBATOR_SHIFT = { 2.5 / 64, 2.5 / 64 }
 -- animation (the second is the shadow) and its working visualisations.
 -- The field sounds names the folder and file stem of its sounds in
 -- sound/. The field remnants holds its rubble picture, the picture size
--- in pixels and the scale. The pod's and the incubator's rubble is a tile wider than the
--- building, so it spills over the edges.
+-- in pixels and the scale. The pod's and the incubator's rubble is a
+-- tile wider than the building, so it spills over the edges.
 local MACHINES = {
   ["breeding-pod"] = {
     entity = Names.POD,
@@ -204,6 +204,14 @@ function Graphics.sound(folder, stem, count, volume)
     variations[i] = { filename = dir .. stem .. "-" .. i .. ".ogg", volume = volume }
   end
   return { variations = variations }
+end
+
+-- The four landings of a larva rocket. When many rockets land at once,
+-- at most three landings play, and the oldest one stops for a new one.
+function Graphics.landing_sound()
+  local s = Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing)
+  s.aggregation = { max_count = 3, remove = true }
+  return s
 end
 
 -- The sound fields of an item.

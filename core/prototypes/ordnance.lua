@@ -361,19 +361,23 @@ local function puddle(vanilla, name, lifetime, damage_exists)
 end
 
 -- The explosion where a larva rocket lands: a copy of the vanilla
--- explosion, with the landing sounds. When another mod removed the
--- vanilla explosion, it shows nothing and only plays the sound.
+-- explosion, with the landing sounds. It drops an effect that another mod
+-- gave the vanilla explosion, which could hurt the tamed force. When
+-- another mod removed the vanilla explosion, it shows nothing and only
+-- plays the sound.
 local function landing(explosion)
   local p = Common.copy(explosion)
     or {
       type = "explosion",
+      flags = { "not-on-map" },
       animations = {
         { filename = "__core__/graphics/empty.png", width = 1, height = 1, frame_count = 1 },
       },
     }
   p.name = Names.LANDING
   p.hidden = true
-  p.sound = Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing)
+  p.created_effect = nil
+  p.sound = Graphics.landing_sound()
   return p
 end
 

@@ -40,6 +40,16 @@ describe("the graphics module", function()
     end
   end)
 
+  it("plays four landings, at most three at once", function()
+    local s = Graphics.landing_sound()
+    assert.are.equal(4, #s.variations)
+    assert.are.same(
+      Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing).variations,
+      s.variations
+    )
+    assert.are.same({ max_count = 3, remove = true }, s.aggregation)
+  end)
+
   it("gives an item the pick, move and drop sounds of its group", function()
     local item = Graphics.with_sounds({ type = "item", name = "ao-x" }, "egg")
     local pick = Graphics.sound("items", "egg-pick", 3, Balance.sound.item)

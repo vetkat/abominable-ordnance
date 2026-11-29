@@ -92,9 +92,12 @@ test("the machines have their new footprints", function()
   end
 end)
 
-test("a larva rocket lands with the mod's landing explosion", function()
+test("the landing explosion exists, copied from the vanilla one", function()
   local landing = prototypes.entity[Names.LANDING]
   assert(landing and landing.type == "explosion", "no landing explosion")
+  -- With the vanilla explosion present, the landing is its copy and not
+  -- the empty fallback.
+  assert(prototypes.entity["grenade-explosion"], "no vanilla grenade explosion")
 end)
 
 test("the mod's buildings stay off Aquilo and space platforms", function()

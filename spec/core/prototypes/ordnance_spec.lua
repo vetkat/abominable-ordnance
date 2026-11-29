@@ -1,4 +1,3 @@
-local Balance = require("core.balance")
 local Graphics = require("core.prototypes.graphics")
 local Lifecycle = require("core.prototypes.lifecycle")
 local Names = require("core.names")
@@ -59,7 +58,7 @@ describe("the ordnance prototypes", function()
     assert.is_nil(all["item/" .. Names.CASING].pick_sound)
   end)
 
-  it("name no vanilla corpse", function()
+  it("name no vanilla corpse for the three machines", function()
     local all = {}
     for _, p in ipairs((Ordnance.prototypes(Stubs.ordnance_opts()))) do
       all[#all + 1] = p
@@ -475,14 +474,16 @@ describe("the look-alikes", function()
 
   it("copy the vanilla explosion for the landing, with the landing sounds", function()
     local opts = Stubs.lookalike_opts()
+    -- Another mod can add an effect to the vanilla explosion, such as
+    -- area damage that would hurt the tamed force.
+    opts.explosion.created_effect = { type = "area" }
     local p = build_with(opts)["explosion/" .. Names.LANDING]
+    assert.is_nil(p.created_effect)
+    assert.are.same({ type = "area" }, opts.explosion.created_effect)
     assert.are.same(opts.explosion.animations, p.animations)
     assert.are_not.equal(opts.explosion.animations, p.animations)
     assert.is_true(p.hidden)
-    assert.are.same(
-      Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing),
-      p.sound
-    )
+    assert.are.same(Graphics.landing_sound(), p.sound)
     assert.are.equal("grenade-explosion", opts.explosion.name)
     assert.are.same({ filename = "boom.ogg" }, opts.explosion.sound)
   end)
@@ -492,13 +493,11 @@ describe("the look-alikes", function()
     opts.explosion = nil
     local p = build_with(opts)["explosion/" .. Names.LANDING]
     assert.is_true(p.hidden)
+    assert.are.same({ "not-on-map" }, p.flags)
     assert.are.same({
       { filename = "__core__/graphics/empty.png", width = 1, height = 1, frame_count = 1 },
     }, p.animations)
-    assert.are.same(
-      Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing),
-      p.sound
-    )
+    assert.are.same(Graphics.landing_sound(), p.sound)
   end)
 
   it("skip the pool when the vanilla pool has no damage per tick", function()
