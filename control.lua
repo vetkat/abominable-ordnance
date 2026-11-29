@@ -144,6 +144,26 @@ local function blast(surface, position, launcher, payload)
   })
 end
 
+-- A larva rocket lands on its flare, so the stick and its dot go out.
+-- The rocket lands exactly on its target, and a flare takes one shot, so
+-- the nearest stick and dot within 0.2 tiles are the ones it aimed at.
+local function put_out(surface, position)
+  for _, name in ipairs({ Names.FLARE, Names.FLARE_DOT }) do
+    local found = surface.find_entities_filtered({ name = name, position = position, radius = 0.2 })
+    local nearest, best
+    for _, flare in ipairs(found) do
+      local dx, dy = flare.position.x - position.x, flare.position.y - position.y
+      local d = dx * dx + dy * dy
+      if not best or d < best then
+        nearest, best = flare, d
+      end
+    end
+    if nearest then
+      nearest.destroy()
+    end
+  end
+end
+
 -- A larva rocket lands. The blast goes first, then the loaded monster
 -- takes the nearest free spot, so the blast can't hurt it. With no free
 -- spot, for example in water, the payload goes off where the rocket
@@ -155,6 +175,7 @@ local function land(event, species, payload)
   if not surface or not position or surface.platform then
     return
   end
+  put_out(surface, position)
   blast(surface, position, event.source_entity, payload)
   local monster = spawn(surface, position, species.units, Names.TAMED)
   if monster then
@@ -341,6 +362,7 @@ if script.active_mods["factorio-test"] then
     "tests/ingame/ordnance_test",
     "tests/ingame/launcher_test",
     "tests/ingame/launcher_range_test",
+    "tests/ingame/flare_test",
     "tests/ingame/stasis_test",
     "tests/ingame/cryo_test",
     "tests/ingame/feral_test",
