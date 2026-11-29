@@ -1,6 +1,7 @@
 -- The launcher level and the swap. This module is shell: it reads and
 -- writes the game. control.lua calls it, and so do the in-game tests.
 local Launcher = require("core.launcher")
+local Names = require("core.names")
 
 local LauncherShell = {}
 
@@ -204,6 +205,14 @@ function LauncherShell.on_built(entity)
   local name = Launcher.name(LauncherShell.level(entity.force --[[@as LuaForce]]))
   if entity.name ~= name then
     LauncherShell.swap(entity, name)
+  end
+end
+
+-- The larva targeting remote clicks where the player stands. Other
+-- capsules make no sound. player needs only surface and position.
+function LauncherShell.click(item_name, player)
+  if item_name == Names.REMOTE then
+    player.surface.play_sound({ path = Names.REMOTE_CLICK, position = player.position })
   end
 end
 

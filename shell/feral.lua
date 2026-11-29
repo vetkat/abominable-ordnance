@@ -4,6 +4,7 @@
 local Balance = require("core.balance")
 local Feral = require("core.feral")
 local Names = require("core.names")
+local Species = require("core.species")
 
 local FeralShell = {}
 
@@ -70,8 +71,8 @@ function FeralShell.hunt(entry, tick, after_success)
   })
 end
 
--- Moves a loaded monster to the feral force, sends it hunting and shows
--- a warning above it.
+-- Moves a loaded monster to the feral force, sends it hunting, and shows
+-- and plays a warning. The species' own voice plays with the warning.
 function FeralShell.go_feral(entry, tick)
   local unit = entry.unit
   if not unit.valid or entry.feral or not FeralShell.available() then
@@ -80,6 +81,9 @@ function FeralShell.go_feral(entry, tick)
   unit.force = Names.FERAL
   entry.feral = true
   FeralShell.hunt(entry, tick)
+  for _, path in ipairs(Species.feral_sounds(unit.name)) do
+    unit.surface.play_sound({ path = path, position = unit.position })
+  end
   rendering.draw_text({
     text = { "ao-feral.warning" },
     surface = unit.surface,

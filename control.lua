@@ -167,6 +167,14 @@ local function land(event, species, payload)
   Damage.queue(surface, position, { payload.name }, Names.TAMED)
 end
 
+-- The event has no filter, so every capsule a player uses reaches it.
+script.on_event(defines.events.on_player_used_capsule, function(event)
+  local player = game.get_player(event.player_index)
+  if player then
+    LauncherShell.click(event.item.name, player)
+  end
+end)
+
 script.on_event(defines.events.on_script_trigger_effect, function(event)
   local landed, landed_payload = Payloads.decode_land(event.effect_id)
   if landed then
