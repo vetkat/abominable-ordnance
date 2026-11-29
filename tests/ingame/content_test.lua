@@ -101,6 +101,16 @@ test("the landing explosion and the vanilla one it copies exist", function()
   assert(prototypes.entity["grenade-explosion"], "no vanilla grenade explosion")
 end)
 
+test("every script sound loads", function()
+  local paths = { Names.EGG_HATCH, Names.LARVA_BURST, Names.FERAL_STING, Names.REMOTE_CLICK }
+  for _, species in ipairs(Species.ALL) do
+    paths[#paths + 1] = Species.voice(species)
+  end
+  for _, path in ipairs(paths) do
+    assert(helpers.is_valid_sound_path(path), path .. " is no sound")
+  end
+end)
+
 test("the mod's buildings stay off Aquilo and space platforms", function()
   local space_travel = script.feature_flags["space_travel"]
   -- Space Age turns space travel on, so the flag must follow the mode.
