@@ -1,5 +1,4 @@
 local Balance = require("core.balance")
-local Common = require("core.prototypes.common")
 local Graphics = require("core.prototypes.graphics")
 local Lifecycle = require("core.prototypes.lifecycle")
 local Names = require("core.names")
@@ -50,11 +49,7 @@ describe("the ordnance prototypes", function()
 
   it("give every larva and loaded larva the sounds of its group, and the casing none", function()
     local all = build()
-    local function check(item, group)
-      assert.are.same(Common.with_sounds({}, group).pick_sound, item.pick_sound, item.name)
-      assert.are.same(Common.with_sounds({}, group).drop_sound, item.drop_sound, item.name)
-      assert.are.same(item.pick_sound, item.inventory_move_sound, item.name)
-    end
+    local check = Stubs.assert_item_sounds
     for _, species in ipairs(Species.ALL) do
       check(all["item/" .. species.larva], "larva")
       for _, payload in ipairs(Payloads.ALL) do

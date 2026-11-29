@@ -40,10 +40,14 @@ describe("the graphics module", function()
     end
   end)
 
-  it("keeps every sound volume in Balance.sound", function()
-    for _, key in ipairs({ "machine", "shot", "landing", "item" }) do
-      assert.are.equal("number", type(Balance.sound[key]), key)
-    end
+  it("gives an item the pick, move and drop sounds of its group", function()
+    local item = Graphics.with_sounds({ type = "item", name = "ao-x" }, "egg")
+    local pick = Graphics.sound("items", "egg-pick", 3, Balance.sound.item)
+    assert.are.same(pick, item.pick_sound)
+    assert.are.same(pick, item.inventory_move_sound)
+    assert.are_not.equal(item.pick_sound, item.inventory_move_sound)
+    assert.are.same(Graphics.sound("items", "egg-drop", 3, Balance.sound.item), item.drop_sound)
+    assert.are.equal("ao-x", item.name)
   end)
 
   it("fits the pod to 5×5", function()

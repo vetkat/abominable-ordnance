@@ -254,9 +254,9 @@ local function warded(source, kind)
   p.weight = source.weight
   p.auto_recycle = false
   -- The same sounds as its source.
-  p.pick_sound = Common.copy(source.pick_sound)
-  p.inventory_move_sound = Common.copy(source.inventory_move_sound)
-  p.drop_sound = Common.copy(source.drop_sound)
+  for field, sound in pairs(Common.pick(source, Graphics.ITEM_SOUNDS)) do
+    p[field] = sound
+  end
   return p
 end
 

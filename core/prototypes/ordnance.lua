@@ -21,7 +21,7 @@ local function spoiling(name, icons, numbers, effect_id, group)
   local p = Common.item(name, icons, "intermediate-product", numbers.stack)
   p.spoil_ticks = numbers.spoil_ticks
   p.spoil_to_trigger_result = Common.spoil_trigger(effect_id, 1)
-  return Common.with_sounds(p, group)
+  return Graphics.with_sounds(p, group)
 end
 
 -- A recipe with one fresh result that the recycler must not undo.

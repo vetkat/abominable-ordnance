@@ -23,7 +23,7 @@ local function egg(species)
   )
   p.spoil_ticks = Balance.egg_spoil_ticks
   p.spoil_to_trigger_result = Common.spoil_trigger(species.effect_id, Balance.hatch_ratio)
-  return Common.with_sounds(p, "egg")
+  return Graphics.with_sounds(p, "egg")
 end
 
 local function breed(species)
@@ -60,8 +60,8 @@ local function feed_recipes()
   }
 end
 
--- The pod's item, recipe and machine.
-local function pod(space_travel)
+-- The pod's item, recipe and machine, which leaves remnants.
+local function pod(remnants, space_travel)
   local r = Balance.pod.recipe
   return Common.machine_kit({
     name = Names.POD,
@@ -73,7 +73,7 @@ local function pod(space_travel)
     },
     size = Graphics.SIZE["breeding-pod"],
     space_travel = space_travel,
-    corpse = Graphics.remnants("breeding-pod").name,
+    corpse = remnants.name,
     numbers = Balance.pod,
     ingredients = {
       { type = "item", name = "iron-plate", amount = r.iron },
@@ -97,7 +97,7 @@ function Lifecycle.prototypes(opts)
   local out = { { type = "recipe-category", name = Names.CATEGORY } }
   local recipes = feed_recipes()
   for _, feed in ipairs(FEEDS) do
-    out[#out + 1] = Common.with_sounds(
+    out[#out + 1] = Graphics.with_sounds(
       Common.item(
         feed.name,
         Common.icon(Graphics.icon_path(feed.icon)),
@@ -114,10 +114,11 @@ function Lifecycle.prototypes(opts)
       recipes[#recipes + 1] = adopt(species)
     end
   end
-  local pod_item, pod_recipe, pod_machine = pod(opts.space_travel)
+  local remnants = Graphics.remnants("breeding-pod")
+  local pod_item, pod_recipe, pod_machine = pod(remnants, opts.space_travel)
   out[#out + 1] = pod_item
   out[#out + 1] = pod_machine
-  out[#out + 1] = Graphics.remnants("breeding-pod")
+  out[#out + 1] = remnants
   recipes[#recipes + 1] = pod_recipe
   local unlocks = Common.names(recipes)
   for _, name in ipairs(opts.extra_unlocks or {}) do

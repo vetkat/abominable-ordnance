@@ -3,6 +3,7 @@
 -- builders fit them to the footprint with one factor, size / drawn. This
 -- module reads no game globals: only its parameters.
 local Balance = require("core.balance")
+local Common = require("core.prototypes.common")
 local Names = require("core.names")
 
 local Graphics = {}
@@ -50,10 +51,17 @@ end
 local POD_SHIFT = { 0, -0.5 }
 local INCUBATOR_SHIFT = { 2.5 / 64, 2.5 / 64 }
 
--- Each machine has a drawn size, the sheets of its animation (the second
--- is the shadow) and its working visualisations.
+-- Each machine has its entity name, a drawn size, the sheets of its
+-- animation (the second is the shadow) and its working visualisations.
+-- The field sounds names the folder and file stem of its sounds in
+-- sound/. The field remnants holds its rubble picture, the picture size
+-- in pixels and the scale. The pod's and the incubator's rubble is a tile wider than the
+-- building, so it spills over the edges.
 local MACHINES = {
   ["breeding-pod"] = {
+    entity = Names.POD,
+    sounds = { folder = "breeding-pod", stem = "breeding-pod" },
+    remnants = { file = "breeding-pod/pathogen-lab-remnants.png", px = 384, scale = 0.5 },
     drawn = 7,
     sheet = sheet("breeding-pod/pathogen-lab-animation.png", 500, 500, 60, 8, 0.15, POD_SHIFT),
     shadow = sheet("breeding-pod/pathogen-lab-shadow.png", 800, 700, 1, 1, 0.15, POD_SHIFT),
@@ -68,6 +76,9 @@ local MACHINES = {
     },
   },
   incubator = {
+    entity = Names.INCUBATOR,
+    sounds = { folder = "incubator", stem = "incubator" },
+    remnants = { file = "incubator/oxidizer-remnants.png", px = 320, scale = 0.5 },
     drawn = 4,
     sheet = sheet("incubator/oxidizer-base.png", 275, 313, 60, 8, 0.3, INCUBATOR_SHIFT),
     shadow = sheet("incubator/oxidizer-shadow.png", 372, 280, 1, 1, 0.3, { 51 / 64, 31 / 64 }),
@@ -82,6 +93,13 @@ local MACHINES = {
     },
   },
   ["loading-chamber"] = {
+    entity = Names.CHAMBER,
+    sounds = { folder = "loading-chamber", stem = "simulation-chamber" },
+    remnants = {
+      file = "loading-chamber/simulation-chamber-remnants.png",
+      px = 512,
+      scale = 0.5 * Graphics.SIZE["loading-chamber"] / 6,
+    },
     drawn = 6,
     sheet = sheet("loading-chamber/simulation-chamber-base.png", 512, 512, 1, 1),
     shadow = sheet("loading-chamber/simulation-chamber-shadow.png", 512, 512, 1, 1),
@@ -188,42 +206,37 @@ function Graphics.sound(folder, stem, count, volume)
   return { variations = variations }
 end
 
--- The folder and file stem of each machine's sounds in sound/.
-local MACHINE_SOUNDS = {
-  ["breeding-pod"] = { "breeding-pod", "breeding-pod" },
-  incubator = { "incubator", "incubator" },
-  ["loading-chamber"] = { "loading-chamber", "simulation-chamber" },
-}
+-- The sound fields of an item.
+Graphics.ITEM_SOUNDS = { "pick_sound", "inventory_move_sound", "drop_sound" }
+
+-- item with the pick-up and drop sounds of its group (egg, larva,
+-- loaded-larva or chow). When the player moves the item in the
+-- inventory, it plays the pick-up sound. Changes item, which the caller
+-- built.
+function Graphics.with_sounds(item, group)
+  local volume = Balance.sound.item
+  local pick = Graphics.sound("items", group .. "-pick", 3, volume)
+  item.pick_sound = pick
+  item.inventory_move_sound = Common.copy(pick)
+  item.drop_sound = Graphics.sound("items", group .. "-drop", 3, volume)
+  return item
+end
 
 -- The working_sound of a machine: its working loop and its quieter idle
 -- loop.
 function Graphics.machine_sound(name)
-  local folder, stem = MACHINE_SOUNDS[name][1], MACHINE_SOUNDS[name][2]
+  local s = MACHINES[name].sounds
   local volume = Balance.sound.machine
   return {
-    sound = Graphics.sound(folder, stem .. "-working", 1, volume),
-    idle_sound = Graphics.sound(folder, stem .. "-idle", 1, volume),
+    sound = Graphics.sound(s.folder, s.stem .. "-working", 1, volume),
+    idle_sound = Graphics.sound(s.folder, s.stem .. "-idle", 1, volume),
   }
 end
-
--- Each machine's entity, rubble picture, picture size in pixels and
--- scale. The pod's and the incubator's pictures are a tile wider than
--- the building, so the rubble spills over the edges.
-local REMNANTS = {
-  ["breeding-pod"] = { Names.POD, "breeding-pod/pathogen-lab-remnants.png", 384, 0.5 },
-  incubator = { Names.INCUBATOR, "incubator/oxidizer-remnants.png", 320, 0.5 },
-  ["loading-chamber"] = {
-    Names.CHAMBER,
-    "loading-chamber/simulation-chamber-remnants.png",
-    512,
-    0.5 * Graphics.SIZE["loading-chamber"] / MACHINES["loading-chamber"].drawn,
-  },
-}
 
 -- The remnants of the machine name, on its footprint. The name is
 -- <entity>-remnants. The fields follow the vanilla big-remnants.
 function Graphics.remnants(name)
-  local entity, file, px, scale = table.unpack(REMNANTS[name])
+  local entity, r = MACHINES[name].entity, MACHINES[name].remnants
   local size = Graphics.SIZE[name]
   local s = size / 2
   return {
@@ -245,12 +258,12 @@ function Graphics.remnants(name)
     remove_on_tile_placement = false,
     animation = {
       {
-        filename = ENTITY .. file,
-        width = px,
-        height = px,
+        filename = ENTITY .. r.file,
+        width = r.px,
+        height = r.px,
         frame_count = 1,
         direction_count = 1,
-        scale = scale,
+        scale = r.scale,
       },
     },
   }

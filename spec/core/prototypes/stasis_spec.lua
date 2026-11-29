@@ -101,7 +101,7 @@ describe("the stasis ward", function()
       local source = src["item/" .. name] or src["ammo/" .. name]
       local warded = all["item/" .. Stasis.warded_name(Stasis.BASE, name)]
       assert.is_table(source.pick_sound, name)
-      for _, key in ipairs({ "pick_sound", "drop_sound", "inventory_move_sound" }) do
+      for _, key in ipairs(Graphics.ITEM_SOUNDS) do
         assert.are.same(source[key], warded[key], name .. " " .. key)
         assert.are_not.equal(source[key], warded[key], name .. " " .. key)
       end

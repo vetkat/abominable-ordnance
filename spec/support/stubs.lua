@@ -120,7 +120,6 @@ function Stubs.launcher_opts(levels)
       damaged_trigger_effect = { type = "create-entity", entity_name = "hit" },
     },
     cannon = {
-      sound = { filename = "shoot.ogg", volume = 0.7 },
       projectile_center = { -0.15625, -0.07812 },
       projectile_creation_parameters = { { "direction", { 0, 1 } } },
       projectile_creation_distance = 1.6,
@@ -136,6 +135,16 @@ function Stubs.launcher_opts(levels)
       pick_sound = { filename = "pick.ogg" },
     },
   }
+end
+
+-- Asserts that item has the pick, move and drop sounds of group.
+function Stubs.assert_item_sounds(item, group)
+  local Graphics = require("core.prototypes.graphics")
+  local luassert = require("luassert")
+  local want = Graphics.with_sounds({}, group)
+  for _, field in ipairs(Graphics.ITEM_SOUNDS) do
+    luassert.are.same(want[field], item[field], tostring(item.name) .. " " .. field)
+  end
 end
 
 return Stubs

@@ -1,4 +1,3 @@
-local Common = require("core.prototypes.common")
 local Graphics = require("core.prototypes.graphics")
 local Lifecycle = require("core.prototypes.lifecycle")
 local Names = require("core.names")
@@ -67,10 +66,7 @@ describe("the lifecycle prototypes", function()
       groups[species.egg] = "egg"
     end
     for name, group in pairs(groups) do
-      local item = all["item/" .. name]
-      assert.are.same(Common.with_sounds({}, group).pick_sound, item.pick_sound, name)
-      assert.are.same(Common.with_sounds({}, group).drop_sound, item.drop_sound, name)
-      assert.are.same(item.pick_sound, item.inventory_move_sound, name)
+      Stubs.assert_item_sounds(all["item/" .. name], group)
     end
   end)
 
