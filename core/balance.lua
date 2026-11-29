@@ -116,6 +116,20 @@ return {
     unstable_per_minute = 0.002,
     warning_ticks = 180,
   },
+  -- The larva flare, in tiles and ticks. A stick dropped from
+  -- initial_height with no vertical speed lands after fall_ticks (an
+  -- in-game probe, 2026-11-29). The game counts early_death_ticks from
+  -- the shot, so it must outlast the longest flight. life_time ends a
+  -- flare that no launcher shoots.
+  flare = {
+    initial_height = 1.5,
+    initial_vertical_speed = 0,
+    fall_ticks = 27,
+    early_death_ticks = 600,
+    life_time = 3600,
+    smoke_ticks = 75,
+    trigger_ticks = 60,
+  },
   -- The volume of each of the mod's own sounds. The maintainer tunes them
   -- in the game against the vanilla sounds.
   sound = {

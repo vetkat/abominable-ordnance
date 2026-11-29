@@ -224,7 +224,7 @@ end
 -- The option levels lists the launcher levels to build. The option
 -- space_travel is true when the game has space travel.
 function LauncherPrototypes.prototypes(opts)
-  local out = {}
+  local out = { { type = "ammo-category", name = Names.NO_SHOT, hidden = true } }
   for _, level in ipairs(opts.levels) do
     out[#out + 1] = gun(level, opts.cannon)
     out[#out + 1] = turret(level, opts.turret, opts.space_travel)

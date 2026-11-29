@@ -156,6 +156,36 @@ describe("the launcher prototypes", function()
     assert.are.equal(8, a.min_range)
   end)
 
+  it("add an ammo category that no ammo of the mod uses", function()
+    local all = build()
+    assert.are.same(
+      { type = "ammo-category", name = Names.NO_SHOT, hidden = true },
+      all["ammo-category/" .. Names.NO_SHOT]
+    )
+    local Ordnance = require("core.prototypes.ordnance")
+    local list = LauncherPrototypes.prototypes(Stubs.launcher_opts())
+    for _, p in ipairs((Ordnance.prototypes(Stubs.ordnance_opts()))) do
+      list[#list + 1] = p
+    end
+    local ammo = 0
+    for _, p in ipairs(list) do
+      if p.type == "ammo" then
+        ammo = ammo + 1
+        assert.are_not.equal(Names.NO_SHOT, p.ammo_category, p.name)
+      end
+    end
+    assert.is_true(ammo > 0)
+  end)
+
+  it("let a flare live longer than the longest flight of a rocket", function()
+    local b = Balance.launcher
+    -- A rocket flies at 1 tile a tick, as far as the manual range.
+    local flight = Launcher.range(b.max_level) * b.manual_range_modifier
+    assert.are.equal(168, flight)
+    assert.is_true(Balance.flare.early_death_ticks > flight)
+    assert.is_true(Balance.flare.life_time > Balance.flare.early_death_ticks)
+  end)
+
   it("give every gun the launcher's own shot and the muzzle of the vanilla cannon", function()
     local opts = Stubs.launcher_opts(Launcher.levels())
     local all = Stubs.by_name(LauncherPrototypes.prototypes(opts))
