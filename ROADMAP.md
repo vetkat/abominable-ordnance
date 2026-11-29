@@ -59,7 +59,9 @@ the version is 0.9.0.
 - [x] With Space Age, the mod's buildings stay off Aquilo and space
   platforms, so they need no frozen art
 - [ ] A play test of the graphics, with and without Space Age
-- [ ] First upload to the Factorio mod portal
+- [x] A statement on the use of generative AI in the README
+- [ ] First upload to the Factorio mod portal, with the AI statement on
+  its page
 
 Loaded monsters stay tinted vanilla units until version 3.
 
