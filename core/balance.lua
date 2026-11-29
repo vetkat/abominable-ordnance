@@ -143,5 +143,7 @@ return {
     click = 0.5,
     -- How much further than other sounds players hear the feral warning.
     feral_distance = 1.5,
+    flare_landing = 0.6,
+    hiss = 0.4,
   },
 }
