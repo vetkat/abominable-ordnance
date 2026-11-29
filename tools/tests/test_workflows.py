@@ -152,10 +152,16 @@ def test_push_runs_check_on_main_only():
     assert 'push:\n    branches: [main]\n' in read("check.yml")
 
 
-def test_check_cancels_superseded_pr_runs_only():
-    text = read("check.yml")
-    assert "concurrency:" in text
-    assert "cancel-in-progress: ${{ github.event_name == 'pull_request' }}" in text
+def test_check_cancels_a_pr_run_only_for_a_new_commit():
+    # A label or description change keeps the commit. If it cancelled the
+    # running check, that run's all-checks would fail on the commit that
+    # still counts, and GitHub kept such a PR blocked after the checks
+    # passed (PR #67). A new push moves to a new commit, where the old
+    # run's result no longer counts, so only a push cancels.
+    concurrency = yaml.safe_load(read("check.yml"))["concurrency"]
+    assert concurrency["group"] == "${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}"
+    assert concurrency["cancel-in-progress"] == (
+        "${{ github.event_name == 'pull_request' && github.event.action == 'synchronize' }}")
 
 
 def test_a_red_bot_pr_fails_the_daily_run_after_the_retest():
