@@ -206,13 +206,20 @@ function Graphics.sound(folder, stem, count, volume)
   return { variations = variations }
 end
 
+-- sound, which the caller built, capped at max copies at the same time.
+-- Sounds still playing count too, so the cap also holds when the copies
+-- start a few ticks apart. The game drops the copies above max.
+function Graphics.capped(sound, max)
+  sound.aggregation = { max_count = max, remove = true, count_already_playing = true }
+  return sound
+end
+
 -- The four landings of a larva rocket. At most three landings play at
 -- the same time, also when the rockets of a volley land a few ticks
 -- apart. The game drops the landings above three.
 function Graphics.landing_sound()
   local s = Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing)
-  s.aggregation = { max_count = 3, remove = true, count_already_playing = true }
-  return s
+  return Graphics.capped(s, 3)
 end
 
 -- The sound fields of an item.

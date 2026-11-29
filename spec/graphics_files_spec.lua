@@ -5,6 +5,7 @@ local lfs = require("lfs")
 local LauncherPrototypes = require("core.prototypes.launcher")
 local Lifecycle = require("core.prototypes.lifecycle")
 local Ordnance = require("core.prototypes.ordnance")
+local Sounds = require("core.prototypes.sounds")
 local Stasis = require("core.prototypes.stasis")
 local Stubs = require("spec.support.stubs")
 
@@ -43,6 +44,7 @@ local function all_prototypes()
     Stasis.prototypes(sources, kinds),
     LauncherPrototypes.prototypes(Stubs.launcher_opts()),
     Ordnance.lookalikes(Stubs.lookalike_opts()),
+    Sounds.prototypes(),
   }
 end
 

@@ -123,5 +123,11 @@ return {
     shot = 0.7,
     landing = 0.7,
     item = 0.5,
+    hatch = 0.7,
+    burst = 0.7,
+    feral = 0.8,
+    click = 0.5,
+    -- How much further than other sounds players hear the feral warning.
+    feral_distance = 1.5,
   },
 }

@@ -4,6 +4,7 @@ local Launcher = require("core.launcher")
 local LauncherPrototypes = require("core.prototypes.launcher")
 local Lifecycle = require("core.prototypes.lifecycle")
 local Ordnance = require("core.prototypes.ordnance")
+local Sounds = require("core.prototypes.sounds")
 local Stasis = require("core.prototypes.stasis")
 
 local space_age = mods["space-age"] ~= nil
@@ -70,6 +71,8 @@ for _, key in ipairs(missing) do
   log("Abominable Ordnance: no cryo ward, because " .. key .. " is missing")
 end
 data:extend(Stasis.prototypes(sources, kinds))
+
+data:extend(Sounds.prototypes())
 
 data:extend(LauncherPrototypes.prototypes({
   turret = vanilla("artillery-turret", "artillery-turret"),

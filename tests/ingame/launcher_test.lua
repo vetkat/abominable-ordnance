@@ -1,5 +1,6 @@
 local Damage = require("shell.damage")
 local Helpers = require("__abominable-ordnance__/tests/ingame/helpers")
+local LauncherShell = require("shell.launcher")
 local Names = require("core.names")
 
 local surface = function()
@@ -427,4 +428,43 @@ test("a rocket that spoils in the launcher hatches its monster beside it", funct
       math.sqrt((units[1].position.x - position[1]) ^ 2 + (units[1].position.y - position[2]) ^ 2)
     assert(distance < 8, "the monster hatched " .. distance .. " tiles away")
   end)
+end)
+
+-- A stand-in for a player: the click reads only its surface and position.
+local function stand_in()
+  local calls = {}
+  local s = surface()
+  local fake_surface = setmetatable({
+    play_sound = function(spec)
+      calls[#calls + 1] = spec
+      s.play_sound(spec)
+    end,
+  }, { __index = s })
+  return { surface = fake_surface, position = { 3, 4 } }, calls
+end
+
+test("the larva targeting remote clicks where the player stands", function()
+  local player, calls = stand_in()
+  LauncherShell.click(Names.REMOTE, player)
+  assert(#calls == 1, "no click")
+  assert(calls[1].path == Names.REMOTE_CLICK, "the wrong sound")
+  assert(calls[1].position[1] == 3 and calls[1].position[2] == 4, "not at the player")
+end)
+
+test("the capsule handler clicks for the remote's user, and for no one without a player", function()
+  local player, calls = stand_in()
+  local function get_player(index)
+    return index == 7 and player or nil
+  end
+  LauncherShell.on_capsule({ item = { name = Names.REMOTE }, player_index = 7 }, get_player)
+  assert(#calls == 1, "no click for the remote's user")
+  LauncherShell.on_capsule({ item = { name = Names.REMOTE }, player_index = 8 }, get_player)
+  assert(#calls == 1, "a click without a player")
+end)
+
+test("another capsule makes no click", function()
+  local player, calls = stand_in()
+  LauncherShell.click("grenade", player)
+  LauncherShell.click("artillery-targeting-remote", player)
+  assert(#calls == 0, "a click for another capsule")
 end)

@@ -179,8 +179,8 @@
 
 ## Larva flare sounds (remote click, flare landing, burning hiss)
 
-- Files: `sound/larva-flare/`. Until the code uses them, they wait in
-  `art/waiting/sound/larva-flare/`.
+- Files: `sound/larva-flare/`. Until the code uses the flare landing and
+  the hiss, they wait in `art/waiting/sound/larva-flare/`.
 - Source: recordings from Freesound (<https://freesound.org>), listed
   below with their authors and licences.
 - Licences: CC0 1.0 and CC BY 4.0, as each line says. The machine sounds
@@ -277,8 +277,7 @@
 
 ## Sounds of monsters coming out (egg hatch, larva burst)
 
-- Files: `sound/hatching/`. Until the code uses them, they wait in
-  `art/waiting/sound/hatching/`.
+- Files: `sound/hatching/`.
 - Source: recordings from Freesound (<https://freesound.org>), listed
   below with their authors and licences.
 - Licences: CC0 1.0 and CC BY 4.0, as each line says. The machine sounds
@@ -318,8 +317,7 @@
 
 ## Feral sounds (shared warning, biter, spitter)
 
-- Files: `sound/feral/`. Until the code uses them, they wait in
-  `art/waiting/sound/feral/`.
+- Files: `sound/feral/`.
 - Source: recordings from Freesound (<https://freesound.org>), listed
   below with their authors and licences. They are animal recordings, with
   no human voices.

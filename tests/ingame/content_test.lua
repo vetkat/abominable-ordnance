@@ -2,6 +2,7 @@ local Helpers = require("__abominable-ordnance__/tests/ingame/helpers")
 
 local Launcher = require("core.launcher")
 local Names = require("core.names")
+local Sounds = require("core.prototypes.sounds")
 local Species = require("core.species")
 
 test("the items, pod, recipes and research exist", function()
@@ -99,6 +100,14 @@ test("the landing explosion and the vanilla one it copies exist", function()
   -- The game shows no field that tells the copy from the fallback, so
   -- the maintainer checks the picture in the game.
   assert(prototypes.entity["grenade-explosion"], "no vanilla grenade explosion")
+end)
+
+test("every script sound loads", function()
+  local sounds = Sounds.prototypes()
+  assert(#sounds >= 6, "too few script sounds")
+  for _, sound in ipairs(sounds) do
+    assert(helpers.is_valid_sound_path(sound.name), sound.name .. " is no sound")
+  end
 end)
 
 test("the mod's buildings stay off Aquilo and space platforms", function()
