@@ -121,6 +121,12 @@ local function load_monster(monster, payload)
   script.register_on_object_destroyed(monster)
 end
 
+-- Plays the sound path where a monster appeared. The game plays it only
+-- for players who know that spot on their map.
+local function play_at(monster, path)
+  monster.surface.play_sound({ path = path, position = monster.position })
+end
+
 -- The landing blast. It follows the rocket's payload: the payload's
 -- targets and damage type, with the slice 3 amount and radius. The
 -- launcher's force deals it and the launcher is the cause, so kills
@@ -153,6 +159,7 @@ local function land(event, species, payload)
   local monster = spawn(surface, position, species.units, Names.TAMED)
   if monster then
     load_monster(monster, payload)
+    play_at(monster, Names.LARVA_BURST)
     return
   end
   -- No free spot, for example water: the payload goes off through the
@@ -178,8 +185,14 @@ script.on_event(defines.events.on_script_trigger_effect, function(event)
     return
   end
   local monster = spawn(surface, position, species.units, loaded and Names.TAMED or "enemy")
-  if monster and loaded then
+  if not monster then
+    return
+  end
+  if loaded then
     load_monster(monster, payload)
+    play_at(monster, Names.LARVA_BURST)
+  else
+    play_at(monster, Names.EGG_HATCH)
   end
 end)
 
