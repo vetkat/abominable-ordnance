@@ -179,15 +179,16 @@
 
 ## Larva flare sounds (remote click, flare landing, burning hiss)
 
-- Files: `sound/larva-flare/`. Until the code uses the flare landing and
-  the hiss, they wait in `art/waiting/sound/larva-flare/`.
+- Files: `sound/larva-flare/`.
 - Source: recordings from Freesound (<https://freesound.org>), listed
   below with their authors and licences.
 - Licences: CC0 1.0 and CC BY 4.0, as each line says. The machine sounds
   section links the licence texts.
 - Changes: we cut, filtered, pitched and layered the recordings into four
   clicks, four landings and four pieces of hiss.
-  `art/scripts/audio/build_flare_sounds.py` makes them.
+  `art/scripts/audio/build_flare_sounds.py` makes them. Then we put
+  0.45 seconds of silence before each landing with ffmpeg
+  (`adelay=450`), so the clink comes when the falling stick lands.
 
 - [pen2.wav](https://freesound.org/people/yaron_elh/sounds/85066/) by yaron_elh,
   CC0 1.0
