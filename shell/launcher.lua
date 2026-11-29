@@ -208,11 +208,11 @@ function LauncherShell.on_built(entity)
   end
 end
 
--- The larva targeting remote clicks where the player stands. Other
--- capsules make no sound. player needs only surface and position.
+-- The larva targeting remote clicks for its user alone, like a button.
+-- Other capsules make no sound.
 function LauncherShell.click(item_name, player)
   if item_name == Names.REMOTE then
-    player.surface.play_sound({ path = Names.REMOTE_CLICK, position = player.position })
+    player.play_sound({ path = Names.REMOTE_CLICK })
   end
 end
 

@@ -430,25 +430,34 @@ test("a rocket that spoils in the launcher hatches its monster beside it", funct
   end)
 end)
 
--- A stand-in for a player: the click reads only its surface and position.
+-- A stand-in for a player that records the sounds played for it alone,
+-- and the sounds played on its surface for everyone.
 local function stand_in()
-  local calls = {}
+  local calls, public = {}, {}
   local s = surface()
   local fake_surface = setmetatable({
+    play_sound = function(spec)
+      public[#public + 1] = spec
+    end,
+  }, { __index = s })
+  local player = {
+    surface = fake_surface,
+    position = { 3, 4 },
     play_sound = function(spec)
       calls[#calls + 1] = spec
       s.play_sound(spec)
     end,
-  }, { __index = s })
-  return { surface = fake_surface, position = { 3, 4 } }, calls
+  }
+  return player, calls, public
 end
 
-test("the larva targeting remote clicks where the player stands", function()
-  local player, calls = stand_in()
+test("the larva targeting remote clicks for its user alone", function()
+  local player, calls, public = stand_in()
   LauncherShell.click(Names.REMOTE, player)
   assert(#calls == 1, "no click")
   assert(calls[1].path == Names.REMOTE_CLICK, "the wrong sound")
-  assert(calls[1].position[1] == 3 and calls[1].position[2] == 4, "not at the player")
+  assert(calls[1].position == nil, "a click in the world")
+  assert(#public == 0, "other players hear the click")
 end)
 
 test("the capsule handler clicks for the remote's user, and for no one without a player", function()
