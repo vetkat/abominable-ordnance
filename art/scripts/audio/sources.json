@@ -1,0 +1,604 @@
+{
+ "breeding-pod": [
+  {
+   "id": 95052,
+   "title": "ambient bubbling liquid.aif",
+   "author": "plamdi1",
+   "page": "https://freesound.org/people/plamdi1/sounds/95052/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 101278,
+   "title": "air pump drone and hum.aif",
+   "author": "Tomlija",
+   "page": "https://freesound.org/people/Tomlija/sounds/101278/",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "id": 412843,
+   "title": "Boiling Water, Large, A.wav",
+   "author": "InspectorJ",
+   "page": "https://freesound.org/people/InspectorJ/sounds/412843/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 456806,
+   "title": "Hot Bubbling Mud",
+   "author": "Breviceps",
+   "page": "https://freesound.org/people/Breviceps/sounds/456806/",
+   "licence": "CC0 1.0"
+  }
+ ],
+ "incubator": [
+  {
+   "id": 133827,
+   "title": "Refrigerator.wav",
+   "author": "jakobhandersen",
+   "page": "https://freesound.org/people/jakobhandersen/sounds/133827/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 367704,
+   "title": "Glass Knock",
+   "author": "IMALUIGI",
+   "page": "https://freesound.org/people/IMALUIGI/sounds/367704/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 401142,
+   "title": "Eggs' Crackles",
+   "author": "tomattka",
+   "page": "https://freesound.org/people/tomattka/sounds/401142/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 672903,
+   "title": "MACHFan_Fan-Heater_ZOOM-F3_SC140_XY.wav",
+   "author": "DBS_Sounds",
+   "page": "https://freesound.org/people/DBS_Sounds/sounds/672903/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 825183,
+   "title": "Bucket 0186",
+   "author": "Dreadwolf910",
+   "page": "https://freesound.org/people/Dreadwolf910/sounds/825183/",
+   "licence": "CC0 1.0"
+  }
+ ],
+ "larva-launcher": [
+  {
+   "id": 25709,
+   "title": "20061111AirCompressorRelease.wav",
+   "author": "daveincamas",
+   "page": "https://freesound.org/people/daveincamas/sounds/25709/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 42962,
+   "title": "splats.wav",
+   "author": "FreqMan",
+   "page": "https://freesound.org/people/FreqMan/sounds/42962/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 100772,
+   "title": "Huge rocket launcher.wav",
+   "author": "CGEffex",
+   "page": "https://freesound.org/people/CGEffex/sounds/100772/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 131302,
+   "title": "release_air_pffft.wav",
+   "author": "reg7783",
+   "page": "https://freesound.org/people/reg7783/sounds/131302/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 133968,
+   "title": "Splat.wav",
+   "author": "Audionautics",
+   "page": "https://freesound.org/people/Audionautics/sounds/133968/",
+   "licence": "CC BY 3.0"
+  },
+  {
+   "id": 140578,
+   "title": "depressurized and pressurized air tank ST.aif",
+   "author": "alexmol",
+   "page": "https://freesound.org/people/alexmol/sounds/140578/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 163458,
+   "title": "Grenade Launcher",
+   "author": "LeMudCrab",
+   "page": "https://freesound.org/people/LeMudCrab/sounds/163458/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 198829,
+   "title": "Blood_splat_017a.wav",
+   "author": "AlienXXX",
+   "page": "https://freesound.org/people/AlienXXX/sounds/198829/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 203040,
+   "title": "Dropping Body in Mud.wav",
+   "author": "jjhouse4",
+   "page": "https://freesound.org/people/jjhouse4/sounds/203040/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 249298,
+   "title": "rpg launcher  three shots.wav",
+   "author": "klangfabrik",
+   "page": "https://freesound.org/people/klangfabrik/sounds/249298/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 428360,
+   "title": "Missile",
+   "author": "Jacco18",
+   "page": "https://freesound.org/people/Jacco18/sounds/428360/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 445109,
+   "title": "Mud Splat",
+   "author": "Breviceps",
+   "page": "https://freesound.org/people/Breviceps/sounds/445109/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 446115,
+   "title": "Wet Splat",
+   "author": "JustInvoke",
+   "page": "https://freesound.org/people/JustInvoke/sounds/446115/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 447929,
+   "title": "Step on a slug (Splat!) 1",
+   "author": "Breviceps",
+   "page": "https://freesound.org/people/Breviceps/sounds/447929/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 447930,
+   "title": "Step on a slug (Splat!) 2",
+   "author": "Breviceps",
+   "page": "https://freesound.org/people/Breviceps/sounds/447930/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 504626,
+   "title": "BODY FALL - V HVY - DIRT",
+   "author": "leonelmail",
+   "page": "https://freesound.org/people/leonelmail/sounds/504626/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 626405,
+   "title": "Heavy, wet impact.wav",
+   "author": "puppetmaster685719",
+   "page": "https://freesound.org/people/puppetmaster685719/sounds/626405/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 641046,
+   "title": "Gore Impact - \"LOT OF HEART\"",
+   "author": "magnuswaker",
+   "page": "https://freesound.org/people/magnuswaker/sounds/641046/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 840511,
+   "title": "Rocket Launch",
+   "author": "qubodup",
+   "page": "https://freesound.org/people/qubodup/sounds/840511/",
+   "licence": "CC0 1.0"
+  }
+ ],
+ "larva-flare": [
+  {
+   "id": 85066,
+   "title": "pen2.wav",
+   "author": "yaron_elh",
+   "page": "https://freesound.org/people/yaron_elh/sounds/85066/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 102264,
+   "title": "oneSparkler.flac",
+   "author": "RytmenPinnen",
+   "page": "https://freesound.org/people/RytmenPinnen/sounds/102264/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 133101,
+   "title": "metal pipe foley.wav",
+   "author": "Alternicity",
+   "page": "https://freesound.org/people/Alternicity/sounds/133101/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 164643,
+   "title": "Pen_click_3.wav",
+   "author": "deleted_user_2104797",
+   "page": "https://freesound.org/people/deleted_user_2104797/sounds/164643/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 213124,
+   "title": "Iron Bar Drop onto Wood & Straw Floor",
+   "author": "dkudos",
+   "page": "https://freesound.org/people/dkudos/sounds/213124/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 248236,
+   "title": "Match - Strike and Light 02.wav",
+   "author": "JarredGibb",
+   "page": "https://freesound.org/people/JarredGibb/sounds/248236/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 259553,
+   "title": "small metal object fall ",
+   "author": "nicktermer",
+   "page": "https://freesound.org/people/nicktermer/sounds/259553/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 316682,
+   "title": "sparkler_fuse_nm.wav",
+   "author": "Alex_hears_things",
+   "page": "https://freesound.org/people/Alex_hears_things/sounds/316682/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 317834,
+   "title": "Road Flare1",
+   "author": "theshaggyfreak",
+   "page": "https://freesound.org/people/theshaggyfreak/sounds/317834/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 348766,
+   "title": "ROAD FLARE.wav",
+   "author": "frankelmedico",
+   "page": "https://freesound.org/people/frankelmedico/sounds/348766/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 348767,
+   "title": "road flare ignite burns.wav",
+   "author": "frankelmedico",
+   "page": "https://freesound.org/people/frankelmedico/sounds/348767/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 369708,
+   "title": "Metal Rod and Old Tube Contact - Snare",
+   "author": "Mrguff",
+   "page": "https://freesound.org/people/Mrguff/sounds/369708/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 431492,
+   "title": "Pen Click",
+   "author": "LexzachGames",
+   "page": "https://freesound.org/people/LexzachGames/sounds/431492/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 487213,
+   "title": "Clicking a pen",
+   "author": "freemaster2",
+   "page": "https://freesound.org/people/freemaster2/sounds/487213/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 524306,
+   "title": "Match strike",
+   "author": "Bertsz",
+   "page": "https://freesound.org/people/Bertsz/sounds/524306/",
+   "licence": "CC0 1.0"
+  }
+ ],
+ "items": [
+  {
+   "id": 133101,
+   "title": "metal pipe foley.wav",
+   "author": "Alternicity",
+   "page": "https://freesound.org/people/Alternicity/sounds/133101/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 181918,
+   "title": "Jelly Wobbling on Plate 2.wav",
+   "author": "lolamadeus",
+   "page": "https://freesound.org/people/lolamadeus/sounds/181918/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 211605,
+   "title": "Chicken Meat Slime",
+   "author": "qubodup",
+   "page": "https://freesound.org/people/qubodup/sounds/211605/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 249769,
+   "title": "egg carton open 140219_0094.wav",
+   "author": "klankbeeld",
+   "page": "https://freesound.org/people/klankbeeld/sounds/249769/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 259553,
+   "title": "small metal object fall ",
+   "author": "nicktermer",
+   "page": "https://freesound.org/people/nicktermer/sounds/259553/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 271666,
+   "title": "Tomato squish;wet.wav",
+   "author": "HonorHunter",
+   "page": "https://freesound.org/people/HonorHunter/sounds/271666/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 367704,
+   "title": "Glass Knock",
+   "author": "IMALUIGI",
+   "page": "https://freesound.org/people/IMALUIGI/sounds/367704/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 401142,
+   "title": "Eggs' Crackles",
+   "author": "tomattka",
+   "page": "https://freesound.org/people/tomattka/sounds/401142/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 445109,
+   "title": "Mud Splat",
+   "author": "Breviceps",
+   "page": "https://freesound.org/people/Breviceps/sounds/445109/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 447929,
+   "title": "Step on a slug (Splat!) 1",
+   "author": "Breviceps",
+   "page": "https://freesound.org/people/Breviceps/sounds/447929/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 447930,
+   "title": "Step on a slug (Splat!) 2",
+   "author": "Breviceps",
+   "page": "https://freesound.org/people/Breviceps/sounds/447930/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 489547,
+   "title": "Egg carton 1.m4a",
+   "author": "TiidWunduniik",
+   "page": "https://freesound.org/people/TiidWunduniik/sounds/489547/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 538708,
+   "title": "Wet spaghetti being moved around FOODIngr.wav",
+   "author": "JoshvanHansen",
+   "page": "https://freesound.org/people/JoshvanHansen/sounds/538708/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 538859,
+   "title": "Falling object 01.wav",
+   "author": "Geenburg",
+   "page": "https://freesound.org/people/Geenburg/sounds/538859/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 711416,
+   "title": "Touching and stirring wet food",
+   "author": "csigusz_foxoup",
+   "page": "https://freesound.org/people/csigusz_foxoup/sounds/711416/",
+   "licence": "CC0 1.0"
+  }
+ ],
+ "hatching": [
+  {
+   "id": 30931,
+   "title": "rip_tear FLESH!.wav",
+   "author": "aust_paul",
+   "page": "https://freesound.org/people/aust_paul/sounds/30931/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 118608,
+   "title": "eggs cracking.WAV",
+   "author": "krb21",
+   "page": "https://freesound.org/people/krb21/sounds/118608/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 204041,
+   "title": "Impacts_Slushy_Orange_002.wav",
+   "author": "duckduckpony",
+   "page": "https://freesound.org/people/duckduckpony/sounds/204041/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 250133,
+   "title": "Egg cracking.wav",
+   "author": "FngerSounds",
+   "page": "https://freesound.org/people/FngerSounds/sounds/250133/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 447929,
+   "title": "Step on a slug (Splat!) 1",
+   "author": "Breviceps",
+   "page": "https://freesound.org/people/Breviceps/sounds/447929/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 447930,
+   "title": "Step on a slug (Splat!) 2",
+   "author": "Breviceps",
+   "page": "https://freesound.org/people/Breviceps/sounds/447930/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 458894,
+   "title": "splash.flac",
+   "author": "drummy",
+   "page": "https://freesound.org/people/drummy/sounds/458894/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 528263,
+   "title": "Pound of Flesh 2",
+   "author": "magnuswaker",
+   "page": "https://freesound.org/people/magnuswaker/sounds/528263/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 530919,
+   "title": "Gut Rip (Unbladed)",
+   "author": "magnuswaker",
+   "page": "https://freesound.org/people/magnuswaker/sounds/530919/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 563315,
+   "title": "Gushing Flesh",
+   "author": "magnuswaker",
+   "page": "https://freesound.org/people/magnuswaker/sounds/563315/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 649982,
+   "title": "Squelching SFX [6]",
+   "author": "SoundDesignForYou",
+   "page": "https://freesound.org/people/SoundDesignForYou/sounds/649982/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 656049,
+   "title": "egg hatching OWI.wav",
+   "author": "nayahnaidoo",
+   "page": "https://freesound.org/people/nayahnaidoo/sounds/656049/",
+   "licence": "CC0 1.0"
+  }
+ ],
+ "feral": [
+  {
+   "id": 30931,
+   "title": "rip_tear FLESH!.wav",
+   "author": "aust_paul",
+   "page": "https://freesound.org/people/aust_paul/sounds/30931/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 90644,
+   "title": "belly_monologue_stereo.wav",
+   "author": "sirplus",
+   "page": "https://freesound.org/people/sirplus/sounds/90644/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 121565,
+   "title": "Dogs growling.wav",
+   "author": "juskiddink",
+   "page": "https://freesound.org/people/juskiddink/sounds/121565/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 146963,
+   "title": "catHisses1.wav",
+   "author": "Zabuhailo",
+   "page": "https://freesound.org/people/Zabuhailo/sounds/146963/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 212764,
+   "title": "Lion Roar",
+   "author": "qubodup",
+   "page": "https://freesound.org/people/qubodup/sounds/212764/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 338674,
+   "title": "wolf-growl.wav",
+   "author": "newagesoup",
+   "page": "https://freesound.org/people/newagesoup/sounds/338674/",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "id": 413826,
+   "title": "Chicken Scream - Roar",
+   "author": "Henlord",
+   "page": "https://freesound.org/people/Henlord/sounds/413826/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 523824,
+   "title": "digestion belly stomach sounds",
+   "author": "Garuda1982",
+   "page": "https://freesound.org/people/Garuda1982/sounds/523824/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 527845,
+   "title": "Elephant Trumpets Growls.flac",
+   "author": "D.jones",
+   "page": "https://freesound.org/people/D.jones/sounds/527845/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 528263,
+   "title": "Pound of Flesh 2",
+   "author": "magnuswaker",
+   "page": "https://freesound.org/people/magnuswaker/sounds/528263/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 540162,
+   "title": "Snake hissing.mp3",
+   "author": "schreibsel",
+   "page": "https://freesound.org/people/schreibsel/sounds/540162/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 553374,
+   "title": "Snake Hiss",
+   "author": "xoiziox",
+   "page": "https://freesound.org/people/xoiziox/sounds/553374/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 697363,
+   "title": "Eagle s.mp3",
+   "author": "GrayEpic",
+   "page": "https://freesound.org/people/GrayEpic/sounds/697363/",
+   "licence": "CC0 1.0"
+  },
+  {
+   "id": 706977,
+   "title": "Angry snake hissing. OWI.wav",
+   "author": "JesterWhoo",
+   "page": "https://freesound.org/people/JesterWhoo/sounds/706977/",
+   "licence": "CC0 1.0"
+  }
+ ]
+}

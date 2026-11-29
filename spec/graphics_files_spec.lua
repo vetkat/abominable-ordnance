@@ -42,6 +42,7 @@ local function all_prototypes()
     sources,
     Stasis.prototypes(sources, kinds),
     LauncherPrototypes.prototypes(Stubs.launcher_opts()),
+    Ordnance.lookalikes(Stubs.lookalike_opts()),
   }
 end
 

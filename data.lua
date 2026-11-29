@@ -13,17 +13,6 @@ local space_travel = feature_flags["space_travel"] == true
 
 local Common = require("core.prototypes.common")
 
--- The pod and the incubator play the sound of a vanilla machine. Another
--- mod can remove it, and then the machine has no sound.
-local function sound_of(name)
-  return Common.vanilla_sound(data.raw, name)
-end
-
--- The machines leave the vanilla big-remnants, if another mod kept it. A
--- mod that removes it later, in data-updates.lua or data-final-fixes.lua,
--- still breaks the load.
-local corpse = Common.vanilla_corpse(data.raw, "big-remnants")
-
 -- The larva launcher copies vanilla artillery. Another mod can remove
 -- it, and the mod can't work without it.
 local function vanilla(kind, name)
@@ -34,9 +23,7 @@ local function vanilla(kind, name)
 end
 
 local ordnance, husbandry = Ordnance.prototypes({
-  incubator_sound = sound_of("centrifuge"),
   space_travel = space_travel,
-  corpse = corpse,
   projectile = vanilla("artillery-projectile", "artillery-projectile"),
 })
 
@@ -47,8 +34,6 @@ local lifecycle = Stasis.weighted(
   Lifecycle.prototypes({
     space_age = space_age,
     space_travel = space_travel,
-    pod_sound = sound_of(space_age and "biochamber" or "chemical-plant"),
-    corpse = corpse,
     extra_unlocks = husbandry,
   }),
   lift_weight

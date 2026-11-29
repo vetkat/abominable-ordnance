@@ -10,8 +10,8 @@ local Species = require("core.species")
 local Lifecycle = {}
 
 local FEEDS = {
-  { name = Names.MONSTER_CHOW, tint = { r = 0.8, g = 0.4, b = 0.3, a = 1 } },
-  { name = Names.SPITTER_CHOW, tint = { r = 0.6, g = 0.9, b = 0.3, a = 1 } },
+  { name = Names.MONSTER_CHOW, icon = "monster-chow.png" },
+  { name = Names.SPITTER_CHOW, icon = "spitter-chow.png" },
 }
 
 local function egg(species)
@@ -23,7 +23,7 @@ local function egg(species)
   )
   p.spoil_ticks = Balance.egg_spoil_ticks
   p.spoil_to_trigger_result = Common.spoil_trigger(species.effect_id, Balance.hatch_ratio)
-  return p
+  return Graphics.with_sounds(p, "egg")
 end
 
 local function breed(species)
@@ -60,9 +60,8 @@ local function feed_recipes()
   }
 end
 
--- The pod's item, recipe and machine. sound and corpse come from vanilla
--- prototypes, and either can be nil.
-local function pod(sound, corpse, space_travel)
+-- The pod's item, recipe and machine, which leaves remnants.
+local function pod(remnants, space_travel)
   local r = Balance.pod.recipe
   return Common.machine_kit({
     name = Names.POD,
@@ -70,11 +69,11 @@ local function pod(sound, corpse, space_travel)
     categories = { Names.CATEGORY },
     graphics = {
       graphics_set = Graphics.machine("breeding-pod", Graphics.SIZE["breeding-pod"]),
-      working_sound = sound,
+      working_sound = Graphics.machine_sound("breeding-pod"),
     },
     size = Graphics.SIZE["breeding-pod"],
     space_travel = space_travel,
-    corpse = corpse,
+    corpse = remnants.name,
     numbers = Balance.pod,
     ingredients = {
       { type = "item", name = "iron-plate", amount = r.iron },
@@ -92,19 +91,20 @@ local function adopt(species)
   }, { { type = "item", name = species.egg, amount = 1 } }))
 end
 
--- opts.pod_sound is the pod's working sound, and opts.corpse names its
--- remnants. Either can be nil. opts.space_travel is true when the game
--- has space travel.
+-- opts.space_travel is true when the game has space travel.
 -- opts.extra_unlocks names more recipes for Monster husbandry.
 function Lifecycle.prototypes(opts)
   local out = { { type = "recipe-category", name = Names.CATEGORY } }
   local recipes = feed_recipes()
   for _, feed in ipairs(FEEDS) do
-    out[#out + 1] = Common.item(
-      feed.name,
-      Common.icon("__base__/graphics/icons/coal.png", feed.tint),
-      "intermediate-product",
-      Balance.chow_stack
+    out[#out + 1] = Graphics.with_sounds(
+      Common.item(
+        feed.name,
+        Common.icon(Graphics.icon_path(feed.icon)),
+        "intermediate-product",
+        Balance.chow_stack
+      ),
+      "chow"
     )
   end
   for _, species in ipairs(Species.ALL) do
@@ -114,9 +114,11 @@ function Lifecycle.prototypes(opts)
       recipes[#recipes + 1] = adopt(species)
     end
   end
-  local pod_item, pod_recipe, pod_machine = pod(opts.pod_sound, opts.corpse, opts.space_travel)
+  local remnants = Graphics.remnants("breeding-pod")
+  local pod_item, pod_recipe, pod_machine = pod(remnants, opts.space_travel)
   out[#out + 1] = pod_item
   out[#out + 1] = pod_machine
+  out[#out + 1] = remnants
   recipes[#recipes + 1] = pod_recipe
   local unlocks = Common.names(recipes)
   for _, name in ipairs(opts.extra_unlocks or {}) do

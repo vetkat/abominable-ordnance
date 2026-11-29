@@ -21,7 +21,7 @@ describe("the shared prototype helpers", function()
   end)
 
   it("make an item from an icons list", function()
-    local icons = Common.icon("x.png", { r = 1 })
+    local icons = Common.icon("x.png")
     local i = Common.item("ao-x", icons, "intermediate-product", 20)
     assert.are.equal("item", i.type)
     assert.are.equal(20, i.stack_size)
@@ -82,21 +82,6 @@ describe("the shared prototype helpers", function()
     assert.is_nil(m.graphics_set.animation.layers[1].tint)
     assert.are.equal(3, m.tile_width)
     assert.is_nil(m.corpse)
-  end)
-
-  it("finds a vanilla machine's sound, or nil when a mod removed it", function()
-    local hum = { sound = { filename = "hum.ogg" } }
-    local raw = { ["assembling-machine"] = { centrifuge = { working_sound = hum } } }
-    assert.are.equal(hum, Common.vanilla_sound(raw, "centrifuge"))
-    assert.is_nil(Common.vanilla_sound(raw, "chemical-plant"))
-    assert.is_nil(Common.vanilla_sound({}, "centrifuge"))
-  end)
-
-  it("names a vanilla corpse only when it exists", function()
-    local raw = { corpse = { ["big-remnants"] = { type = "corpse" } } }
-    assert.are.equal("big-remnants", Common.vanilla_corpse(raw, "big-remnants"))
-    assert.is_nil(Common.vanilla_corpse(raw, "huge-remnants"))
-    assert.is_nil(Common.vanilla_corpse({}, "big-remnants"))
   end)
 
   it("keeps its own copy of the sound", function()

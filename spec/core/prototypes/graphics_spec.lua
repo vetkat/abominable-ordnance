@@ -1,3 +1,4 @@
+local Balance = require("core.balance")
 local Graphics = require("core.prototypes.graphics")
 local Names = require("core.names")
 local Payloads = require("core.payloads")
@@ -25,6 +26,40 @@ local function sprites(value, out)
 end
 
 describe("the graphics module", function()
+  it("builds one sound file, or variations that each carry the volume", function()
+    local dir = "__abominable-ordnance__/sound/larva-launcher/"
+    assert.are.same(
+      { filename = dir .. "launcher-shot.ogg", volume = 0.4 },
+      Graphics.sound("larva-launcher", "launcher-shot", 1, 0.4)
+    )
+    local four = Graphics.sound("larva-launcher", "launcher-shot", 4, 0.4)
+    assert.is_nil(four.volume)
+    assert.are.equal(4, #four.variations)
+    for i, v in ipairs(four.variations) do
+      assert.are.same({ filename = dir .. "launcher-shot-" .. i .. ".ogg", volume = 0.4 }, v)
+    end
+  end)
+
+  it("plays four landings, at most three at once", function()
+    local s = Graphics.landing_sound()
+    assert.are.equal(4, #s.variations)
+    assert.are.same(
+      Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing).variations,
+      s.variations
+    )
+    assert.are.same({ max_count = 3, remove = true, count_already_playing = true }, s.aggregation)
+  end)
+
+  it("gives an item the pick, move and drop sounds of its group", function()
+    local item = Graphics.with_sounds({ type = "item", name = "ao-x" }, "egg")
+    local pick = Graphics.sound("items", "egg-pick", 3, Balance.sound.item)
+    assert.are.same(pick, item.pick_sound)
+    assert.are.same(pick, item.inventory_move_sound)
+    assert.are_not.equal(item.pick_sound, item.inventory_move_sound)
+    assert.are.same(Graphics.sound("items", "egg-drop", 3, Balance.sound.item), item.drop_sound)
+    assert.are.equal("ao-x", item.name)
+  end)
+
   it("fits the pod to 5×5", function()
     local g = Graphics.machine("breeding-pod", 5)
     local k = 5 / 7
@@ -115,7 +150,9 @@ describe("the graphics module", function()
       Graphics.machine("breeding-pod", 5),
       Graphics.machine("incubator", 4),
       Graphics.machine("loading-chamber", 4),
-      Graphics.remnants(4),
+      Graphics.remnants("breeding-pod"),
+      Graphics.remnants("incubator"),
+      Graphics.remnants("loading-chamber"),
     }
     for _, look in ipairs(looks) do
       local found = sprites(look)
@@ -141,27 +178,53 @@ describe("the graphics module", function()
     assert_vec({ 1.5, 0 }, l.layers[2].shift)
   end)
 
-  it("builds the chamber remnants", function()
-    local r = Graphics.remnants(4)
-    assert.are.equal("corpse", r.type)
-    assert.are.equal("ao-loading-chamber-remnants", r.name)
-    assert.are.equal(4, r.tile_width)
-    assert.are.equal(4, r.tile_height)
-    assert.are.same({ { -2, -2 }, { 2, 2 } }, r.selection_box)
-    assert.are.same({ "entity-name." .. Names.CHAMBER }, r.localised_name)
-    local a = r.animation[1]
-    assert.truthy(a.filename:find("simulation%-chamber%-remnants%.png$"))
-    assert.are.equal(1, a.direction_count)
-    assert.are.near(0.5 * 4 / 6, a.scale, EPS)
+  it("builds the remnants of each machine on its footprint", function()
+    local want = {
+      ["breeding-pod"] = { Names.POD, "breeding-pod/pathogen-lab-remnants.png", 384, 0.5 },
+      incubator = { Names.INCUBATOR, "incubator/oxidizer-remnants.png", 320, 0.5 },
+      ["loading-chamber"] = {
+        Names.CHAMBER,
+        "loading-chamber/simulation-chamber-remnants.png",
+        512,
+        0.5 * 4 / 6,
+      },
+    }
+    for name, w in pairs(want) do
+      local r = Graphics.remnants(name)
+      local size = Graphics.SIZE[name]
+      assert.are.equal("corpse", r.type)
+      assert.are.equal(w[1] .. "-remnants", r.name)
+      assert.are.equal(size, r.tile_width)
+      assert.are.equal(size, r.tile_height)
+      assert.are.same({ { -size / 2, -size / 2 }, { size / 2, size / 2 } }, r.selection_box)
+      assert.are.same({ "entity-name." .. w[1] }, r.localised_name)
+      local a = r.animation[1]
+      assert.are.equal("__abominable-ordnance__/graphics/entity/" .. w[2], a.filename)
+      assert.are.equal(w[3], a.width)
+      assert.are.equal(w[3], a.height)
+      assert.are.equal(1, a.direction_count)
+      assert.are.near(w[4], a.scale, EPS)
+    end
   end)
 
-  it("gives the chamber its own sound", function()
-    local s = Graphics.chamber_sound()
-    local dir = "__abominable-ordnance__/sound/loading-chamber/"
-    assert.are.equal(dir .. "simulation-chamber-working.ogg", s.sound.filename)
-    assert.are.equal(dir .. "simulation-chamber-idle.ogg", s.idle_sound.filename)
-    assert.are.equal(0.7, s.sound.volume)
-    assert.are.equal(0.7, s.idle_sound.volume)
+  it("gives each machine its own working and idle sound", function()
+    local files = {
+      ["breeding-pod"] = "breeding-pod/breeding-pod",
+      incubator = "incubator/incubator",
+      ["loading-chamber"] = "loading-chamber/simulation-chamber",
+    }
+    for name, stem in pairs(files) do
+      local s = Graphics.machine_sound(name)
+      local base = "__abominable-ordnance__/sound/" .. stem
+      assert.are.same(
+        { filename = base .. "-working.ogg", volume = Balance.sound.machine },
+        s.sound
+      )
+      assert.are.same(
+        { filename = base .. "-idle.ogg", volume = Balance.sound.machine },
+        s.idle_sound
+      )
+    end
   end)
 
   it("tints only the band and larva layers", function()

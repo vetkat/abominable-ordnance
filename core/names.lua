@@ -35,5 +35,6 @@ return {
   CLOUD = "ao-poison-cloud",
   POOL = "ao-acid-pool",
   PUDDLE = "ao-acid-puddle",
+  LANDING = "ao-larva-landing",
   PUFF = "ao-poison-puff",
 }

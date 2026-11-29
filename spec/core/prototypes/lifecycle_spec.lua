@@ -14,26 +14,19 @@ describe("the lifecycle prototypes", function()
     assert.truthy(build(true)["recipe/ao-adopt-biter-egg"])
   end)
 
-  it("give the pod its own art at 5x5, with the vanilla sound and corpse", function()
+  it("give the pod its own art and sound at 5x5, with the corpse", function()
     local opts = Stubs.lifecycle_opts()
     local all = Stubs.by_name(Lifecycle.prototypes(opts))
     local pod = all["assembling-machine/ao-breeding-pod"]
     assert.are.same(Graphics.machine("breeding-pod", 5), pod.graphics_set)
     assert.are.same({ { -2.5, -2.5 }, { 2.5, 2.5 } }, pod.selection_box)
-    assert.are.same(opts.pod_sound, pod.working_sound)
-    assert.are.equal(opts.corpse, pod.corpse)
+    assert.are.same(Graphics.machine_sound("breeding-pod"), pod.working_sound)
+    assert.are.equal("ao-breeding-pod-remnants", pod.corpse)
+    assert.are.same(Graphics.remnants("breeding-pod"), all["corpse/ao-breeding-pod-remnants"])
     assert.are.same(
       { { icon = Graphics.icon_path("breeding-pod.png"), icon_size = 64 } },
       all["item/ao-breeding-pod"].icons
     )
-  end)
-
-  it("build the pod with no sound and no corpse", function()
-    local opts = Stubs.lifecycle_opts()
-    opts.pod_sound, opts.corpse = nil, nil
-    local pod = Stubs.by_name(Lifecycle.prototypes(opts))["assembling-machine/ao-breeding-pod"]
-    assert.is_nil(pod.working_sound)
-    assert.is_nil(pod.corpse)
   end)
 
   it("keep the pod off Aquilo only with space travel", function()
@@ -66,10 +59,28 @@ describe("the lifecycle prototypes", function()
     )
   end)
 
-  it("keep the tinted vanilla coal for the chow", function()
-    local chow = build(false)["item/" .. Names.MONSTER_CHOW]
-    assert.are.equal("__base__/graphics/icons/coal.png", chow.icons[1].icon)
-    assert.truthy(chow.icons[1].tint)
+  it("give every egg and chow the sounds of its group", function()
+    local all = build(true)
+    local groups = { [Names.MONSTER_CHOW] = "chow", [Names.SPITTER_CHOW] = "chow" }
+    for _, species in ipairs(Species.ALL) do
+      groups[species.egg] = "egg"
+    end
+    for name, group in pairs(groups) do
+      Stubs.assert_item_sounds(all["item/" .. name], group)
+    end
+  end)
+
+  it("give each chow its own icon with no tint", function()
+    local all = build(false)
+    for name, file in pairs({
+      [Names.MONSTER_CHOW] = "monster-chow.png",
+      [Names.SPITTER_CHOW] = "spitter-chow.png",
+    }) do
+      assert.are.same(
+        { { icon = Graphics.icon_path(file), icon_size = 64 } },
+        all["item/" .. name].icons
+      )
+    end
   end)
 
   it("give the pod no module or beacon effects", function()

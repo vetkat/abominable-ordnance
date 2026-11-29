@@ -21,9 +21,9 @@ end
 -- Aquilo and no platform, so the builders add them only with it.
 Common.SURFACE_CONDITIONS = { { property = "pressure", min = 400 } }
 
--- One 64 px icon layer. tint is optional.
-function Common.icon(path, tint)
-  return { { icon = path, icon_size = 64, tint = tint } }
+-- One 64 px icon layer.
+function Common.icon(path)
+  return { { icon = path, icon_size = 64 } }
 end
 
 function Common.item(name, icons, subgroup, stack)
@@ -163,21 +163,6 @@ function Common.technology(spec)
     effects = effects,
     unit = { count = spec.count, time = spec.time, ingredients = ingredients },
   }
-end
-
--- The working sound of the vanilla assembling machine name in raw (the
--- data.raw table), or nil when another mod removed it.
-function Common.vanilla_sound(raw, name)
-  return ((raw["assembling-machine"] or {})[name] or {}).working_sound
-end
-
--- name, when raw holds that vanilla corpse, or nil when another mod
--- removed it.
-function Common.vanilla_corpse(raw, name)
-  if (raw.corpse or {})[name] then
-    return name
-  end
-  return nil
 end
 
 -- The names of a list of recipes.

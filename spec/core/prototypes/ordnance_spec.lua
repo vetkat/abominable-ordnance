@@ -38,16 +38,39 @@ describe("the ordnance prototypes", function()
     assert.are.same(icon("loading-chamber.png"), all["item/" .. Names.CHAMBER].icons)
   end)
 
-  it("give the incubator the vanilla sound and corpse, which can be nil", function()
-    local opts = Stubs.ordnance_opts()
-    local incubator =
-      Stubs.by_name((Ordnance.prototypes(opts)))["assembling-machine/" .. Names.INCUBATOR]
-    assert.are.same(opts.incubator_sound, incubator.working_sound)
-    assert.are.equal(opts.corpse, incubator.corpse)
-    opts.incubator_sound, opts.corpse = nil, nil
-    incubator = Stubs.by_name((Ordnance.prototypes(opts)))["assembling-machine/" .. Names.INCUBATOR]
-    assert.is_nil(incubator.working_sound)
-    assert.is_nil(incubator.corpse)
+  it("give the incubator its own sound and remnants", function()
+    local all = build()
+    local incubator = all["assembling-machine/" .. Names.INCUBATOR]
+    assert.are.same(Graphics.machine_sound("incubator"), incubator.working_sound)
+    assert.are.equal("ao-incubator-remnants", incubator.corpse)
+    assert.are.same(Graphics.remnants("incubator"), all["corpse/ao-incubator-remnants"])
+  end)
+
+  it("give every larva and loaded larva the sounds of its group, and the casing none", function()
+    local all = build()
+    local check = Stubs.assert_item_sounds
+    for _, species in ipairs(Species.ALL) do
+      check(all["item/" .. species.larva], "larva")
+      for _, payload in ipairs(Payloads.ALL) do
+        check(all["ammo/" .. Payloads.loaded_name(species, payload)], "loaded-larva")
+      end
+    end
+    assert.is_nil(all["item/" .. Names.CASING].pick_sound)
+  end)
+
+  it("name no vanilla corpse for the three machines", function()
+    local all = {}
+    for _, p in ipairs((Ordnance.prototypes(Stubs.ordnance_opts()))) do
+      all[#all + 1] = p
+    end
+    for _, p in ipairs(Lifecycle.prototypes(Stubs.lifecycle_opts(true))) do
+      all[#all + 1] = p
+    end
+    for _, p in ipairs(all) do
+      if p.corpse then
+        assert.truthy(p.corpse:find("^ao%-"), p.name .. " leaves " .. p.corpse)
+      end
+    end
   end)
 
   it("keep the incubator and the chamber off Aquilo only with space travel", function()
@@ -66,9 +89,9 @@ describe("the ordnance prototypes", function()
   it("give the chamber its own sound and remnants", function()
     local all = build()
     local chamber = all["assembling-machine/" .. Names.CHAMBER]
-    assert.are.same(Graphics.chamber_sound(), chamber.working_sound)
+    assert.are.same(Graphics.machine_sound("loading-chamber"), chamber.working_sound)
     assert.are.equal("ao-loading-chamber-remnants", chamber.corpse)
-    assert.are.same(Graphics.remnants(4), all["corpse/ao-loading-chamber-remnants"])
+    assert.are.same(Graphics.remnants("loading-chamber"), all["corpse/ao-loading-chamber-remnants"])
   end)
 
   it("give each larva its own icon with no tint", function()
@@ -174,7 +197,7 @@ describe("the ordnance prototypes", function()
     assert.truthy(all["ammo-category/ao-larva-rocket"])
   end)
 
-  it("land with an explosion picture, then the landing effect", function()
+  it("land with the landing explosion, then the landing effect", function()
     local p = build()["artillery-projectile/ao-larva-projectile-spitter-acid"]
     assert.is_false(p.reveal_map)
     assert.is_true(p.hidden)
@@ -182,7 +205,7 @@ describe("the ordnance prototypes", function()
     local effects = p.action.action_delivery.target_effects
     -- The probe showed that an area trigger with force "enemy" also hurts
     -- the tamed force, so the script deals the blast damage instead.
-    assert.are.same({ type = "create-entity", entity_name = "grenade-explosion" }, effects[1])
+    assert.are.same({ type = "create-entity", entity_name = Names.LANDING }, effects[1])
     assert.are.same({ type = "script", effect_id = "ao-land-spitter-acid" }, effects[2])
     assert.are.equal(2, #effects)
   end)
@@ -449,6 +472,34 @@ describe("the look-alikes", function()
     assert.truthy(all["smoke-with-trigger/ao-poison-cloud"])
   end)
 
+  it("copy the vanilla explosion for the landing, with the landing sounds", function()
+    local opts = Stubs.lookalike_opts()
+    -- Another mod can add an effect to the vanilla explosion, such as
+    -- area damage that would hurt the tamed force.
+    opts.explosion.created_effect = { type = "area" }
+    local p = build_with(opts)["explosion/" .. Names.LANDING]
+    assert.is_nil(p.created_effect)
+    assert.are.same({ type = "area" }, opts.explosion.created_effect)
+    assert.are.same(opts.explosion.animations, p.animations)
+    assert.are_not.equal(opts.explosion.animations, p.animations)
+    assert.is_true(p.hidden)
+    assert.are.same(Graphics.landing_sound(), p.sound)
+    assert.are.equal("grenade-explosion", opts.explosion.name)
+    assert.are.same({ filename = "boom.ogg" }, opts.explosion.sound)
+  end)
+
+  it("build a landing with an empty picture when the vanilla explosion is missing", function()
+    local opts = Stubs.lookalike_opts()
+    opts.explosion = nil
+    local p = build_with(opts)["explosion/" .. Names.LANDING]
+    assert.is_true(p.hidden)
+    assert.are.same({ "not-on-map" }, p.flags)
+    assert.are.same({
+      { filename = "__core__/graphics/empty.png", width = 1, height = 1, frame_count = 1 },
+    }, p.animations)
+    assert.are.same(Graphics.landing_sound(), p.sound)
+  end)
+
   it("skip the pool when the vanilla pool has no damage per tick", function()
     local opts = Stubs.lookalike_opts()
     opts.pool.damage_per_tick = nil
@@ -461,7 +512,7 @@ describe("the look-alikes", function()
       names[#names + 1] = p.name
     end
     assert.are.same(
-      { "ao-acid-pool", "ao-acid-puddle", "ao-poison-cloud", "ao-poison-puff" },
+      { "ao-acid-pool", "ao-acid-puddle", "ao-larva-landing", "ao-poison-cloud", "ao-poison-puff" },
       names
     )
   end)

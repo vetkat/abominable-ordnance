@@ -253,6 +253,10 @@ local function warded(source, kind)
   p.spoil_to_trigger_result = Common.copy(source.spoil_to_trigger_result)
   p.weight = source.weight
   p.auto_recycle = false
+  -- The same sounds as its source.
+  for field, sound in pairs(Common.pick(source, Graphics.ITEM_SOUNDS)) do
+    p[field] = sound
+  end
   return p
 end
 

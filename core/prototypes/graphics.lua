@@ -2,6 +2,8 @@
 -- The values are for the size the artist drew each building at. The
 -- builders fit them to the footprint with one factor, size / drawn. This
 -- module reads no game globals: only its parameters.
+local Balance = require("core.balance")
+local Common = require("core.prototypes.common")
 local Names = require("core.names")
 
 local Graphics = {}
@@ -49,10 +51,17 @@ end
 local POD_SHIFT = { 0, -0.5 }
 local INCUBATOR_SHIFT = { 2.5 / 64, 2.5 / 64 }
 
--- Each machine has a drawn size, the sheets of its animation (the second
--- is the shadow) and its working visualisations.
+-- Each machine has its entity name, a drawn size, the sheets of its
+-- animation (the second is the shadow) and its working visualisations.
+-- The field sounds names the folder and file stem of its sounds in
+-- sound/. The field remnants holds its rubble picture, the picture size
+-- in pixels and the scale. The pod's and the incubator's rubble is a
+-- tile wider than the building, so it spills over the edges.
 local MACHINES = {
   ["breeding-pod"] = {
+    entity = Names.POD,
+    sounds = { folder = "breeding-pod", stem = "breeding-pod" },
+    remnants = { file = "breeding-pod/pathogen-lab-remnants.png", px = 384, scale = 0.5 },
     drawn = 7,
     sheet = sheet("breeding-pod/pathogen-lab-animation.png", 500, 500, 60, 8, 0.15, POD_SHIFT),
     shadow = sheet("breeding-pod/pathogen-lab-shadow.png", 800, 700, 1, 1, 0.15, POD_SHIFT),
@@ -67,6 +76,9 @@ local MACHINES = {
     },
   },
   incubator = {
+    entity = Names.INCUBATOR,
+    sounds = { folder = "incubator", stem = "incubator" },
+    remnants = { file = "incubator/oxidizer-remnants.png", px = 320, scale = 0.5 },
     drawn = 4,
     sheet = sheet("incubator/oxidizer-base.png", 275, 313, 60, 8, 0.3, INCUBATOR_SHIFT),
     shadow = sheet("incubator/oxidizer-shadow.png", 372, 280, 1, 1, 0.3, { 51 / 64, 31 / 64 }),
@@ -81,6 +93,13 @@ local MACHINES = {
     },
   },
   ["loading-chamber"] = {
+    entity = Names.CHAMBER,
+    sounds = { folder = "loading-chamber", stem = "simulation-chamber" },
+    remnants = {
+      file = "loading-chamber/simulation-chamber-remnants.png",
+      px = 512,
+      scale = 0.5 * Graphics.SIZE["loading-chamber"] / 6,
+    },
     drawn = 6,
     sheet = sheet("loading-chamber/simulation-chamber-base.png", 512, 512, 1, 1),
     shadow = sheet("loading-chamber/simulation-chamber-shadow.png", 512, 512, 1, 1),
@@ -171,23 +190,69 @@ function Graphics.launcher(size)
   return { layers = { turret_layer("rocket-turret-attack.png", k), shadow } }
 end
 
-function Graphics.chamber_sound()
-  local dir = MOD .. "sound/loading-chamber/"
+-- A sound from sound/<folder>/. With count 1 it is the file <stem>.ogg.
+-- With more, it is the variations <stem>-1.ogg to <stem>-<count>.ogg, and
+-- the game picks one at random. Each variation carries the volume, because
+-- the game ignores a volume beside variations.
+function Graphics.sound(folder, stem, count, volume)
+  local dir = MOD .. "sound/" .. folder .. "/"
+  if count == 1 then
+    return { filename = dir .. stem .. ".ogg", volume = volume }
+  end
+  local variations = {}
+  for i = 1, count do
+    variations[i] = { filename = dir .. stem .. "-" .. i .. ".ogg", volume = volume }
+  end
+  return { variations = variations }
+end
+
+-- The four landings of a larva rocket. At most three landings play at
+-- the same time, also when the rockets of a volley land a few ticks
+-- apart. The game drops the landings above three.
+function Graphics.landing_sound()
+  local s = Graphics.sound("larva-launcher", "larva-landing", 4, Balance.sound.landing)
+  s.aggregation = { max_count = 3, remove = true, count_already_playing = true }
+  return s
+end
+
+-- The sound fields of an item.
+Graphics.ITEM_SOUNDS = { "pick_sound", "inventory_move_sound", "drop_sound" }
+
+-- item with the pick-up and drop sounds of its group (egg, larva,
+-- loaded-larva or chow). When the player moves the item in the
+-- inventory, it plays the pick-up sound. Changes item, which the caller
+-- built.
+function Graphics.with_sounds(item, group)
+  local volume = Balance.sound.item
+  local pick = Graphics.sound("items", group .. "-pick", 3, volume)
+  item.pick_sound = pick
+  item.inventory_move_sound = Common.copy(pick)
+  item.drop_sound = Graphics.sound("items", group .. "-drop", 3, volume)
+  return item
+end
+
+-- The working_sound of a machine: its working loop and its quieter idle
+-- loop.
+function Graphics.machine_sound(name)
+  local s = MACHINES[name].sounds
+  local volume = Balance.sound.machine
   return {
-    sound = { filename = dir .. "simulation-chamber-working.ogg", volume = 0.7 },
-    idle_sound = { filename = dir .. "simulation-chamber-idle.ogg", volume = 0.7 },
+    sound = Graphics.sound(s.folder, s.stem .. "-working", 1, volume),
+    idle_sound = Graphics.sound(s.folder, s.stem .. "-idle", 1, volume),
   }
 end
 
--- The loading chamber's remnants at size tiles. The fields follow the
--- vanilla big-remnants.
-function Graphics.remnants(size)
+-- The remnants of the machine name, on its footprint. The name is
+-- <entity>-remnants. The fields follow the vanilla big-remnants.
+function Graphics.remnants(name)
+  local entity, r = MACHINES[name].entity, MACHINES[name].remnants
+  local size = Graphics.SIZE[name]
   local s = size / 2
   return {
     type = "corpse",
-    name = "ao-loading-chamber-remnants",
-    localised_name = { "entity-name." .. Names.CHAMBER },
-    icon = Graphics.icon_path("loading-chamber.png"),
+    name = entity .. "-remnants",
+    localised_name = { "entity-name." .. entity },
+    icon = Graphics.icon_path(name .. ".png"),
     hidden_in_factoriopedia = true,
     flags = { "placeable-neutral", "not-on-map" },
     subgroup = "generic-remnants",
@@ -202,12 +267,12 @@ function Graphics.remnants(size)
     remove_on_tile_placement = false,
     animation = {
       {
-        filename = ENTITY .. "loading-chamber/simulation-chamber-remnants.png",
-        width = 512,
-        height = 512,
+        filename = ENTITY .. r.file,
+        width = r.px,
+        height = r.px,
         frame_count = 1,
         direction_count = 1,
-        scale = 0.5 * size / MACHINES["loading-chamber"].drawn,
+        scale = r.scale,
       },
     },
   }

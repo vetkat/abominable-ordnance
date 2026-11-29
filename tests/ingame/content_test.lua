@@ -86,7 +86,19 @@ test("the machines have their new footprints", function()
     assert(prototypes.entity[name].tile_width == 4, name .. " is not 4 tiles wide")
     assert(prototypes.entity[name].tile_height == 4, name .. " is not 4 tiles high")
   end
-  assert(prototypes.entity["ao-loading-chamber-remnants"], "the chamber has no remnants")
+  for _, name in ipairs({ Names.POD, Names.INCUBATOR, Names.CHAMBER }) do
+    assert(prototypes.entity[name .. "-remnants"], name .. " has no remnants")
+    assert(prototypes.entity[name].corpses[name .. "-remnants"], name .. " leaves other remnants")
+  end
+end)
+
+test("the landing explosion and the vanilla one it copies exist", function()
+  local landing = prototypes.entity[Names.LANDING]
+  assert(landing and landing.type == "explosion", "no landing explosion")
+  -- The vanilla explosion exists, so data-final-fixes.lua can copy it.
+  -- The game shows no field that tells the copy from the fallback, so
+  -- the maintainer checks the picture in the game.
+  assert(prototypes.entity["grenade-explosion"], "no vanilla grenade explosion")
 end)
 
 test("the mod's buildings stay off Aquilo and space platforms", function()

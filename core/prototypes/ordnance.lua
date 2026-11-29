@@ -15,13 +15,13 @@ local Ordnance = {}
 local PROJECTILE_LOOKS =
   { "picture", "shadow", "chart_picture", "map_color", "height_from_ground", "rotatable" }
 
--- An item that spoils into one script effect per item. numbers has stack
--- and spoil_ticks.
-local function spoiling(name, icons, numbers, effect_id)
+-- An item that spoils into one script effect per item, with the sounds
+-- of group. numbers has stack and spoil_ticks.
+local function spoiling(name, icons, numbers, effect_id, group)
   local p = Common.item(name, icons, "intermediate-product", numbers.stack)
   p.spoil_ticks = numbers.spoil_ticks
   p.spoil_to_trigger_result = Common.spoil_trigger(effect_id, 1)
-  return p
+  return Graphics.with_sounds(p, group)
 end
 
 -- A recipe with one fresh result that the recycler must not undo.
@@ -44,7 +44,8 @@ local function rocket(species, payload)
     Payloads.loaded_name(species, payload),
     Graphics.loaded_larva(species, payload),
     Balance.loaded,
-    Payloads.effect_id(species, payload)
+    Payloads.effect_id(species, payload),
+    "loaded-larva"
   )
   p.type = "ammo"
   p.subgroup = "ammo"
@@ -65,10 +66,10 @@ local function rocket(species, payload)
   return p
 end
 
--- The projectile of a larva rocket. Where it lands it shows an
--- explosion and runs the landing effect. The script deals the blast
--- damage, because an area trigger with force "enemy" also hurts the
--- tamed force (probe, fact 6).
+-- The projectile of a larva rocket. Where it lands, it creates the
+-- explosion Names.LANDING and runs the script effect Payloads.land_id.
+-- The script deals the blast damage, because an area trigger with force
+-- "enemy" also hurts the tamed force (probe, fact 6).
 local function projectile(species, payload, looks)
   local p = Common.pick(looks, PROJECTILE_LOOKS)
   p.type = "artillery-projectile"
@@ -81,7 +82,7 @@ local function projectile(species, payload, looks)
     action_delivery = {
       type = "instant",
       target_effects = {
-        { type = "create-entity", entity_name = "grenade-explosion" },
+        { type = "create-entity", entity_name = Names.LANDING },
         { type = "script", effect_id = Payloads.land_id(species, payload) },
       },
     },
@@ -123,15 +124,14 @@ local function ordnance_loading(recipes)
   })
 end
 
--- Larvae, the incubator and their recipes. sound and corpse come from
--- vanilla prototypes, and either can be nil. Returns the prototypes and
--- the recipes.
-local function incubation(sound, corpse, space_travel)
+-- Larvae, the incubator, its remnants and their recipes. Returns the
+-- prototypes and the recipes.
+local function incubation(space_travel)
   local out = { { type = "recipe-category", name = Names.INCUBATION } }
   local recipes = {}
   for _, species in ipairs(Species.ALL) do
     local icons = Common.icon(Graphics.icon_path("larva-" .. species.name .. ".png"))
-    out[#out + 1] = spoiling(species.larva, icons, Balance.larva, species.effect_id)
+    out[#out + 1] = spoiling(species.larva, icons, Balance.larva, species.effect_id, "larva")
     recipes[#recipes + 1] = fresh_recipe(
       "ao-incubate-" .. species.name,
       Names.INCUBATION,
@@ -141,16 +141,17 @@ local function incubation(sound, corpse, space_travel)
     )
   end
   local r = Balance.incubator.recipe
+  local remnants = Graphics.remnants("incubator")
   local item, recipe, machine = Common.machine_kit({
     name = Names.INCUBATOR,
     icon = Graphics.icon_path("incubator.png"),
     size = Graphics.SIZE.incubator,
     space_travel = space_travel,
-    corpse = corpse,
+    corpse = remnants.name,
     categories = { Names.INCUBATION },
     graphics = {
       graphics_set = Graphics.machine("incubator", Graphics.SIZE.incubator),
-      working_sound = sound,
+      working_sound = Graphics.machine_sound("incubator"),
     },
     numbers = Balance.incubator,
     ingredients = {
@@ -162,6 +163,7 @@ local function incubation(sound, corpse, space_travel)
   recipes[#recipes + 1] = recipe
   out[#out + 1] = item
   out[#out + 1] = machine
+  out[#out + 1] = remnants
   return out, recipes
 end
 
@@ -189,7 +191,7 @@ local function loading(projectile_looks, space_travel)
     end
   end
   local r = Balance.chamber.recipe
-  local remnants = Graphics.remnants(Graphics.SIZE["loading-chamber"])
+  local remnants = Graphics.remnants("loading-chamber")
   local item, recipe, machine = Common.machine_kit({
     name = Names.CHAMBER,
     icon = Graphics.icon_path("loading-chamber.png"),
@@ -199,7 +201,7 @@ local function loading(projectile_looks, space_travel)
     categories = { Names.LOADING },
     graphics = {
       graphics_set = Graphics.machine("loading-chamber", Graphics.SIZE["loading-chamber"]),
-      working_sound = Graphics.chamber_sound(),
+      working_sound = Graphics.machine_sound("loading-chamber"),
     },
     numbers = Balance.chamber,
     ingredients = {
@@ -358,9 +360,30 @@ local function puddle(vanilla, name, lifetime, damage_exists)
   return p
 end
 
+-- The explosion where a larva rocket lands: a copy of the vanilla
+-- explosion, with the landing sounds. It drops an effect that another mod
+-- gave the vanilla explosion, which could hurt the tamed force. When
+-- another mod removed the vanilla explosion, it shows nothing and only
+-- plays the sound.
+local function landing(explosion)
+  local p = Common.copy(explosion)
+    or {
+      type = "explosion",
+      flags = { "not-on-map" },
+      animations = {
+        { filename = "__core__/graphics/empty.png", width = 1, height = 1, frame_count = 1 },
+      },
+    }
+  p.name = Names.LANDING
+  p.hidden = true
+  p.created_effect = nil
+  p.sound = Graphics.landing_sound()
+  return p
+end
+
 -- The look-alikes, in name order, for data-final-fixes.lua. The opts
--- hold the vanilla poison cloud and the big and small acid puddles as
--- they stand then. Any of them can be nil. The opts also hold
+-- hold the vanilla grenade explosion, poison cloud and big and small
+-- acid puddles as they stand then. Any of them can be nil. The opts also hold
 -- entity_exists(name) and damage_exists(name), which read the data
 -- stage. The trail puddle keeps the vanilla lifetime.
 function Ordnance.lookalikes(opts)
@@ -368,21 +391,20 @@ function Ordnance.lookalikes(opts)
   out[#out + 1] =
     puddle(opts.pool, Names.POOL, Balance.payload_damage.acid.ticks, opts.damage_exists)
   out[#out + 1] = puddle(opts.puddle, Names.PUDDLE, nil, opts.damage_exists)
+  out[#out + 1] = landing(opts.explosion)
   out[#out + 1] = cloud(opts.cloud, opts.entity_exists, CLOUD_SHAPE)
   out[#out + 1] = cloud(opts.cloud, opts.entity_exists, PUFF_SHAPE)
   return out
 end
 
 -- Returns the prototypes, and the names of the recipes that Monster
--- husbandry unlocks. The incubator's sound (opts.incubator_sound) and the
--- corpse (opts.corpse) come from vanilla prototypes. Either can be nil.
+-- husbandry unlocks.
 -- The larva rockets copy the looks of the vanilla artillery projectile
 -- in opts.projectile. opts.space_travel is true when the game has space
 -- travel.
 function Ordnance.prototypes(opts)
   local out = {}
-  local incubation_protos, husbandry =
-    incubation(opts.incubator_sound, opts.corpse, opts.space_travel)
+  local incubation_protos, husbandry = incubation(opts.space_travel)
   local loading_protos, loading_recipes = loading(opts.projectile, opts.space_travel)
   for _, list in ipairs({
     incubation_protos,
