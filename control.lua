@@ -144,6 +144,22 @@ local function blast(surface, position, launcher, payload)
   })
 end
 
+-- A larva rocket lands on its flare, so the stick and its dot go out.
+-- The rocket lands exactly on its target, where the stick and the dot
+-- share one spot. Flares thrown closer together than the radius go out
+-- together, which the design accepts.
+local function put_out(surface, position)
+  for _, flare in
+    ipairs(surface.find_entities_filtered({
+      name = { Names.FLARE, Names.FLARE_DOT },
+      position = position,
+      radius = Balance.flare.put_out_radius,
+    }))
+  do
+    flare.destroy()
+  end
+end
+
 -- A larva rocket lands. The blast goes first, then the loaded monster
 -- takes the nearest free spot, so the blast can't hurt it. With no free
 -- spot, for example in water, the payload goes off where the rocket
@@ -155,6 +171,7 @@ local function land(event, species, payload)
   if not surface or not position or surface.platform then
     return
   end
+  put_out(surface, position)
   blast(surface, position, event.source_entity, payload)
   local monster = spawn(surface, position, species.units, Names.TAMED)
   if monster then
@@ -341,6 +358,7 @@ if script.active_mods["factorio-test"] then
     "tests/ingame/ordnance_test",
     "tests/ingame/launcher_test",
     "tests/ingame/launcher_range_test",
+    "tests/ingame/flare_test",
     "tests/ingame/stasis_test",
     "tests/ingame/cryo_test",
     "tests/ingame/feral_test",

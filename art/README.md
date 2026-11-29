@@ -99,8 +99,7 @@ chose version 3 of these three:
    behind it.
 
 The flare keeps burning until the loaded rocket lands on it. The sheets
-wait in `waiting/entity/larva-flare/` until the code uses them. Version 3
-uses all of them.
+are in `graphics/entity/larva-flare/`. Version 3 uses all of them.
 
 All sheets are 128 px per tile, for scale 0.25. Each has 16 frames,
 4 per line. A shift is in tiles at 128 px per tile.
@@ -182,8 +181,9 @@ and the code picks one at random.
   into one steady hiss, within about 3 dB. The hiss ends about a second
   after the last piece starts, so it stops soon after the larva lands.
 
-The remote click is in `sound/larva-flare/`. The flare landing and the
-hiss wait in `waiting/sound/larva-flare/`.
+The files are in `sound/larva-flare/`. Each flare landing there starts
+with 0.45 seconds of silence (ffmpeg `adelay=450`), the 27 ticks that the
+stick takes to fall, so the clink comes when it lands.
 `scripts/audio/build_flare_sounds.py` makes them.
 
 ## Item sounds

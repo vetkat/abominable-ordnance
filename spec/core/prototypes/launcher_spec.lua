@@ -156,6 +156,112 @@ describe("the launcher prototypes", function()
     assert.are.equal(8, a.min_range)
   end)
 
+  it("draw the flare stick in three variations, each with its shadow", function()
+    local s = build()["artillery-flare/" .. Names.FLARE]
+    assert.are.equal(3, #s.pictures)
+    assert.are.equal(#s.pictures, #s.shadows)
+    for i, picture in ipairs(s.pictures) do
+      local stick, glow, light = picture.layers[1], picture.layers[2], picture.layers[3]
+      assert.truthy(stick.filename:find("larva%-flare%-lure%-" .. i .. "%.png$"))
+      assert.is_true(glow.draw_as_glow)
+      assert.are.equal("additive", glow.blend_mode)
+      assert.is_true(light.draw_as_light)
+      local shadow = s.shadows[i]
+      assert.is_true(shadow.draw_as_shadow)
+      assert.truthy(shadow.filename:find("larva%-flare%-lure%-" .. i .. "%-shadow%.png$"))
+      for _, layer in ipairs(picture.layers) do
+        assert.are.equal(shadow.frame_count, layer.frame_count)
+      end
+    end
+  end)
+
+  it("drop the stick onto the dot it makes, with a landing sound", function()
+    local f = Balance.flare
+    local s = build()["artillery-flare/" .. Names.FLARE]
+    assert.are.equal(f.initial_height, s.initial_height)
+    assert.are.equal(f.initial_vertical_speed, s.initial_vertical_speed)
+    assert.are.equal(f.early_death_ticks, s.early_death_ticks)
+    assert.are.equal(f.life_time, s.life_time)
+    assert.are.equal(1, s.shots_per_flare)
+    local effects = s.created_effect.action_delivery.target_effects
+    assert.are.same({ type = "create-entity", entity_name = Names.FLARE_DOT }, effects[1])
+    assert.are.same({
+      type = "play-sound",
+      sound = Graphics.sound("larva-flare", "larva-flare-landing", 4, Balance.sound.flare_landing),
+    }, effects[2])
+    assert.are.equal(2, #effects)
+  end)
+
+  it("let the burning stick puff and hiss once a second", function()
+    local s = build()["artillery-flare/" .. Names.FLARE]
+    assert.are.equal(60, s.regular_trigger_effect_frequency)
+    assert.are.same({
+      type = "create-trivial-smoke",
+      smoke_name = Names.FLARE_SMOKE,
+      initial_height = Balance.flare.smoke_height,
+    }, s.regular_trigger_effect[1])
+    assert.is_true(Balance.flare.smoke_height > 0)
+    assert.are.same({
+      type = "play-sound",
+      sound = Graphics.capped(
+        Graphics.sound("larva-flare", "larva-flare-hiss", 4, Balance.sound.hiss),
+        3
+      ),
+    }, s.regular_trigger_effect[2])
+    local smoke = build()["trivial-smoke/" .. Names.FLARE_SMOKE]
+    assert.are.equal(Balance.flare.smoke_ticks, smoke.duration)
+    assert.is_true(smoke.fade_away_duration <= smoke.duration)
+  end)
+
+  it("keep the dot still, off the map, and out of every turret's reach", function()
+    local all = build()
+    local d = all["artillery-flare/" .. Names.FLARE_DOT]
+    assert.are.equal(Names.NO_SHOT, d.shot_category)
+    assert.are.equal(0, d.initial_height)
+    assert.are.equal(all["artillery-flare/" .. Names.FLARE].life_time, d.life_time)
+    assert.is_nil(d.shadows)
+    assert.is_nil(d.created_effect)
+    assert.are.equal(0, d.map_color.a)
+    assert.is_true(d.hidden)
+    local layers = d.pictures[1].layers
+    assert.are.equal(4, #layers)
+    assert.truthy(layers[1].filename:find("larva%-flare%-dot%-scorch%.png$"))
+    for i = 2, 3 do
+      assert.is_true(layers[i].draw_as_glow, i)
+      assert.are.equal("additive", layers[i].blend_mode, i)
+    end
+    assert.is_true(layers[4].draw_as_light)
+  end)
+
+  it("add an ammo category that no ammo of the mod uses", function()
+    local all = build()
+    assert.are.same(
+      { type = "ammo-category", name = Names.NO_SHOT, hidden = true },
+      all["ammo-category/" .. Names.NO_SHOT]
+    )
+    local Ordnance = require("core.prototypes.ordnance")
+    local list = LauncherPrototypes.prototypes(Stubs.launcher_opts())
+    for _, p in ipairs((Ordnance.prototypes(Stubs.ordnance_opts()))) do
+      list[#list + 1] = p
+    end
+    local ammo = 0
+    for _, p in ipairs(list) do
+      if p.type == "ammo" then
+        ammo = ammo + 1
+        assert.are_not.equal(Names.NO_SHOT, p.ammo_category, p.name)
+      end
+    end
+    assert.is_true(ammo > 0)
+  end)
+
+  it("let a flare live longer than the longest flight of a rocket", function()
+    local b = Balance.launcher
+    -- A rocket flies at 1 tile a tick, as far as the manual range.
+    local flight = Launcher.range(b.max_level) * b.manual_range_modifier
+    assert.is_true(Balance.flare.early_death_ticks > flight)
+    assert.is_true(Balance.flare.life_time > Balance.flare.early_death_ticks)
+  end)
+
   it("give every gun the launcher's own shot and the muzzle of the vanilla cannon", function()
     local opts = Stubs.launcher_opts(Launcher.levels())
     local all = Stubs.by_name(LauncherPrototypes.prototypes(opts))

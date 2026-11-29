@@ -368,8 +368,18 @@ end
 -- failed assert cannot leave a flare or a turret for the next test.
 local function settle(larva, vanilla, lit)
   local larva_fired, vanilla_fired = Helpers.ammo(larva) == 0, Helpers.ammo(vanilla) == 0
+  -- A larva flare stick also leaves its laser dot.
+  if lit.valid then
+    Helpers.destroy_all(lit.surface.find_entities_filtered({
+      name = Names.FLARE_DOT,
+      position = lit.position,
+      radius = 0.5,
+    }))
+  end
   for _, entity in pairs({ larva, vanilla, lit }) do
-    entity.destroy()
+    if entity.valid then
+      entity.destroy()
+    end
   end
   return larva_fired, vanilla_fired
 end

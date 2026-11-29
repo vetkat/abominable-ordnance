@@ -116,6 +116,24 @@ return {
     unstable_per_minute = 0.002,
     warning_ticks = 180,
   },
+  -- The larva flare, in tiles and ticks. A stick dropped from
+  -- initial_height with no vertical speed lands after fall_ticks (an
+  -- in-game probe, 2026-11-29). The game counts early_death_ticks from
+  -- the shot, so it must outlast the longest flight. life_time ends a
+  -- flare that no launcher shoots.
+  flare = {
+    initial_height = 1.5,
+    initial_vertical_speed = 0,
+    fall_ticks = 27,
+    early_death_ticks = 600,
+    life_time = 3600,
+    smoke_ticks = 75,
+    -- Each puff starts at the burning tip of the stick on the ground.
+    smoke_height = 0.5,
+    trigger_ticks = 60,
+    -- A landing puts out the sticks and dots this close to it.
+    put_out_radius = 0.2,
+  },
   -- The volume of each of the mod's own sounds. The maintainer tunes them
   -- in the game against the vanilla sounds.
   sound = {
@@ -129,5 +147,7 @@ return {
     click = 0.5,
     -- How much further than other sounds players hear the feral warning.
     feral_distance = 1.5,
+    flare_landing = 0.6,
+    hiss = 0.4,
   },
 }

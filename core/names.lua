@@ -17,6 +17,11 @@ return {
   CASING = "ao-larva-rocket-casing",
   REMOTE = "ao-larva-targeting-remote",
   FLARE = "ao-larva-flare",
+  -- The laser dot under the flare stick. No turret fires at it.
+  FLARE_DOT = "ao-larva-flare-dot",
+  FLARE_SMOKE = "ao-larva-flare-smoke",
+  -- An ammo category that no ammo uses, so no turret fires at the dot.
+  NO_SHOT = "ao-no-shot",
   ROCKETS_TECH = "ao-larva-rockets",
   SPEED_TECH = "ao-larva-launcher-speed-",
   RANGE_TECH = "ao-larva-launcher-range-",
