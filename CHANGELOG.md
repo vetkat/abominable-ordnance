@@ -26,6 +26,9 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 - An egg or a larva that hatches cracks open, and a loaded monster bursts
   out of its larva. A monster that goes feral screeches a warning, with
   its species' own voice. The larva targeting remote clicks, for its user alone.
+- The larva flare shows on the target: a red laser dot, and a flare stick
+  that drops onto it with a clink. The stick burns with smoke and a hiss
+  until its larva rocket lands, and then both go out.
 - An empty mod that loads in Factorio 2.1, with and without Space Age.
 - In-game smoke tests that run in the headless server.
 - Biter and spitter eggs, monster chow, spitter chow and the breeding
