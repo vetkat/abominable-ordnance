@@ -123,9 +123,9 @@ local function ordnance_loading(recipes)
   })
 end
 
--- Larvae, the incubator and their recipes. corpse comes from a vanilla
--- prototype and can be nil. Returns the prototypes and the recipes.
-local function incubation(corpse, space_travel)
+-- Larvae, the incubator, its remnants and their recipes. Returns the
+-- prototypes and the recipes.
+local function incubation(space_travel)
   local out = { { type = "recipe-category", name = Names.INCUBATION } }
   local recipes = {}
   for _, species in ipairs(Species.ALL) do
@@ -140,12 +140,13 @@ local function incubation(corpse, space_travel)
     )
   end
   local r = Balance.incubator.recipe
+  local remnants = Graphics.remnants("incubator")
   local item, recipe, machine = Common.machine_kit({
     name = Names.INCUBATOR,
     icon = Graphics.icon_path("incubator.png"),
     size = Graphics.SIZE.incubator,
     space_travel = space_travel,
-    corpse = corpse,
+    corpse = remnants.name,
     categories = { Names.INCUBATION },
     graphics = {
       graphics_set = Graphics.machine("incubator", Graphics.SIZE.incubator),
@@ -161,6 +162,7 @@ local function incubation(corpse, space_travel)
   recipes[#recipes + 1] = recipe
   out[#out + 1] = item
   out[#out + 1] = machine
+  out[#out + 1] = remnants
   return out, recipes
 end
 
@@ -188,7 +190,7 @@ local function loading(projectile_looks, space_travel)
     end
   end
   local r = Balance.chamber.recipe
-  local remnants = Graphics.remnants(Graphics.SIZE["loading-chamber"])
+  local remnants = Graphics.remnants("loading-chamber")
   local item, recipe, machine = Common.machine_kit({
     name = Names.CHAMBER,
     icon = Graphics.icon_path("loading-chamber.png"),
@@ -373,14 +375,13 @@ function Ordnance.lookalikes(opts)
 end
 
 -- Returns the prototypes, and the names of the recipes that Monster
--- husbandry unlocks. The corpse (opts.corpse) comes from a vanilla
--- prototype and can be nil.
+-- husbandry unlocks.
 -- The larva rockets copy the looks of the vanilla artillery projectile
 -- in opts.projectile. opts.space_travel is true when the game has space
 -- travel.
 function Ordnance.prototypes(opts)
   local out = {}
-  local incubation_protos, husbandry = incubation(opts.corpse, opts.space_travel)
+  local incubation_protos, husbandry = incubation(opts.space_travel)
   local loading_protos, loading_recipes = loading(opts.projectile, opts.space_travel)
   for _, list in ipairs({
     incubation_protos,

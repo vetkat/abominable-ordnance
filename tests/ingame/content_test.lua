@@ -86,7 +86,10 @@ test("the machines have their new footprints", function()
     assert(prototypes.entity[name].tile_width == 4, name .. " is not 4 tiles wide")
     assert(prototypes.entity[name].tile_height == 4, name .. " is not 4 tiles high")
   end
-  assert(prototypes.entity["ao-loading-chamber-remnants"], "the chamber has no remnants")
+  for _, name in ipairs({ Names.POD, Names.INCUBATOR, Names.CHAMBER }) do
+    assert(prototypes.entity[name .. "-remnants"], name .. " has no remnants")
+    assert(prototypes.entity[name].corpses[name .. "-remnants"], name .. " leaves other remnants")
+  end
 end)
 
 test("the mod's buildings stay off Aquilo and space platforms", function()

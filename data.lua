@@ -13,11 +13,6 @@ local space_travel = feature_flags["space_travel"] == true
 
 local Common = require("core.prototypes.common")
 
--- The machines leave the vanilla big-remnants, if another mod kept it. A
--- mod that removes it later, in data-updates.lua or data-final-fixes.lua,
--- still breaks the load.
-local corpse = Common.vanilla_corpse(data.raw, "big-remnants")
-
 -- The larva launcher copies vanilla artillery. Another mod can remove
 -- it, and the mod can't work without it.
 local function vanilla(kind, name)
@@ -29,7 +24,6 @@ end
 
 local ordnance, husbandry = Ordnance.prototypes({
   space_travel = space_travel,
-  corpse = corpse,
   projectile = vanilla("artillery-projectile", "artillery-projectile"),
 })
 
@@ -40,7 +34,6 @@ local lifecycle = Stasis.weighted(
   Lifecycle.prototypes({
     space_age = space_age,
     space_travel = space_travel,
-    corpse = corpse,
     extra_unlocks = husbandry,
   }),
   lift_weight

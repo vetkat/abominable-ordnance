@@ -38,15 +38,27 @@ describe("the ordnance prototypes", function()
     assert.are.same(icon("loading-chamber.png"), all["item/" .. Names.CHAMBER].icons)
   end)
 
-  it("give the incubator its own sound, and the corpse, which can be nil", function()
-    local opts = Stubs.ordnance_opts()
-    local incubator =
-      Stubs.by_name((Ordnance.prototypes(opts)))["assembling-machine/" .. Names.INCUBATOR]
+  it("give the incubator its own sound and remnants", function()
+    local all = build()
+    local incubator = all["assembling-machine/" .. Names.INCUBATOR]
     assert.are.same(Graphics.machine_sound("incubator"), incubator.working_sound)
-    assert.are.equal(opts.corpse, incubator.corpse)
-    opts.corpse = nil
-    incubator = Stubs.by_name((Ordnance.prototypes(opts)))["assembling-machine/" .. Names.INCUBATOR]
-    assert.is_nil(incubator.corpse)
+    assert.are.equal("ao-incubator-remnants", incubator.corpse)
+    assert.are.same(Graphics.remnants("incubator"), all["corpse/ao-incubator-remnants"])
+  end)
+
+  it("name no vanilla corpse", function()
+    local all = {}
+    for _, p in ipairs((Ordnance.prototypes(Stubs.ordnance_opts()))) do
+      all[#all + 1] = p
+    end
+    for _, p in ipairs(Lifecycle.prototypes(Stubs.lifecycle_opts(true))) do
+      all[#all + 1] = p
+    end
+    for _, p in ipairs(all) do
+      if p.corpse then
+        assert.truthy(p.corpse:find("^ao%-"), p.name .. " leaves " .. p.corpse)
+      end
+    end
   end)
 
   it("keep the incubator and the chamber off Aquilo only with space travel", function()
@@ -67,7 +79,7 @@ describe("the ordnance prototypes", function()
     local chamber = all["assembling-machine/" .. Names.CHAMBER]
     assert.are.same(Graphics.machine_sound("loading-chamber"), chamber.working_sound)
     assert.are.equal("ao-loading-chamber-remnants", chamber.corpse)
-    assert.are.same(Graphics.remnants(4), all["corpse/ao-loading-chamber-remnants"])
+    assert.are.same(Graphics.remnants("loading-chamber"), all["corpse/ao-loading-chamber-remnants"])
   end)
 
   it("give each larva its own icon with no tint", function()

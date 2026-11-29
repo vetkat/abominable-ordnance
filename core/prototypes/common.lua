@@ -165,15 +165,6 @@ function Common.technology(spec)
   }
 end
 
--- name, when raw holds that vanilla corpse, or nil when another mod
--- removed it.
-function Common.vanilla_corpse(raw, name)
-  if (raw.corpse or {})[name] then
-    return name
-  end
-  return nil
-end
-
 -- The names of a list of recipes.
 function Common.names(recipes)
   local names = {}

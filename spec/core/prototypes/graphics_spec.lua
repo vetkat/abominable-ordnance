@@ -136,7 +136,9 @@ describe("the graphics module", function()
       Graphics.machine("breeding-pod", 5),
       Graphics.machine("incubator", 4),
       Graphics.machine("loading-chamber", 4),
-      Graphics.remnants(4),
+      Graphics.remnants("breeding-pod"),
+      Graphics.remnants("incubator"),
+      Graphics.remnants("loading-chamber"),
     }
     for _, look in ipairs(looks) do
       local found = sprites(look)
@@ -162,18 +164,33 @@ describe("the graphics module", function()
     assert_vec({ 1.5, 0 }, l.layers[2].shift)
   end)
 
-  it("builds the chamber remnants", function()
-    local r = Graphics.remnants(4)
-    assert.are.equal("corpse", r.type)
-    assert.are.equal("ao-loading-chamber-remnants", r.name)
-    assert.are.equal(4, r.tile_width)
-    assert.are.equal(4, r.tile_height)
-    assert.are.same({ { -2, -2 }, { 2, 2 } }, r.selection_box)
-    assert.are.same({ "entity-name." .. Names.CHAMBER }, r.localised_name)
-    local a = r.animation[1]
-    assert.truthy(a.filename:find("simulation%-chamber%-remnants%.png$"))
-    assert.are.equal(1, a.direction_count)
-    assert.are.near(0.5 * 4 / 6, a.scale, EPS)
+  it("builds the remnants of each machine on its footprint", function()
+    local want = {
+      ["breeding-pod"] = { Names.POD, "breeding-pod/pathogen-lab-remnants.png", 384, 0.5 },
+      incubator = { Names.INCUBATOR, "incubator/oxidizer-remnants.png", 320, 0.5 },
+      ["loading-chamber"] = {
+        Names.CHAMBER,
+        "loading-chamber/simulation-chamber-remnants.png",
+        512,
+        0.5 * 4 / 6,
+      },
+    }
+    for name, w in pairs(want) do
+      local r = Graphics.remnants(name)
+      local size = Graphics.SIZE[name]
+      assert.are.equal("corpse", r.type)
+      assert.are.equal(w[1] .. "-remnants", r.name)
+      assert.are.equal(size, r.tile_width)
+      assert.are.equal(size, r.tile_height)
+      assert.are.same({ { -size / 2, -size / 2 }, { size / 2, size / 2 } }, r.selection_box)
+      assert.are.same({ "entity-name." .. w[1] }, r.localised_name)
+      local a = r.animation[1]
+      assert.are.equal("__abominable-ordnance__/graphics/entity/" .. w[2], a.filename)
+      assert.are.equal(w[3], a.width)
+      assert.are.equal(w[3], a.height)
+      assert.are.equal(1, a.direction_count)
+      assert.are.near(w[4], a.scale, EPS)
+    end
   end)
 
   it("gives each machine its own working and idle sound", function()

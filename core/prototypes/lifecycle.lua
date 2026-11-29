@@ -60,9 +60,8 @@ local function feed_recipes()
   }
 end
 
--- The pod's item, recipe and machine. corpse comes from a vanilla
--- prototype and can be nil.
-local function pod(corpse, space_travel)
+-- The pod's item, recipe and machine.
+local function pod(space_travel)
   local r = Balance.pod.recipe
   return Common.machine_kit({
     name = Names.POD,
@@ -74,7 +73,7 @@ local function pod(corpse, space_travel)
     },
     size = Graphics.SIZE["breeding-pod"],
     space_travel = space_travel,
-    corpse = corpse,
+    corpse = Graphics.remnants("breeding-pod").name,
     numbers = Balance.pod,
     ingredients = {
       { type = "item", name = "iron-plate", amount = r.iron },
@@ -92,8 +91,7 @@ local function adopt(species)
   }, { { type = "item", name = species.egg, amount = 1 } }))
 end
 
--- opts.corpse names the pod's remnants and can be nil. opts.space_travel
--- is true when the game has space travel.
+-- opts.space_travel is true when the game has space travel.
 -- opts.extra_unlocks names more recipes for Monster husbandry.
 function Lifecycle.prototypes(opts)
   local out = { { type = "recipe-category", name = Names.CATEGORY } }
@@ -113,9 +111,10 @@ function Lifecycle.prototypes(opts)
       recipes[#recipes + 1] = adopt(species)
     end
   end
-  local pod_item, pod_recipe, pod_machine = pod(opts.corpse, opts.space_travel)
+  local pod_item, pod_recipe, pod_machine = pod(opts.space_travel)
   out[#out + 1] = pod_item
   out[#out + 1] = pod_machine
+  out[#out + 1] = Graphics.remnants("breeding-pod")
   recipes[#recipes + 1] = pod_recipe
   local unlocks = Common.names(recipes)
   for _, name in ipairs(opts.extra_unlocks or {}) do

@@ -4,13 +4,11 @@ local Stubs = {}
 function Stubs.lifecycle_opts(space_age)
   return {
     space_age = space_age or false,
-    corpse = "medium-remnants",
   }
 end
 
 function Stubs.ordnance_opts()
   return {
-    corpse = "medium-remnants",
     projectile = {
       picture = { filename = "shell.png" },
       shadow = { filename = "shell-shadow.png", draw_as_shadow = true },

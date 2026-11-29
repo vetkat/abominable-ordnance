@@ -206,15 +206,31 @@ function Graphics.machine_sound(name)
   }
 end
 
--- The loading chamber's remnants at size tiles. The fields follow the
--- vanilla big-remnants.
-function Graphics.remnants(size)
+-- Each machine's entity, rubble picture, picture size in pixels and
+-- scale. The pod's and the incubator's pictures are a tile wider than
+-- the building, so the rubble spills over the edges.
+local REMNANTS = {
+  ["breeding-pod"] = { Names.POD, "breeding-pod/pathogen-lab-remnants.png", 384, 0.5 },
+  incubator = { Names.INCUBATOR, "incubator/oxidizer-remnants.png", 320, 0.5 },
+  ["loading-chamber"] = {
+    Names.CHAMBER,
+    "loading-chamber/simulation-chamber-remnants.png",
+    512,
+    0.5 * Graphics.SIZE["loading-chamber"] / MACHINES["loading-chamber"].drawn,
+  },
+}
+
+-- The remnants of the machine name, on its footprint. The name is
+-- <entity>-remnants. The fields follow the vanilla big-remnants.
+function Graphics.remnants(name)
+  local entity, file, px, scale = table.unpack(REMNANTS[name])
+  local size = Graphics.SIZE[name]
   local s = size / 2
   return {
     type = "corpse",
-    name = "ao-loading-chamber-remnants",
-    localised_name = { "entity-name." .. Names.CHAMBER },
-    icon = Graphics.icon_path("loading-chamber.png"),
+    name = entity .. "-remnants",
+    localised_name = { "entity-name." .. entity },
+    icon = Graphics.icon_path(name .. ".png"),
     hidden_in_factoriopedia = true,
     flags = { "placeable-neutral", "not-on-map" },
     subgroup = "generic-remnants",
@@ -229,12 +245,12 @@ function Graphics.remnants(size)
     remove_on_tile_placement = false,
     animation = {
       {
-        filename = ENTITY .. "loading-chamber/simulation-chamber-remnants.png",
-        width = 512,
-        height = 512,
+        filename = ENTITY .. file,
+        width = px,
+        height = px,
         frame_count = 1,
         direction_count = 1,
-        scale = 0.5 * size / MACHINES["loading-chamber"].drawn,
+        scale = scale,
       },
     },
   }

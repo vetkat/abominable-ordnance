@@ -84,13 +84,6 @@ describe("the shared prototype helpers", function()
     assert.is_nil(m.corpse)
   end)
 
-  it("names a vanilla corpse only when it exists", function()
-    local raw = { corpse = { ["big-remnants"] = { type = "corpse" } } }
-    assert.are.equal("big-remnants", Common.vanilla_corpse(raw, "big-remnants"))
-    assert.is_nil(Common.vanilla_corpse(raw, "huge-remnants"))
-    assert.is_nil(Common.vanilla_corpse({}, "big-remnants"))
-  end)
-
   it("keeps its own copy of the sound", function()
     local sound = { sound = { filename = "hum.ogg", volume = 0.5 } }
     local m = Common.machine({

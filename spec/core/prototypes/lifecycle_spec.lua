@@ -21,18 +21,12 @@ describe("the lifecycle prototypes", function()
     assert.are.same(Graphics.machine("breeding-pod", 5), pod.graphics_set)
     assert.are.same({ { -2.5, -2.5 }, { 2.5, 2.5 } }, pod.selection_box)
     assert.are.same(Graphics.machine_sound("breeding-pod"), pod.working_sound)
-    assert.are.equal(opts.corpse, pod.corpse)
+    assert.are.equal("ao-breeding-pod-remnants", pod.corpse)
+    assert.are.same(Graphics.remnants("breeding-pod"), all["corpse/ao-breeding-pod-remnants"])
     assert.are.same(
       { { icon = Graphics.icon_path("breeding-pod.png"), icon_size = 64 } },
       all["item/ao-breeding-pod"].icons
     )
-  end)
-
-  it("build the pod with no corpse", function()
-    local opts = Stubs.lifecycle_opts()
-    opts.corpse = nil
-    local pod = Stubs.by_name(Lifecycle.prototypes(opts))["assembling-machine/ao-breeding-pod"]
-    assert.is_nil(pod.corpse)
   end)
 
   it("keep the pod off Aquilo only with space travel", function()
