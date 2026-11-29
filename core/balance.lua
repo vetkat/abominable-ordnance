@@ -128,6 +128,8 @@ return {
     early_death_ticks = 600,
     life_time = 3600,
     smoke_ticks = 75,
+    -- Each puff starts at the burning tip of the stick on the ground.
+    smoke_height = 0.5,
     trigger_ticks = 60,
     -- A landing puts out the sticks and dots this close to it.
     put_out_radius = 0.2,

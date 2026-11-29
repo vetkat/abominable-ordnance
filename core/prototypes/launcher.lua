@@ -181,7 +181,11 @@ local function flare(looks)
   }
   p.regular_trigger_effect_frequency = f.trigger_ticks
   p.regular_trigger_effect = {
-    { type = "create-trivial-smoke", smoke_name = Names.FLARE_SMOKE },
+    {
+      type = "create-trivial-smoke",
+      smoke_name = Names.FLARE_SMOKE,
+      initial_height = f.smoke_height,
+    },
     {
       type = "play-sound",
       sound = Graphics.capped(

@@ -73,6 +73,10 @@ test("a flare that no launcher shoots goes out with its dot", function()
   -- The flare lives as long as the default test timeout, so this test
   -- sets a longer one and ends itself with done().
   async(Balance.flare.life_time + 60)
+  after_ticks(Balance.flare.life_time - 60, function()
+    assert(count(Names.FLARE, position) == 1, "the stick went out early")
+    assert(count(Names.FLARE_DOT, position) == 1, "the dot went out early")
+  end)
   after_ticks(Balance.flare.life_time + 10, function()
     assert(count(Names.FLARE, position) == 0, "the stick still burns")
     assert(count(Names.FLARE_DOT, position) == 0, "the dot outlives the stick")

@@ -195,10 +195,12 @@ describe("the launcher prototypes", function()
   it("let the burning stick puff and hiss once a second", function()
     local s = build()["artillery-flare/" .. Names.FLARE]
     assert.are.equal(60, s.regular_trigger_effect_frequency)
-    assert.are.same(
-      { type = "create-trivial-smoke", smoke_name = Names.FLARE_SMOKE },
-      s.regular_trigger_effect[1]
-    )
+    assert.are.same({
+      type = "create-trivial-smoke",
+      smoke_name = Names.FLARE_SMOKE,
+      initial_height = Balance.flare.smoke_height,
+    }, s.regular_trigger_effect[1])
+    assert.is_true(Balance.flare.smoke_height > 0)
     assert.are.same({
       type = "play-sound",
       sound = Graphics.capped(
