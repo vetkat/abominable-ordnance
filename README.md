@@ -115,11 +115,18 @@ Claude app, wrote:
 
 Of the first 65 pull requests, 64 came from Claude Code.
 
+Google's Elephant Goldfish model reviewed the changes that the author did
+not review.
+
 **What the author did.** The author had the idea for the mod, made every
 design decision, and shaped the design document. The author chose each
 picture and sound from the options a model offered. The author set the
-rules that the work follows, read and approved the changes, and tested
-the mod in the game.
+rules that the work follows, and tested the mod in the game.
+
+The author read and approved part of the changes. Independent reviewers
+checked the rest against six rules: multiplayer safety, save
+compatibility, mod compatibility, performance (UPS), test quality and
+security. Google's Elephant Goldfish model runs these reviewers.
 
 **Creative text.** The author writes the creative text, such as flavour
 text in the game. A model may polish the wording.
