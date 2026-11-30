@@ -1,0 +1,43 @@
+# Compatibility
+
+## Space Age
+
+The mod runs with and without Space Age.
+
+- **Where to build.** The breeding pod, the incubator, the loading
+  chamber and the larva launcher need a pressure of at least 400 hPa. So
+  they work on Nauvis, Vulcanus, Gleba and Fulgora, but not on Aquilo
+  (300 hPa) or on a space platform.
+- **Space platforms.** Nothing hatches on a space platform. An egg, a
+  larva or a larva rocket that spoils there is lost.
+- **Biter eggs.** A breeding pod can turn the vanilla biter egg into this
+  mod's egg: see [Breeding](Breeding).
+- **Aquilo.** A cryogenic plant on Aquilo makes the cryo ward: see
+  [Wards](Wards).
+
+## Other mods
+
+- If another mod removes the vanilla poison cloud or the acid puddles,
+  the game still loads. The clouds and pools then show less or nothing,
+  but they still deal their damage.
+- If another mod removes the explosion, poison or acid damage type,
+  that payload deals no damage.
+- Artillery from another mod with its own ammo category does not answer
+  the vanilla artillery remote.
+- If your force has friendly fire off, the natives deal the payload hits
+  on your own buildings and units.
+
+## Saves and multiplayer
+
+> **Warning:** Until version 3.0.0, an update can break your saves. A new
+> version can change buildings, items and recipes without a migration for
+> old saves.
+
+No test covers multiplayer yet, and no test loads a save from an older
+version. If you try either, report what happens.
+
+## Report a bug
+
+Open an [issue](https://github.com/vetkat/abominable-ordnance/issues).
+Say which version of the mod and of Factorio you play, if Space Age is
+on, and which other mods you use.

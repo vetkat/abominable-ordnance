@@ -1,0 +1,52 @@
+# Abominable Ordnance
+
+A Factorio mod. You breed the planet's monsters in your base, stuff them
+with ordnance, and fire them at the natives. A biter loaded with an
+explosive rocket blows up on death.
+
+> **Warning:** Until version 3.0.0, an update can break your saves. A new
+> version can change buildings, items and recipes without a migration for
+> old saves.
+
+## Install
+
+Release 1.0.0 runs in Factorio 2.1, with and without Space Age. Install
+it from the mod portal in the game. You can also put the zip from the
+[GitHub releases](https://github.com/vetkat/abominable-ordnance/releases)
+in your `mods` folder.
+
+## How it works
+
+1. [Breed](Breeding) eggs from native spawners, then turn them into
+   larvae.
+2. [Load](Loading-and-payloads) each larva with a payload: an explosive
+   rocket, sulfuric acid or a poison capsule.
+3. [Fire](Larva-launcher) the loaded larva at the natives. A monster
+   bursts out where it lands, fights them, and its payload goes off when
+   it dies.
+
+Everything you breed [spoils and hatches](Spoilage), and
+your own monsters can [go feral](Feral-monsters). [Wards](Wards) make things
+spoil more slowly.
+
+## Pages
+
+- [First steps](First-steps): the research order and a first setup
+- [Breeding](Breeding): eggs, chow, the breeding pod and the incubator
+- [Spoilage](Spoilage): what hatches, where
+  and on whose side
+- [Wards](Wards): the stasis ward and the cryo ward
+- [Loading and payloads](Loading-and-payloads): the loading chamber and
+  what each payload does
+- [The larva launcher](Larva-launcher): range, upgrades, the remote and
+  the flare
+- [Feral monsters](Feral-monsters): when your monsters attack you
+- [Compatibility](Compatibility): Space Age, other mods, multiplayer and
+  bug reports
+
+The numbers on these pages are those of the latest release. Later
+versions add more monsters and payloads: see the
+[roadmap](https://github.com/vetkat/abominable-ordnance/blob/main/ROADMAP.md).
+
+The [README](https://github.com/vetkat/abominable-ordnance#use-of-generative-ai)
+says how the mod uses generative AI.

@@ -1,3 +1,6 @@
 # lychee settings. `make text` checks the links inside the repository
 # (--offline). weekly.yml checks every link, external ones included.
 exclude_path = ["node_modules", "build", "docs/archive"]
+# The wiki pages in wiki/ link to each other without .md, as the GitHub
+# wiki expects.
+fallback_extensions = ["md"]

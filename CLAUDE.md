@@ -75,7 +75,8 @@ this check, and Dependabot PRs skip it too.
 - Specs, plans and EGM reports go in `docs/superpowers/specs/`,
   `docs/superpowers/plans/` and `docs/superpowers/reviews/`, with the date
   and the project in the file name.
-- Before a release: run `/egm:egm-drift-report docs/` and `make check`,
+- Before a release: run `/egm:egm-drift-report docs/` and
+  `/egm:egm-drift-report wiki/` and `make check`,
   then set the version by the version rules in
   `docs/superpowers/specs/2026-11-12-repo-and-ci-design.md`.
 - After the first upload to the mod portal by hand, add the
@@ -103,6 +104,22 @@ match. The statement also goes in the description of each video about
 the mod. It says what a model made (code, text, art or sound), what the
 author did, and the source and licence of each asset. A PR that changes
 how the author makes the mod updates the statement too.
+
+## The wiki
+
+`wiki/` holds the source of the GitHub wiki, the player's guide. A PR
+that changes what a player sees or the numbers in `core/balance.lua`
+updates the wiki pages in the same PR. The pages get the same checks as
+other text: `make text`, `/ste80-humanizer`, and `/egm:egm-review` for a
+new page.
+
+Each release publishes `wiki/` from its tag (`wiki.yml`), so
+the wiki matches the version players can download. `make wiki` publishes
+the latest release tag by hand. To publish a typo fix before the next
+release, run `git fetch` and check `git diff <latest tag>..origin/main
+-- wiki/` for unreleased features. Then run
+`make wiki WIKI_REF=origin/main`. Edit the pages in `wiki/`,
+never in the browser.
 
 ## The mod portal page
 
