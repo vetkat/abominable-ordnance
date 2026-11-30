@@ -314,10 +314,12 @@ launcher and artillery fire loaded larvae.
   ammo, with and without Space Age. The loading chamber packs each larva
   with a shared larva rocket casing, so no larva needs a separate rocket
   item. It fires at nests and worms, and at spots that the larva targeting
-  remote marks. The vanilla artillery remote does not fire it (checked in
-  2.1.24). On 2026-11-14 the maintainer dropped the planned
-  `data-final-fixes` change to the vanilla flare, after the probe showed
-  this (see "Separate remotes" in the
+  remote marks. After the Larva rockets research, a shortcut gives the
+  remote, as with the vanilla remote.
+- **Separate remotes.** The vanilla artillery remote does not fire the
+  larva launcher. Without a category, the vanilla flare would call every
+  artillery turret, the larva launcher included. So `data-final-fixes.lua`
+  gives it the artillery shell category when it has none (#64, see the
   [launcher spec](superpowers/specs/2026-11-14-launcher-design.md)).
 - **Artillery shells.** Loaded larvae packed into an artillery shell for long
   range. Every species except the Abomination fits.
@@ -408,7 +410,7 @@ It proves the core loop before adding planets. Ticked items are in the mod.
 - [x] Spoil outcomes: eggs hatch wild, loaded larvae become loaded monsters
 - [x] Stasis ward that slows the spoil timer 20 times
 - [x] First four research techs (all four are in the mod)
-- [ ] Runs on vanilla Factorio 2.1 and with Space Age
+- [x] Runs on vanilla Factorio 2.1 and with Space Age
 
 ### Version 2
 
@@ -440,7 +442,7 @@ hard parts are prototype count, demolishers and the player transformation.
   and the loading chamber are 4×4. The loaded-larva icon is pale layers
   that the mod tints per species, so a new species needs no new art for
   it. Eggs and larvae have one coloured icon per species. Loaded monsters
-  stay tinted vanilla units until version 3.
+  stay plain vanilla units until version 3.
 - **Placement.** With Space Age, the breeding pod, incubator, loading
   chamber and larva launcher need a pressure of at least 400. That keeps
   them off Aquilo and space platforms, so they need no heat and no frozen
@@ -586,7 +588,8 @@ Open:
 - [ ] Pheromone flare: should the remote's flare release pollution to
   draw native attacks?
 - [ ] Do feral monsters warn the player, and how? Slice 4 shows "Feral!"
-  above the monster for 3 s.
+  above the monster for 3 s, and 1.0.0 adds a screech in the species'
+  voice.
 - [ ] Artillery shells (version 2): larva rockets are already artillery
   ammo. Should artillery shells reuse them, with no new item per larva?
 - [ ] Spoiled loaded larvae: does the monster start on your side, as

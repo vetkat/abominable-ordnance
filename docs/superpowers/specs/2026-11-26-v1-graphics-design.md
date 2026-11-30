@@ -5,6 +5,18 @@ reviewed, ready for a plan.
 The maintainer chose the art on 2026-11-26. The reviews are in
 `docs/superpowers/reviews/2026-11-27-v1-graphics-review-report.md`.
 
+Update, 2026-11-30: PR #62 built this spec. The
+[art spec](2026-11-28-art-1.0.0-design.md) then replaced some of it.
+The breeding pod, incubator and loading chamber have their own sounds
+(`Graphics.machine_sound(name)`) and their own remnants
+(`Graphics.remnants(name)`), so `data.lua` looks up no vanilla sound or
+corpse. Chow and the remote have their own icons, and the flare uses the
+remote's.
+
+`Common.icon(path)` makes one icon layer with no tint.
+`Graphics.loaded_larva` builds its tinted layers itself. Where the body
+below differs, the code and the art spec win.
+
 ## Purpose
 
 Version 0.9.0 uses tinted copies of vanilla graphics for every building,

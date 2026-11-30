@@ -9,6 +9,39 @@ review followed, with reports in
 The maintainer approved the spec on 2026-11-14, with separate remotes as
 written.
 
+## Update, 2026-11-30
+
+Later changes replaced parts of this spec. The body below stays as
+history, and the code and these notes win:
+
+- **Separate remotes (#64).** The vanilla flare had no category, so it
+  called every artillery turret, the larva launcher included.
+  `data-final-fixes.lua` now gives it the `artillery-shell` category when
+  it has none (`LauncherPrototypes.vanilla_flare_category`). There is no
+  scan of the guns' categories and no `core/flare.lua`. Artillery from a
+  mod with another ammo category no longer answers the vanilla remote.
+- **The remote (#77).** The larva targeting remote is a spawnable,
+  only-in-cursor capsule with no recipe. After the Larva rockets
+  research, a shortcut gives it, as with the vanilla remote. Remote view
+  lets the cursor hold only spawnable items. It clicks for its user alone
+  (`shell/launcher.lua`).
+- **The flare (#76, #80).** A flare stick drops onto a red laser dot. No
+  turret fires at the dot: its ammo category `ao-no-shot` has no ammo.
+  An invisible ember next to the stick puffs smoke and hisses. A landing
+  puts out the stick, the dot and the ember within
+  `Balance.flare.put_out_radius`. The
+  [art spec](2026-11-28-art-1.0.0-design.md) has the details.
+- **Health and resistances (#77).** The launcher has 600 health and keeps
+  only the percentage part of the vanilla artillery resistances, so small
+  biters can hurt it.
+- **Placement (#65).** With space travel, each launcher level needs a
+  pressure of at least 400, which keeps it off Aquilo and space platforms.
+- **Graphics (#62, #72).** The launcher has its own picture and shot sound
+  (the [graphics spec](2026-11-26-v1-graphics-design.md)).
+- **Range.** `Balance.launcher.min_range` is 8 tiles.
+- **No free spot.** When a loaded monster finds no free spot, its payload
+  goes off through `Damage.queue`, not `Payloads.on_death`.
+
 ## Purpose
 
 Design version 1 is the first playable release in `docs/design.md`:
