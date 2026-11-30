@@ -2,7 +2,10 @@
 
 Date: 2026-11-12. Status: the maintainer approved the design in chat. An
 EGM review (Stages 5 to 8) followed. This version applies its findings and
-the maintainer's answers. The spec waits for the maintainer's review.
+the maintainer's answers. The maintainer approved it, and the repository
+and CI follow it.
+
+`CLAUDE.md` holds the working rules that came later.
 
 ## Purpose
 
@@ -193,8 +196,12 @@ and the check prints the file, the line and the rule.
 ## CI
 
 `check.yml` runs on every PR and on every push to `main`. A push run on a
-PR branch would report a second `all-checks` without the PR checks. Other
-workflows can also call it (`workflow_call`). It has these jobs:
+PR branch would report a second `all-checks` without the PR checks. A PR
+also runs it again when its description or labels change, so the `pr`
+job checks the new verdicts and labels. Other workflows can also call it
+(`workflow_call`). Only a new commit cancels an older run of the same
+PR: a cancelled run would leave a failed `all-checks` on the commit that
+still counts (#68). It has these jobs:
 
 1. **`text`**: `make text`.
 2. **`lua`**: `make lua`.
@@ -202,7 +209,9 @@ workflows can also call it (`workflow_call`). It has these jobs:
 4. **`ingame`**: `make ingame`, as a matrix with two entries, base only and
    Space Age. It caches the server and `factorio-test` by version.
 5. **`pr`**: on PRs only. `pr_checks.py` checks the PR title against
-   Conventional Commits and applies the changelog rule.
+   Conventional Commits and applies the changelog rule. It also checks
+   that the description gives a valid verdict for each review angle. The
+   label `no-review` and Dependabot PRs skip that check.
 6. **`all-checks`**: needs every job above. Branch protection on `main`
    requires this job only, so the matrix entries do not each need a rule.
 
@@ -347,7 +356,8 @@ that.
 
 ### The pinned Factorio version
 
-`.factorio-version` holds the pinned headless version, 2.1.24.
+`.factorio-version` holds the pinned headless version. A daily job opens
+a PR that moves it to a newer stable version.
 `.factorio-test-version` holds the pinned `factorio-test` version.
 Dependabot cannot update these files. A move to a new Factorio version is
 a PR that changes `.factorio-version`. The `ingame` job shows if the
@@ -437,7 +447,9 @@ before it changes code: pure core, side effects at the edge. It lives
 outside this repository. The plan gives the exact text of `CLAUDE.md`.
 
 The PR template has checkboxes for the humanizer pass, the `/simplify`
-pass, the changelog and the EGM review of any new spec.
+pass, the changelog and the EGM review of any new spec. Its section
+"Review angles" holds one verdict for each angle that `CLAUDE.md`
+lists.
 
 ## Risks
 

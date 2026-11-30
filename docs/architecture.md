@@ -67,17 +67,21 @@ end
 
 ## The data stage
 
-`data.lua` is the shell of the data stage. It reads `mods` and
-`data.raw`, passes plain values to the pure builders in
-`core/prototypes/`, and calls `data:extend` with the result. For example,
-it passes the centrifuge's sound to `Ordnance.prototypes`, which returns
-the incubator. The mod's own art comes from `core/prototypes/graphics.lua`,
+`data.lua` is the shell of the data stage. It reads `mods`,
+`feature_flags` and `data.raw`, passes plain values to the pure builders
+in `core/prototypes/`, and calls `data:extend` with the result. For
+example, it passes the vanilla artillery projectile to
+`Ordnance.prototypes`, which returns the incubator and the loading
+chamber. The mod's own art comes from `core/prototypes/graphics.lua`,
 which holds the sheet values and builds the looks, sounds and icon paths.
 
 `data-final-fixes.lua` is a second shell. It builds the look-alikes with
 `Ordnance.lookalikes` from the vanilla effects as they stand after every
 mod's data and data-updates stages. A mod that loads after this one sees
 `ao-poison-cloud` and `ao-acid-pool` in its own data-final-fixes stage.
+It also sets two flare categories last, so that another mod can't undo
+them. The vanilla flare gets the artillery shell category. The larva
+flare's laser dot gets a category that no ammo uses.
 
 The builders then need no game, so busted tests them like any core module.
 
