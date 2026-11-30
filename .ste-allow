@@ -153,3 +153,7 @@ ing-form | wiki/*.md | breeding | the name of the breeding pod and the Breeding 
 ing-form | wiki/*.md | loading | the names of the loading chamber and Ordnance loading
 ing-form | wiki/*.md | targeting | the name of the larva targeting remote
 spelling | wiki/*.md | Fulgora | a Space Age planet
+
+# The portal pictures credit the game's maker and a font designer.
+spelling | THIRD_PARTY.md | Wube | the maker of Factorio, Wube Software
+spelling | THIRD_PARTY.md | Patric | Patric King, who designed Big Shoulders

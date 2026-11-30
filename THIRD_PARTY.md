@@ -373,3 +373,19 @@ We also made the larva flare's sprites and smoke in
 `graphics/entity/larva-flare/` for this mod. A Python script in
 `art/scripts/flare/` drew them, with no third-party art. They have the
 same licence as the mod.
+
+## Portal pictures
+
+The pictures in `art/portal/` and `thumbnail.png` are for the mod portal
+page and the README. Python scripts in `art/scripts/portal/`
+composed them from these sources:
+
+- In-game screenshots that the scenarios in `art/scripts/portal/` took.
+  They show Factorio's own art, © Wube Software Ltd. The chosen screenshots
+  are in `art/renders/portal-shots/`.
+- The mod's own renders and icons, credited above.
+- Two fonts under the SIL Open Font Licence 1.1:
+  [Big Shoulders](https://github.com/xotypeco/big_shoulders) by Patric
+  King (XOtype) and [IBM Plex Mono](https://github.com/IBM/plex) by IBM. The
+  pictures contain text set in them. The repository does not ship the
+  font files.
