@@ -131,12 +131,13 @@ code). The changes are:
   dated-section rule (see Releases).
 - `package.py` ships this mod's files. Hattorio's list of shipped files
   does not fit. The plan gives the exact list. It includes `core/`.
-- `release.yml` calls `check.yml` and does not publish to the mod portal
-  (see Releases).
+- `release.yml` calls `check.yml`. Since release 1.0.1 it uploads to the
+  mod portal with `tools/publish_mod.sh`, as Hattorio's does (see
+  Releases).
 - `tools/portal_details.sh` and `description.yml` send the portal page as
   Hattorio's do. Here they skip, and do not fail, until the secret exists
   and the mod is on the portal. `release.yml` does not call
-  `description.yml`, because it has no upload.
+  `description.yml`: the page goes out when the release PR merges.
 
 ## Make targets
 
@@ -274,7 +275,7 @@ gives the version. A test checks this.
 
 ## Releases
 
-`release.yml` has two modes.
+`release.yml` runs for a tag, and by hand in two modes.
 
 A tag `v<version>` on `main` starts a release:
 
@@ -284,14 +285,33 @@ A tag `v<version>` on `main` starts a release:
 4. `package.py` generates `changelog.txt` and builds the zip.
 5. The zip goes to a GitHub release. The release notes are the version's
    section of `CHANGELOG.md`.
+6. `tools/publish_mod.sh` uploads the zip to the mod portal. The job
+   runs in the `mod-portal` environment, which holds the key. The key
+   needs the "ModPortal: Upload Mods" permission, and the environment
+   must allow the tags `v*`.
+7. `wiki.yml` publishes `wiki/` to the GitHub wiki, after the upload.
+
+A second run of the same tag keeps the GitHub release that the first
+run made, so a run that failed at the upload can go on.
 
 A manual run in `dry-run` mode does steps 2 to 4, with
 `check_version.py` run without a tag. It keeps the zip as a workflow
-artefact and publishes nothing.
+artefact and publishes nothing. A manual run in `check-credentials`
+mode asks the portal if the key can upload, and publishes nothing.
 
-This project does not upload releases to the mod portal. Nobody can
-withdraw a portal release, so the maintainer uploads by hand. A later
-change can add the upload to `release.yml`.
+Nobody can withdraw a portal release. So only a tag uploads, after
+every check, and the script refuses a zip whose name does not match the
+version in `info.json`. The upload has two calls. The first sends the
+key and gets a URL that works once. The second sends the zip to that
+URL without the key. `tools/portal.py` accepts only an https URL at
+`factorio.com`, and the URL never goes to the log.
+
+A tag runs the workflow file of its own commit. So a tag ruleset on
+`v*`, and optionally a required reviewer on the environment, guard the
+key. The check that the tag is on `main` guards only against a mistake.
+
+Update, 2026-11-30: until release 1.0.1 the maintainer uploaded each
+release by hand.
 
 ### The mod portal page
 
@@ -326,7 +346,8 @@ This `release.yml` differs from Hattorio's in four ways:
 2. It takes the release notes from `CHANGELOG.md`, not from GitHub's
    generated notes.
 3. It checks that the tag is on `main`.
-4. It has no upload and no `check-credentials` mode.
+4. It has no manual `publish` or `description` mode. Only a tag
+   uploads.
 
 ### Version rules
 
@@ -495,7 +516,8 @@ These are the acceptance criteria for this project:
 ## Out of scope
 
 - Any mod feature. Those belong to the design version 1 project.
-- Uploads to the mod portal. They are a later change, after 1.0.0.
+- Uploads to the mod portal. They were a later change: release 1.0.1
+  added them on 2026-11-30 (see Releases).
 - A fix for Hattorio's `factorio_version`, which still says "2.0".
 - Automated version bumps from commit messages.
 - Pinned versions for tools other than Lua, Factorio, `factorio-test` and

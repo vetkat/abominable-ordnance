@@ -79,10 +79,23 @@ this check, and Dependabot PRs skip it too.
   `/egm:egm-drift-report wiki/` and `make check`,
   then set the version by the version rules in
   `docs/superpowers/specs/2026-11-12-repo-and-ci-design.md`.
-- After the first upload to the mod portal by hand, add the
-  `FACTORIO_API_KEY` secret to the `mod-portal` environment. Set the
-  repository variable `MOD_ON_PORTAL` to `true`. Then run
-  `description.yml` by hand, so the page gets the AI statement.
+- To release, merge the release PR, then push the tag `v<version>` on
+  the merged commit. `release.yml` checks, builds, makes the GitHub
+  release, uploads the zip to the mod portal and publishes the wiki.
+  Nobody can withdraw a portal release, so tag only after the
+  maintainer's go-ahead.
+- The upload needs a setup that the maintainer does in the browser. The
+  `FACTORIO_API_KEY` secret of the `mod-portal` environment has the
+  permissions "ModPortal: Edit Mods" and "ModPortal: Upload Mods". The
+  environment allows the branch `main` and the tags `v*`. To test the
+  key, run `release.yml` on `main` by hand in `check-credentials` mode.
+- A tag ruleset limits who can create, change or delete `v*` tags. A tag
+  runs the workflow file of its own commit, so the check that the tag is
+  on `main` is no guard against a changed workflow.
+- If a release run fails after the GitHub release, run it again: the
+  second run keeps the GitHub release and goes on. If the portal then
+  answers `InvalidModRelease`, it already has that version. Then publish
+  the wiki with `make wiki`.
 - Never commit `docs/archive/`. It holds old chat logs.
 - Before you use a Factorio API name, look it up with
   `make api NAME=<name>`, for example `make api

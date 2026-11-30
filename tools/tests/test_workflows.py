@@ -91,10 +91,8 @@ def test_lua_job_installs_luals_and_runs_the_gate_tests():
 
 def test_check_can_be_called_by_the_release():
     assert "workflow_call:" in read("check.yml")
-def test_release_calls_check_and_does_not_publish_to_the_portal():
-    text = read("release.yml")
-    assert "uses: ./.github/workflows/check.yml" in text
-    assert "mods.factorio.com" not in text and "secrets." not in text
+def test_release_calls_check():
+    assert "uses: ./.github/workflows/check.yml" in read("release.yml")
 
 
 def test_release_checks_that_the_tag_is_on_main():
