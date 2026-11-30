@@ -32,7 +32,6 @@ local TURRET_LOOKS = {
   "drawing_box_vertical_extension",
   "corpse",
   "dying_explosion",
-  "resistances",
   "water_reflection",
   "circuit_connector",
   "circuit_wire_max_distance",
@@ -62,8 +61,6 @@ local FLARE_LOOKS = {
   "selection_priority",
   "flags",
 }
--- The remote has a recipe, so it does not copy the vanilla flags: an
--- only-in-cursor item would vanish when the cursor clears.
 local REMOTE_LOOKS = { "inventory_move_sound", "pick_sound", "drop_sound", "radius_color" }
 
 -- The remote's icon. The flare uses it too, as the vanilla flare uses the
@@ -74,6 +71,17 @@ end
 
 local function launcher_icons()
   return Common.icon(Graphics.icon_path("larva-launcher.png"))
+end
+
+-- The vanilla resistances with the percentages only. A flat decrease of
+-- 15 left a small biter's 7-point bite at about 0.07 damage, so low tier
+-- biters could not hurt the launcher.
+local function percent_only(resistances)
+  local out = {}
+  for i, r in ipairs(resistances or {}) do
+    out[i] = { type = r.type, percent = r.percent }
+  end
+  return out
 end
 
 -- The hidden gun of one level: its range and its fire rate.
@@ -100,6 +108,7 @@ local function turret(level, looks, space_travel)
   local b = Balance.launcher
   local p = Common.pick(looks, TURRET_LOOKS)
   p.cannon_base_pictures = Graphics.launcher(Graphics.SIZE.launcher)
+  p.resistances = percent_only(looks.resistances)
   p.type = "artillery-turret"
   p.name = Launcher.name(level)
   p.icons = launcher_icons()
@@ -223,22 +232,30 @@ local function smoke()
   }
 end
 
+-- The remote and the shortcut that gives it. Remote view lets the cursor
+-- hold only spawnable items, so the remote has no recipe and lives only
+-- in the cursor, as the vanilla remote does.
 local function remote_kit(looks)
-  local r = Balance.targeting_remote
-  local item = Common.item(Names.REMOTE, remote_icons(), "defensive-structure", 1)
+  local item = Common.item(Names.REMOTE, remote_icons(), "spawnables", 1)
   for k, v in pairs(Common.pick(looks, REMOTE_LOOKS)) do
     item[k] = v
   end
   item.type = "capsule"
-  item.flags = { "not-stackable" }
+  item.flags = { "only-in-cursor", "not-stackable", "spawnable" }
   item.capsule_action = { type = "artillery-remote", flare = Names.FLARE }
-  local recipe = Common.recipe(Names.REMOTE, { "crafting" }, r.time, {
-    { type = "item", name = "electronic-circuit", amount = r.circuit },
-    { type = "item", name = "radar", amount = r.radar },
-    { type = "item", name = "coal", amount = r.coal },
-    { type = "item", name = "sulfur", amount = r.sulfur },
-  }, { { type = "item", name = Names.REMOTE, amount = 1 } })
-  return item, recipe
+  Common.no_recycling(item)
+  local shortcut = {
+    type = "shortcut",
+    name = Names.REMOTE_SHORTCUT,
+    action = "spawn-item",
+    item_to_spawn = Names.REMOTE,
+    technology_to_unlock = Names.ROCKETS_TECH,
+    unavailable_until_unlocked = true,
+    order = "z[ao]-" .. Names.REMOTE_SHORTCUT,
+    icons = item.icons,
+    small_icons = item.icons,
+  }
+  return item, shortcut
 end
 
 local function rockets_tech()
@@ -249,7 +266,7 @@ local function rockets_tech()
     count = Balance.rockets_research.count,
     time = Balance.rockets_research.time,
     packs = PACKS,
-    unlocks = { Names.LAUNCHER, Names.REMOTE },
+    unlocks = { Names.LAUNCHER },
   })
 end
 
@@ -298,10 +315,10 @@ function LauncherPrototypes.prototypes(opts)
     out[#out + 1] = turret(level, opts.turret, opts.space_travel)
   end
   local item, recipe = launcher_kit()
-  local kit, kit_recipe = remote_kit(opts.remote)
+  local kit, shortcut = remote_kit(opts.remote)
   Common.append(
     out,
-    { item, recipe, flare(opts.flare), dot(opts.flare), smoke(), kit, kit_recipe, rockets_tech() }
+    { item, recipe, flare(opts.flare), dot(opts.flare), smoke(), kit, shortcut, rockets_tech() }
   )
   local speed = {
     { type = "gun-speed", ammo_category = Names.AMMO, modifier = Balance.upgrade_research.speed },

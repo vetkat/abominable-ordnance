@@ -118,6 +118,10 @@ function Stubs.launcher_opts(levels)
       close_sound = { filename = "close.ogg" },
       mined_sound = { filename = "mined.ogg" },
       damaged_trigger_effect = { type = "create-entity", entity_name = "hit" },
+      resistances = {
+        { type = "physical", decrease = 15, percent = 30 },
+        { type = "impact", decrease = 50 },
+      },
     },
     cannon = {
       projectile_center = { -0.15625, -0.07812 },

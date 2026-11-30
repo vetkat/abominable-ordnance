@@ -209,21 +209,30 @@ test("the level reads the force's research", function()
   assert(LauncherShell.level(game.forces["player"]) == 2, "level")
 end)
 
--- The busted test of the remote's flags is the main guard. This test
--- checks only the main inventory. It cannot check the cursor, because
--- a cursor clear deletes the stack.
-test("a larva targeting remote can sit in a character's main inventory", function()
-  local character = surface().create_entity({
-    name = "character",
-    position = { 1340, 1600 },
-    force = "player",
-  })
-  local inventory = character.get_main_inventory()
-  local inserted = inventory and inventory.insert({ name = Names.REMOTE, count = 1 }) or 0
-  local kept = inventory and inventory.get_item_count(Names.REMOTE) or 0
-  character.destroy()
-  assert(inserted == 1, "the remote did not go into the inventory")
-  assert(kept == 1, kept .. " remotes in the inventory")
+-- Remote view lets the cursor hold only spawnable items, so a shortcut
+-- gives the remote, as the vanilla one does. A test cannot click the
+-- shortcut, so the maintainer checks remote view in the game.
+test("a shortcut that Larva rockets unlocks gives the spawnable remote", function()
+  local shortcut = prototypes.shortcut[Names.REMOTE_SHORTCUT]
+  assert(shortcut, "no shortcut")
+  assert(shortcut.action == "spawn-item", shortcut.action)
+  assert(shortcut.item_to_spawn.name == Names.REMOTE, "the shortcut gives another item")
+  assert(shortcut.technology_to_unlock.name == Names.ROCKETS_TECH, "another research unlocks it")
+  local flags = prototypes.item[Names.REMOTE].flags or {}
+  assert(flags["spawnable"] and flags["only-in-cursor"], "the remote is not spawnable")
+  assert(not prototypes.recipe[Names.REMOTE], "the remote still has a recipe")
+end)
+
+-- A small biter bites for 7 physical damage. The old flat decrease of 15
+-- left about 0.07 of it.
+test("a small biter's bite takes 70% of its damage from a launcher", function()
+  local position = { 1340, 1600 }
+  local entity = place(0, position)
+  local before = entity.health
+  entity.damage(7, "enemy", "physical")
+  local lost = before - entity.health
+  entity.destroy()
+  assert(math.abs(lost - 4.9) < 0.01, "a bite took " .. lost)
 end)
 
 test("a configuration change swaps a launcher to its force's level", function()

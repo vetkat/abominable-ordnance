@@ -16,6 +16,7 @@ return {
   AMMO = "ao-larva-rocket",
   CASING = "ao-larva-rocket-casing",
   REMOTE = "ao-larva-targeting-remote",
+  REMOTE_SHORTCUT = "ao-give-larva-targeting-remote",
   FLARE = "ao-larva-flare",
   -- The laser dot under the flare stick. No turret fires at it.
   FLARE_DOT = "ao-larva-flare-dot",

@@ -118,7 +118,7 @@ The maintainer chose these on 2026-11-14:
 | Impact | A small explosion, then the monster at full health |
 | Upgrades | Research for fire rate, and research for range |
 | Range upgrade | The swap: 3 levels of +16 tiles, only for larva launchers |
-| Remote recipe | 1 electronic circuit, 1 radar, 1 coal, 1 sulfur |
+| Remote | A shortcut gives it, as with the vanilla remote (changed 2026-11-30: remote view holds only such items) |
 | Numbers | The agent's proposals in "Game content" are the starting values |
 
 ## Alternatives considered
@@ -208,13 +208,12 @@ The swap makes the real range larger.
 | `ao-larva-rocket-casing` | 2 steel, 1 explosives, 1 electronic circuit, 5 s | 1 casing | Ordnance loading |
 | `ao-load-<species>-<payload>` | 1 larva, 1 payload item, 1 casing, 5 s | 1 larva rocket | Ordnance loading, as in slice 2. Only the ingredients change |
 | `ao-larva-launcher` | As in "Machines" | 1 launcher | Larva rockets |
-| `ao-larva-targeting-remote` | 1 electronic circuit, 1 radar, 1 coal, 1 sulfur, 2 s | 1 remote | Larva rockets |
 
 ### Research
 
 | Tech | Needs | Cost | Effect |
 | --- | --- | --- | --- |
-| `ao-larva-rockets` | Ordnance loading, Rocketry | 200 × (red, green, military, blue), 30 s | Unlocks the launcher and the remote |
+| `ao-larva-rockets` | Ordnance loading, Rocketry | 200 × (red, green, military, blue), 30 s | Unlocks the launcher and the remote's shortcut |
 | `ao-larva-launcher-speed-1` to `-3` | Larva rockets, then the level before | 150, 250, 400 × the same packs | `gun-speed` +20% for `ao-larva-rocket` |
 | `ao-larva-launcher-range-1` to `-3` | Larva rockets, then the level before | 150, 250, 400 × the same packs | None in the game. The script counts them |
 

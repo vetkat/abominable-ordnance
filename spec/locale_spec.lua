@@ -24,6 +24,7 @@ local SECTION = {
   ["artillery-flare"] = "entity-name",
   ["ammo-category"] = "ammo-category-name",
   ["item-subgroup"] = "item-subgroup-name",
+  shortcut = "shortcut-name",
 }
 
 local function read(path)

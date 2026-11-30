@@ -38,7 +38,7 @@ describe("the launcher prototypes", function()
     assert.are.equal(5, t.ammo_stack_limit)
     assert.are.equal(5, t.automated_ammo_count)
     assert.are.equal(1.5, t.manual_range_modifier)
-    assert.are.equal(1000, t.max_health)
+    assert.are.equal(600, t.max_health)
     assert.are.equal("ao-larva-launcher", t.minable.result)
     assert.is_nil(t.fast_replaceable_group)
     assert.is_nil(t.next_upgrade)
@@ -141,8 +141,19 @@ describe("the launcher prototypes", function()
     local f = all["artillery-flare/ao-larva-flare"]
     assert.are_not.equal(opts.flare.pictures, f.pictures)
     assert.are_not.equal(opts.flare.map_color, f.map_color)
-    local r = all["capsule/ao-larva-targeting-remote"]
-    assert.are_not.equal(opts.remote.flags, r.flags)
+  end)
+
+  it("keep the vanilla resistance percentages but no flat decrease", function()
+    -- A flat decrease of 15 left small and medium biters almost no
+    -- damage: a 7-point bite did about 0.07.
+    local opts = Stubs.launcher_opts()
+    local t =
+      Stubs.by_name(LauncherPrototypes.prototypes(opts))["artillery-turret/ao-larva-launcher"]
+    assert.are.same({
+      { type = "physical", percent = 30 },
+      { type = "impact" },
+    }, t.resistances)
+    assert.are.equal(15, opts.turret.resistances[1].decrease)
   end)
 
   it("give the level 0 gun 64 tiles, a 5 s cooldown and larva rockets", function()
@@ -295,28 +306,36 @@ describe("the launcher prototypes", function()
     assert.is_true(flare.hidden)
   end)
 
-  it("make a remote that places the larva flare", function()
+  it("make a remote that places the larva flare and only a shortcut gives", function()
     local all = build()
     local remote = all["capsule/ao-larva-targeting-remote"]
     assert.are.same({ type = "artillery-remote", flare = "ao-larva-flare" }, remote.capsule_action)
     assert.are.equal(1, remote.stack_size)
-    -- It has a recipe, so it must survive a cleared cursor.
-    assert.are.same({ "not-stackable" }, remote.flags)
+    -- Remote view lets the cursor hold only spawnable items, as the
+    -- vanilla remote is.
+    assert.are.same({ "only-in-cursor", "not-stackable", "spawnable" }, remote.flags)
+    assert.are.equal("spawnables", remote.subgroup)
+    assert.is_false(remote.auto_recycle)
+    assert.is_nil(all["recipe/ao-larva-targeting-remote"])
     assert.are.same({
-      { type = "item", name = "electronic-circuit", amount = 1 },
-      { type = "item", name = "radar", amount = 1 },
-      { type = "item", name = "coal", amount = 1 },
-      { type = "item", name = "sulfur", amount = 1 },
-    }, all["recipe/ao-larva-targeting-remote"].ingredients)
+      type = "shortcut",
+      name = "ao-give-larva-targeting-remote",
+      action = "spawn-item",
+      item_to_spawn = "ao-larva-targeting-remote",
+      technology_to_unlock = "ao-larva-rockets",
+      unavailable_until_unlocked = true,
+      order = "z[ao]-ao-give-larva-targeting-remote",
+      icons = remote.icons,
+      small_icons = remote.icons,
+    }, all["shortcut/ao-give-larva-targeting-remote"])
   end)
 
-  it("unlock the launcher and the remote with Larva rockets", function()
+  it("unlock the launcher with Larva rockets", function()
     local tech = build()["technology/ao-larva-rockets"]
     assert.are.same({ "ao-ordnance-loading", "rocketry" }, tech.prerequisites)
     assert.are.equal(200, tech.unit.count)
     assert.are.same({
       { type = "unlock-recipe", recipe = "ao-larva-launcher" },
-      { type = "unlock-recipe", recipe = "ao-larva-targeting-remote" },
     }, tech.effects)
   end)
 
