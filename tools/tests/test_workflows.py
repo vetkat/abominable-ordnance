@@ -1,6 +1,7 @@
 """Static checks on the workflows and the Makefile, for rules that only fail on GitHub."""
 import os
 import pathlib
+import re
 import subprocess
 
 import yaml
@@ -29,6 +30,30 @@ def test_lua_and_gates_depend_on_the_api_folder():
     text = makefile()
     assert "\nlua: $(API)/stamp\n" in text
     assert "\ngates: $(API)/stamp\n" in text
+
+
+def test_each_outside_action_is_pinned_to_a_commit():
+    # A tag can move to other code. A full commit SHA cannot. The comment
+    # after the SHA gives the version, and Dependabot updates both.
+    pinned = re.compile(r"[\w.-]+/[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+")
+    actions = [
+        (path.name, action)
+        for path in sorted((ROOT / ".github").rglob("*.y*ml"))
+        for line in path.read_text(encoding="utf-8").splitlines()
+        for _, found, action in [line.partition("uses: ")]
+        if found and not action.startswith("./")
+    ]
+    assert actions
+    for name, action in actions:
+        assert pinned.fullmatch(action), f"{name}: {action}"
+
+
+def test_dependabot_waits_a_week_and_opens_one_pr():
+    (update,) = yaml.safe_load(
+        (ROOT / ".github/dependabot.yml").read_text(encoding="utf-8"))["updates"]
+    assert update["package-ecosystem"] == "github-actions"
+    assert update["cooldown"] == {"default-days": 7}
+    assert update["groups"] == {"actions": {"patterns": ["*"]}}
 
 
 def test_check_uses_no_secrets():
@@ -60,7 +85,7 @@ def test_lua_job_installs_luals_and_runs_the_gate_tests():
     assert "touch .factorio-api/stamp" in lua_job
     assert "run: npm ci" in lua_job
     # Ubuntu's own Python refuses pip install, so the job sets up Python.
-    assert "uses: actions/setup-python@v7" in lua_job
+    assert "uses: actions/setup-python@" in lua_job
     assert "make gates" in lua_job
 
 
@@ -117,7 +142,8 @@ def test_the_app_token_is_made_only_for_a_new_version_and_never_stored():
     app = next(s for s in steps if s.get("uses", "").startswith("actions/create-github-app-token"))
     assert app["if"] == "steps.pin.outputs.version"
     # v2 has no client-id, and v3 deprecates app-id.
-    assert app["uses"] == "actions/create-github-app-token@v3"
+    assert re.search(r"create-github-app-token@[0-9a-f]{40} # v3\.",
+                     read("factorio-version.yml"))
     assert app["with"]["client-id"] == "${{ vars.AO_BOT_CLIENT_ID }}"
     assert "app-id" not in app["with"]
     assert app["with"]["permission-contents"] == "write"
