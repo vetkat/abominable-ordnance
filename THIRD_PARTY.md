@@ -368,3 +368,8 @@ rendered them in Blender from our own models, with no third-party meshes
 or textures. They have the same licence as the mod. The other three
 technology icons put a frame of the building art above beside our own
 renders. The building in each keeps its own credit and licence.
+
+We also made the larva flare's sprites and smoke in
+`graphics/entity/larva-flare/` for this mod. A Python script in
+`art/scripts/flare/` drew them, with no third-party art. They have the
+same licence as the mod.
