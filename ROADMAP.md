@@ -61,9 +61,9 @@ because each major release now ships with its own graphics. Release
   platforms, so they need no frozen art
 - [x] A play test of the graphics, with and without Space Age
 - [x] A statement on the use of generative AI in the README
-- [ ] First upload to the Factorio mod portal, with the AI statement on
+- [x] First upload to the Factorio mod portal, with the AI statement on
   its page. Then add the key and `MOD_ON_PORTAL`, and send the page with
-  `description.yml` (see `CLAUDE.md`)
+  `description.yml` (see `CLAUDE.md`). Done on 2026-11-30.
 
 Loaded monsters stay plain vanilla units until version 3.
 
