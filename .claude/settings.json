@@ -1,4 +1,15 @@
 {
+  "permissions": {
+    "deny": [
+      "Bash(gh api *pending_deployments*)",
+      "Bash(*pending_deployments*)",
+      "Bash(gh run approve*)",
+      "Bash(git push * v*)",
+      "Bash(git push --tags*)",
+      "Bash(git push *refs/tags/*)",
+      "Bash(gh release create*)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {

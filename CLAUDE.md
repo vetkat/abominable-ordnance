@@ -79,11 +79,13 @@ this check, and Dependabot PRs skip it too.
   `/egm:egm-drift-report wiki/` and `make check`,
   then set the version by the version rules in
   `docs/superpowers/specs/2026-11-12-repo-and-ci-design.md`.
-- To release, merge the release PR, then push the tag `v<version>` on
-  the merged commit. `release.yml` checks, builds, makes the GitHub
-  release, uploads the zip to the mod portal and publishes the wiki.
-  Nobody can withdraw a portal release, so tag only after the
-  maintainer's go-ahead.
+- To release, merge the release PR. Then the maintainer pushes the tag
+  `v<version>` on the merged commit and approves the upload in the
+  browser. `release.yml` checks, builds, makes the GitHub release,
+  uploads the zip to the mod portal and publishes the wiki. Nobody can
+  withdraw a portal release. So `.claude/settings.json` denies an agent
+  the tag push, the release and the approval. Give the maintainer the
+  commands instead.
 - The upload needs a setup that the maintainer does in the browser. The
   `FACTORIO_API_KEY` secret of the `mod-portal` environment has the
   permissions "ModPortal: Edit Mods" and "ModPortal: Upload Mods". The
