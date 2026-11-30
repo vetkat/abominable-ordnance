@@ -112,11 +112,13 @@ this check, and Dependabot PRs skip it too.
 ## AI disclosure
 
 `README.md` and `mod-description-long.md` (the mod portal page) share the
-section "Use of generative AI", word for word. A test checks that they
-match. The statement also goes in the description of each video about
-the mod. It says what a model made (code, text, art or sound), what the
-author did, and the source and licence of each asset. A PR that changes
-how the author makes the mod updates the statement too.
+sections "Credits" and "Use of generative AI", word for word, in that
+order. A test checks that they match. Both also go in the description of
+each video about the mod. The credits give the source and licence of each
+asset. The statement says what a model made (code, text, art or sound)
+and what the author did. A PR that changes how the author makes the mod
+updates the statement too, and a PR that adds an asset updates the
+credits.
 
 ## The wiki
 
