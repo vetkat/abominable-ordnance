@@ -6,10 +6,12 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-30
+
 ### Added
 
 - Own graphics for the breeding pod, incubator, loading chamber and
-  larva launcher, from openly licensed mods. `THIRD_PARTY.md` credits
+  larva launcher, from openly licensed mods. THIRD_PARTY.md credits
   them.
 - Own icons for the eggs, larvae, loaded larvae, wards and larva rocket
   casing, and for five technologies. A loaded larva shows a rocket in the
@@ -30,8 +32,6 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   that drops onto it with a clink. The stick lies on the target and burns
   with smoke and a hiss until its larva rocket lands, and then both go
   out.
-- An empty mod that loads in Factorio 2.1, with and without Space Age.
-- In-game smoke tests that run in the headless server.
 - Biter and spitter eggs, monster chow, spitter chow and the breeding
   pod, unlocked by the Monster husbandry research.
 - Eggs hatch when they spoil: every 10 eggs hatch a wild monster of
@@ -58,11 +58,9 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   explosives and 1 electronic circuit.
 - The larva launcher, an artillery turret that holds 5 larva rockets and
   reaches 64 tiles. The larva targeting remote marks targets for it.
-  The Larva rockets research unlocks both, and three Larva launcher
-  fire rate researches follow. The launcher has a circuit connector,
-  its shots sound like artillery, and with Space Age it stays warm on
-  cold planets. A shortcut button gives the remote, as with the vanilla
-  remote.
+  The Larva rockets research unlocks the launcher and the shortcut that
+  gives the remote, and three Larva launcher fire rate researches follow.
+  The launcher has a circuit connector.
 - Larva launcher range research in three levels. Each level adds 16 tiles.
   Placed launchers update to the level of their force and keep their ammo,
   wires and settings. A launcher built later starts at that level.
@@ -93,9 +91,6 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- An acid trail spares its monster's own side, like the poison aura.
-- The stasis ward builder takes a list of ward kinds, so a second ward
-  can share it. Nothing changes in the game.
 - Each payload decides what its landing blast and its death effect
   hurt, with its own damage type. Explosive hurts everything, rocks
   included. Poison hurts living things only. Acid hurts everything
@@ -122,8 +117,8 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   entity that they name. The game still loads. Then the cloud, the pools
   or the trail show less or nothing, and the damage still applies.
 - An acid monster's trail hits everything except rocks within 1 tile
-  for 5 acid damage, your buildings and other tamed monsters included.
-  It never hurts the monster that leaves it.
+  for 5 acid damage. It spares its own side, so a tamed monster's trail
+  spares your buildings and other tamed monsters.
 - Acid pools slow the natives, characters and monsters they hit.
 - An acid monster from an old save now leaves the new puddles too.
 - The mod description warns that an update can break saves until

@@ -15,8 +15,8 @@ date.
 
 Slices 1 (lifecycle) and 2 (ordnance) ship in this release. A first
 1.0.0 came out on 2026-11-18. The maintainer withdrew it on 2026-11-27,
-because each major release now ships with its own graphics. Until then
-the version is 0.9.0.
+because each major release now ships with its own graphics. Release
+1.0.0 came out again on 2026-11-30, with them.
 
 - [x] Breeding pod (slice 1) and incubator (slice 2) for biters and
   spitters ([design][lifecycle])
@@ -53,18 +53,19 @@ the version is 0.9.0.
 - [x] Icons for the larva rocket casing and the launcher upgrade
   technologies
 - [x] The vanilla payload icons as badges on loaded larvae
-- [ ] Icons for the larva targeting remote and the larva flare
-- [ ] Icons for monster chow and spitter chow
-- [ ] Own rubble for the breeding pod and the incubator
+- [x] An icon for the larva targeting remote, which the larva flare shares
+- [x] Icons for monster chow and spitter chow
+- [x] Own rubble for the breeding pod, the incubator and the loading
+  chamber
 - [x] With Space Age, the mod's buildings stay off Aquilo and space
   platforms, so they need no frozen art
-- [ ] A play test of the graphics, with and without Space Age
+- [x] A play test of the graphics, with and without Space Age
 - [x] A statement on the use of generative AI in the README
 - [ ] First upload to the Factorio mod portal, with the AI statement on
   its page. Then add the key and `MOD_ON_PORTAL`, and send the page with
   `description.yml` (see `CLAUDE.md`)
 
-Loaded monsters stay tinted vanilla units until version 3.
+Loaded monsters stay plain vanilla units until version 3.
 
 ## 2.0.0: design version 2
 
