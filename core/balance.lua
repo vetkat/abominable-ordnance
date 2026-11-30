@@ -63,7 +63,7 @@ return {
     cooldown = 300,
     min_range = 8,
     ammo = 5,
-    max_health = 1000,
+    max_health = 600,
     mining_time = 0.5,
     stack = 10,
     recipe = { time = 10, steel = 20, gear = 10, advanced = 10, pipe = 5 },
@@ -83,7 +83,6 @@ return {
     hazard_visits = 50,
     detonation_batch = 5,
   },
-  targeting_remote = { time = 2, circuit = 1, radar = 1, coal = 1, sulfur = 1 },
   rockets_research = { count = 200, time = 30 },
   upgrade_research = { counts = { 150, 250, 400 }, time = 30, speed = 0.2 },
   stasis = {

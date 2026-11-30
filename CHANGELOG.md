@@ -57,10 +57,11 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   explosives and 1 electronic circuit.
 - The larva launcher, an artillery turret that holds 5 larva rockets and
   reaches 64 tiles. The larva targeting remote marks targets for it.
-  Both come from the Larva rockets research, and three Larva launcher
+  The Larva rockets research unlocks both, and three Larva launcher
   fire rate researches follow. The launcher has a circuit connector,
   its shots sound like artillery, and with Space Age it stays warm on
-  cold planets. The remote stays in the inventory when you clear the cursor.
+  cold planets. A shortcut button gives the remote, as with the vanilla
+  remote.
 - Larva launcher range research in three levels. Each level adds 16 tiles.
   Placed launchers update to the level of their force and keep their ammo,
   wires and settings. A launcher built later starts at that level.
@@ -137,6 +138,12 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Fixed
 
+- The larva targeting remote did nothing in remote view. Remote view lets
+  the cursor hold only items that a shortcut gives, so a shortcut now
+  gives the remote, and the remote has no recipe.
+- Small and medium biters could not hurt the larva launcher. It now keeps
+  only the percentages of the vanilla artillery resistances, not the
+  flat decreases, and has 600 health instead of 1000.
 - The vanilla artillery targeting remote no longer fires the larva
   launcher. The vanilla artillery flare now calls only turrets with
   artillery shells, unless another mod gave it a category.
