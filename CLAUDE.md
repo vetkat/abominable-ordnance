@@ -78,6 +78,10 @@ this check, and Dependabot PRs skip it too.
 - Before a release: run `/egm:egm-drift-report docs/` and `make check`,
   then set the version by the version rules in
   `docs/superpowers/specs/2026-11-12-repo-and-ci-design.md`.
+- After the first upload to the mod portal by hand, add the
+  `FACTORIO_API_KEY` secret to the `mod-portal` environment. Set the
+  repository variable `MOD_ON_PORTAL` to `true`. Then run
+  `description.yml` by hand, so the page gets the AI statement.
 - Never commit `docs/archive/`. It holds old chat logs.
 - Before you use a Factorio API name, look it up with
   `make api NAME=<name>`, for example `make api
@@ -93,9 +97,16 @@ this check, and Dependabot PRs skip it too.
 
 ## AI disclosure
 
-The mod has no statement about generative AI yet. Add one before the
-first release on the mod portal. It goes on the mod portal page, in
-`README.md` and in the description of each video about the mod. It says what
-a model made (code, text, art or sound), what the author did, and the
-source and licence of each asset. A PR that changes how the author makes
-the mod updates the statement too.
+`README.md` and `mod-description-long.md` (the mod portal page) share the
+section "Use of generative AI", word for word. A test checks that they
+match. The statement also goes in the description of each video about
+the mod. It says what a model made (code, text, art or sound), what the
+author did, and the source and licence of each asset. A PR that changes
+how the author makes the mod updates the statement too.
+
+## The mod portal page
+
+`description.yml` sends `mod-description-long.md` to the mod portal when
+a change to it reaches `main`. So describe a new feature there only in
+the PR for its release. A fix to the text can go in any PR. The page
+links only to full URLs.

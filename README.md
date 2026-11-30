@@ -107,7 +107,7 @@ model made, what the author did, and where every asset comes from.
 Claude app, wrote:
 
 - the code: the Lua of the mod, its tests, and the build and CI tools
-- the technical text: the specs, the plans, the changelog and this
+- the technical text: the specs, the plans, the changelog and the
   README
 - the first draft of the design document, which the author then edited
   heavily
@@ -157,8 +157,8 @@ text in the game. A model may polish the wording.
 - **No generated images or audio.** No image or audio generator made any
   asset.
 
-[THIRD_PARTY.md](THIRD_PARTY.md) names each source, its author, its
-licence and the changes. The scripts are in `art/`.
+`THIRD_PARTY.md` in the repository names each source, its author,
+its licence and the changes. The scripts are in `art/`.
 
 **How you can check it.** Generated code can make claims that nobody
 checked. So the mod does not ask you to trust it:

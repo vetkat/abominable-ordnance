@@ -61,7 +61,8 @@ the version is 0.9.0.
 - [ ] A play test of the graphics, with and without Space Age
 - [x] A statement on the use of generative AI in the README
 - [ ] First upload to the Factorio mod portal, with the AI statement on
-  its page
+  its page. Then add the key and `MOD_ON_PORTAL`, and send the page with
+  `description.yml` (see `CLAUDE.md`)
 
 Loaded monsters stay tinted vanilla units until version 3.
 

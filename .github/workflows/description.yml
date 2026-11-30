@@ -1,0 +1,38 @@
+name: description
+
+# Sends mod-description-long.md to the mod portal page when the file
+# changes on main, so the page shows the text on main. A manual run sends
+# it once, for example after the first upload by hand.
+on:
+  push:
+    branches: [main]
+    paths: [mod-description-long.md]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  description:
+    name: mod portal description
+    runs-on: ubuntu-latest
+    # A required reviewer on this environment can approve each send.
+    environment: mod-portal
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Send the description
+        env:
+          FACTORIO_API_KEY: ${{ secrets.FACTORIO_API_KEY }}
+          # true after the first upload by hand. Then the portal must know
+          # the mod, and an UnknownMod answer fails the run.
+          MOD_ON_PORTAL: ${{ vars.MOD_ON_PORTAL }}
+        # The key is a secret of the mod-portal environment. Until it
+        # exists, a text edit on main skips the send and does not fail.
+        run: |
+          if [ -z "$FACTORIO_API_KEY" ]; then
+            echo "::notice::No FACTORIO_API_KEY secret yet, so the portal page stays as it is."
+            exit 0
+          fi
+          sh tools/portal_details.sh

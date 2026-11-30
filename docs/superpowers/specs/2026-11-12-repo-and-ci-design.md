@@ -112,7 +112,9 @@ LICENSE                  MIT, as in Hattorio
 .gitignore               build/, changelog.txt, caches
 .githooks/pre-commit     runs make fast
 .claude/settings.json    the Claude Code hook
-.github/workflows/       check.yml, release.yml, weekly.yml, factorio-version.yml
+.github/workflows/       check.yml, release.yml, weekly.yml, factorio-version.yml,
+                         description.yml
+mod-description-long.md  the mod portal page
 .github/dependabot.yml, .github/pull_request_template.md
 Makefile
 ```
@@ -128,6 +130,10 @@ code). The changes are:
   does not fit. The plan gives the exact list. It includes `core/`.
 - `release.yml` calls `check.yml` and does not publish to the mod portal
   (see Releases).
+- `tools/portal_details.sh` and `description.yml` send the portal page as
+  Hattorio's do. Here they skip, and do not fail, until the secret exists
+  and the mod is on the portal. `release.yml` does not call
+  `description.yml`, because it has no upload.
 
 ## Make targets
 
@@ -271,10 +277,36 @@ A manual run in `dry-run` mode does steps 2 to 4, with
 `check_version.py` run without a tag. It keeps the zip as a workflow
 artefact and publishes nothing.
 
-This project does not publish to the mod portal. Nobody can withdraw a
-portal release. Release 1.0.0 (design version 1) also ships on GitHub
-only. A later change adds the upload, the `FACTORIO_API_KEY` secret and
-a required reviewer on a `mod-portal` environment.
+This project does not upload releases to the mod portal. Nobody can
+withdraw a portal release, so the maintainer uploads by hand. A later
+change can add the upload to `release.yml`.
+
+### The mod portal page
+
+`mod-description-long.md` is the mod portal page. Its section "Use of
+generative AI" must match the one in `README.md` word for word, and it
+must carry the README's save warning. `spec/docs_spec.lua` checks both,
+and that the page links only to full URLs. The summary is the
+`description` in `info.json`. `check_version.py` keeps it within the 500
+characters that the portal allows.
+
+`description.yml` sends the page and the summary to the portal when
+`mod-description-long.md` changes on `main`, and on a manual run.
+`tools/portal_details.sh` makes the call, and `tools/portal.py` reads the
+answer. The workflow needs the `FACTORIO_API_KEY` secret, with the
+"ModPortal: Edit Mods" permission, in the `mod-portal` environment.
+
+Until the secret exists, the workflow skips the send. Until the mod is
+on the portal, the portal answers `UnknownMod`, and the workflow skips
+too. After the first upload by hand, the maintainer sets the repository
+variable `MOD_ON_PORTAL` to `true` and runs the workflow by hand. From
+then on, an `UnknownMod` answer fails the run, because it means a wrong
+mod name or account. A required reviewer on the environment comes with
+the secret, not before, or every text edit would wait for an approval
+only to skip.
+
+A change to the page goes live when it merges. So the page describes a
+new feature only in the PR for its release.
 
 This `release.yml` differs from Hattorio's in four ways:
 
