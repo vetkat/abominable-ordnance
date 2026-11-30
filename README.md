@@ -15,8 +15,9 @@ from the larva launcher. Loaded monsters can go feral. The stasis and cryo
 wards slow the spoil timer. The mod runs in Factorio 2.1, with and without
 Space Age. See the [roadmap](ROADMAP.md) for later versions.
 
-Until version 3.0.0, an update can break your saves. A new version can
-change buildings, items and recipes without a migration for old saves.
+> **Warning:** Until version 3.0.0, an update can break your saves. A new
+> version can change buildings, items and recipes without a migration for
+> old saves.
 
 ## Install
 
@@ -113,20 +114,26 @@ Claude app, wrote:
 - the names and descriptions in the game so far
 - the scripts that made the mod's own pictures and sounds (see below)
 
-Of the first 65 pull requests, 64 came from Claude Code.
+**What the author did.** The author:
 
-Google's Elephant Goldfish model reviewed the changes that the author did
-not review.
+- had the idea for the mod
+- made every design decision and shaped the design document
+- chose each picture and sound from the options a model offered
+- set the rules that the work follows
+- read and approved part of the changes
+- tested the mod in the game
 
-**What the author did.** The author had the idea for the mod, made every
-design decision, and shaped the design document. The author chose each
-picture and sound from the options a model offered. The author set the
-rules that the work follows, and tested the mod in the game.
+**Who reviewed the rest.** Claude reviewed the changes that the author
+did not read. Fresh Claude subagents, without the earlier context,
+checked each code change. Each one checked the rules for the files it
+changed: multiplayer safety, save compatibility, mod compatibility,
+performance (UPS), test quality and security. Small documentation
+changes got a single review.
 
-The author read and approved part of the changes. Independent reviewers
-checked the rest against six rules: multiplayer safety, save
-compatibility, mod compatibility, performance (UPS), test quality and
-security. Google's Elephant Goldfish model runs these reviewers.
+The design document, the specs and the plans also went through the
+Elephant-Goldfish Model. Google publishes this open-source review
+method, but it is not an officially supported Google product. It runs
+as a Claude Code plugin, so its reviewers ran on Claude too.
 
 **Creative text.** The author writes the creative text, such as flavour
 text in the game. A model may polish the wording.
@@ -137,10 +144,12 @@ text in the game. A model may polish the wording.
   under open licences: Hurricane046 (CC BY 4.0), snouz (MIT) and
   hlittlezero (MIT). Scripts that a model wrote resized them, removed a
   name lettering, and made the rubble from them.
-- **Icons, technology icons and the flare.** Blender scripts that a model
-  wrote rendered them from models that the scripts build. No third-party
+- **Icons and technology icons.** Blender scripts that a model wrote
+  rendered them from models that the scripts build. No third-party
   meshes or textures went into them. Three technology icons also show a
   frame of a building sprite above.
+- **The larva flare.** A Python script that a model wrote drew its
+  sprites and its smoke. No third-party art went into them.
 - **Sounds.** People recorded them, and Freesound publishes them under
   CC0 1.0, CC BY 3.0 or CC BY 4.0. Scripts that a model wrote cut, slowed,
   filtered and layered them. The loading chamber's sounds come from
@@ -150,3 +159,28 @@ text in the game. A model may polish the wording.
 
 [THIRD_PARTY.md](THIRD_PARTY.md) names each source, its author, its
 licence and the changes. The scripts are in `art/`.
+
+**How you can check it.** Generated code can make claims that nobody
+checked. So the mod does not ask you to trust it:
+
+- Tests outside the game cover the mod's rules, such as what hatches, how
+  far a launcher reaches and what a payload hits. The build fails when
+  these tests cover less than 90% of the rule code.
+- A test checks that the rule code never names the game's API, so it
+  runs in plain Lua outside the game. The tests above run the real
+  rules, not a copy of them.
+- Tests in a headless Factorio 2.1 build the machines, hatch the
+  monsters and fire the launchers, with and without Space Age.
+- Every change must pass all of these checks on GitHub before it reaches
+  the main branch.
+- The code, the tests, the specs and the Elephant-Goldfish review
+  reports are [on GitHub](https://github.com/vetkat/abominable-ordnance).
+  The code is under the MIT licence. The art and the sounds keep the
+  licences in `THIRD_PARTY.md`.
+- The reports record what each review of a spec found, and most record
+  what changed. Each pull request records the code review's verdict for
+  each rule.
+
+None of this makes the mod correct, but you can check it. Multiplayer has
+no test yet, and no test loads a save from an older version. If you try
+either, report what happens.
