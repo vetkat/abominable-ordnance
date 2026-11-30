@@ -7,8 +7,8 @@ everything into one final Abomination.
 
 ## Status
 
-Version 0.9.0 is a test build of design version 1. Release 1.0.0 ships it
-with the mod's own graphics, after a play test.
+Release 1.0.0 ships design version 1. It has its own icons and sounds,
+and building graphics from openly licensed mods.
 
 You breed eggs and larvae, load them with three payloads, and fire them
 from the larva launcher. Loaded monsters can go feral. The stasis and cryo
@@ -21,9 +21,11 @@ Space Age. See the [roadmap](ROADMAP.md) for later versions.
 
 ## Install
 
-The mod has no release yet. To try the test build, run `make package`
-and put the zip from `build/` in your Factorio `mods` folder. The mod
-needs Factorio 2.1. Space Age is optional.
+Install the mod from the mod portal in the game. You can also download
+the zip from the [GitHub releases][releases] and put it in your Factorio
+`mods` folder. The mod needs Factorio 2.1. Space Age is optional.
+
+[releases]: https://github.com/vetkat/abominable-ordnance/releases
 
 ## Development
 

@@ -1,9 +1,10 @@
 {
   "name": "abominable-ordnance",
-  "version": "0.9.0",
+  "version": "1.0.0",
   "title": "Abominable Ordnance",
   "author": "vetkat",
   "factorio_version": "2.1",
+  "homepage": "https://github.com/vetkat/abominable-ordnance",
   "description": "Breed monsters, load them with ordnance and fire them at your enemies. Until version 3.0.0, an update can break your saves.",
   "dependencies": ["base >= 2.1", "? space-age"],
   "spoiling_required": true
