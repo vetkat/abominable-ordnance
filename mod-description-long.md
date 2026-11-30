@@ -37,10 +37,27 @@ cannot stand on Aquilo or on space platforms.
 - [Changelog](https://github.com/vetkat/abominable-ordnance/blob/main/CHANGELOG.md)
 - [Roadmap](https://github.com/vetkat/abominable-ordnance/blob/main/ROADMAP.md)
 
+## Credits
+
+Other people made the art and the sounds that this mod starts from.
+
+- **Building sprites.** Artists drew them, and other mods published them
+  under open licences: Hurricane046 (CC BY 4.0), snouz (MIT) and
+  hlittlezero (MIT).
+- **Sounds.** People recorded them, and Freesound publishes them under
+  CC0 1.0, CC BY 3.0 or CC BY 4.0. The loading chamber's sounds come from
+  snouz's mod (MIT).
+- **Portal pictures.** The in-game screenshots show Factorio's own art,
+  by Wube Software. The two fonts are under the SIL Open Font Licence.
+
+`THIRD_PARTY.md` in the repository names each source, its author,
+its licence and the changes.
+
 ## Use of generative AI
 
 The author made this mod with generative AI. This section says what a
-model made, what the author did, and where every asset comes from.
+model made, what the author did, and what the scripts did to each
+asset. The Credits section above says where the assets come from.
 
 **What a model made.** Claude (Anthropic), through Claude Code and the
 Claude app, wrote:
@@ -77,12 +94,11 @@ as a Claude Code plugin, so its reviewers ran on Claude too.
 **Creative text.** The author writes the creative text, such as flavour
 text in the game. A model may polish the wording.
 
-**Where the assets come from.**
+**What the scripts did.**
 
-- **Building sprites.** Artists drew them, and other mods published them
-  under open licences: Hurricane046 (CC BY 4.0), snouz (MIT) and
-  hlittlezero (MIT). Scripts that a model wrote resized them, removed a
-  name lettering, and made the rubble from them.
+- **Building sprites.** Scripts that a model wrote resized the sprites of
+  the artists in the credits, removed a name lettering, and made the
+  rubble from them.
 - **Icons and technology icons.** Blender scripts that a model wrote
   rendered them from models that the scripts build. No third-party
   meshes or textures went into them. Three technology icons also show a
@@ -90,17 +106,13 @@ text in the game. A model may polish the wording.
 - **The larva flare.** A Python script that a model wrote drew its
   sprites and its smoke. No third-party art went into them.
 - **Portal pictures.** Python scripts that a model wrote composed them
-  from in-game screenshots, the mod's own renders and two fonts under the
-  SIL Open Font Licence. The screenshots show Factorio's own art.
-- **Sounds.** People recorded them, and Freesound publishes them under
-  CC0 1.0, CC BY 3.0 or CC BY 4.0. Scripts that a model wrote cut, slowed,
-  filtered and layered them. The loading chamber's sounds come from
-  snouz's mod (MIT).
+  from in-game screenshots, the mod's own renders and two fonts.
+- **Sounds.** Scripts that a model wrote cut, slowed, filtered and
+  layered the recordings in the credits.
 - **No generated images or audio.** No image or audio generator made any
   asset.
 
-`THIRD_PARTY.md` in the repository names each source, its author,
-its licence and the changes. The scripts are in `art/`.
+The scripts are in `art/`.
 
 **How you can check it.** Generated code can make claims that nobody
 checked. So the mod does not ask you to trust it:

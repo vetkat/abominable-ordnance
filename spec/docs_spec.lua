@@ -77,6 +77,16 @@ describe("mod-description-long.md, the mod portal page", function()
     assert.are.equal(statement, section(page, "Use of generative AI"))
   end)
 
+  it("has the README's credits, word for word, before the AI statement", function()
+    local credits = section(readme, "Credits")
+    assert.truthy(credits, "README.md has no credits")
+    assert.are.equal(credits, section(page, "Credits"))
+    for name, text in pairs({ ["README.md"] = readme, ["the portal page"] = page }) do
+      local _, stop = text:find(credits, 1, true)
+      assert.are.equal("## Use of generative AI\n", text:sub(stop + 1, stop + 24), name)
+    end
+  end)
+
   it("warns about saves as the README does", function()
     local warning = readme:match("\n(> %*%*Warning:%*%*.-)\n\n")
     assert.truthy(warning, "README.md has no save warning")
