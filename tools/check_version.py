@@ -22,6 +22,9 @@ REQUIRED_KEYS = ("name", "version", "title", "author", "factorio_version",
 # Factorio 2.1 refuses to load a mod that says "2.0".
 FACTORIO_VERSION = "2.1"
 REQUIRED_DEPENDENCIES = ("base >= 2.1", "? space-age")
+# tools/portal_details.sh sends the description as the portal summary, and
+# the portal refuses a summary longer than this.
+MAX_SUMMARY = 500
 
 
 def manifest_problems(info: object) -> list[str]:
@@ -40,6 +43,9 @@ def manifest_problems(info: object) -> list[str]:
     for dependency in REQUIRED_DEPENDENCIES:
         if dependency not in dependencies:
             problems.append(f"info.json dependencies lack {dependency!r}")
+    if len(str(info["description"])) > MAX_SUMMARY:
+        problems.append(f"info.json description has {len(str(info['description']))} characters; "
+                        f"the portal summary allows {MAX_SUMMARY}")
     return problems
 
 

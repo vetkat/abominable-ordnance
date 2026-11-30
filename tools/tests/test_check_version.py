@@ -72,3 +72,10 @@ def test_broken_json_is_a_problem_not_an_exception():
 
 def test_empty_changelog_is_a_problem():
     assert cv.problems(info(), "", None) == ["CHANGELOG.md has no release sections"]
+
+
+def test_the_description_fits_the_portal_summary():
+    # tools/portal_details.sh sends the description as the portal summary.
+    assert cv.problems(info(description="d" * 500), UNRELEASED, None) == []
+    found = cv.problems(info(description="d" * 501), UNRELEASED, None)
+    assert found == ["info.json description has 501 characters; the portal summary allows 500"]

@@ -178,3 +178,32 @@ def test_a_red_bot_pr_mentions_the_owner_once_per_version():
     assert 'marker="<!-- factorio-version red $VERSION -->"' in runs
     assert '@$GITHUB_REPOSITORY_OWNER' in runs
     assert 'grep -qF "$marker"' in runs
+
+
+def test_the_portal_script_sends_the_long_description():
+    script = (ROOT / "tools/portal_details.sh").read_text(encoding="utf-8")
+    assert '-F "description=<mod-description-long.md"' in script
+    # Text from info.json is sent as a plain string, never read as a file.
+    assert '--form-string "summary=$SUMMARY"' in script
+    assert "python3 -m tools.portal" in script
+
+
+def test_a_change_to_the_description_on_main_reaches_the_portal():
+    workflow = yaml.safe_load(read("description.yml"))
+    triggers = workflow[True]  # PyYAML reads the key "on" as True.
+    assert triggers["push"] == {"branches": ["main"], "paths": ["mod-description-long.md"]}
+    assert "workflow_dispatch" in triggers
+    assert workflow["permissions"] == {"contents": "read"}
+    job = workflow["jobs"]["description"]
+    assert job["environment"] == "mod-portal"
+    run = job["steps"][-1]
+    assert run["env"] == {"FACTORIO_API_KEY": "${{ secrets.FACTORIO_API_KEY }}"}
+    assert "sh tools/portal_details.sh" in run["run"]
+
+
+def test_the_description_waits_for_the_key():
+    # Until the repository has the key, a merged text edit must not fail
+    # the push run on main.
+    run = yaml.safe_load(read("description.yml"))["jobs"]["description"]["steps"][-1]["run"]
+    assert '[ -n "$FACTORIO_API_KEY" ]' in run
+    assert "exit 0" in run

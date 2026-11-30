@@ -157,8 +157,8 @@ text in the game. A model may polish the wording.
 - **No generated images or audio.** No image or audio generator made any
   asset.
 
-[THIRD_PARTY.md](THIRD_PARTY.md) names each source, its author, its
-licence and the changes. The scripts are in `art/`.
+`THIRD_PARTY.md` in the repository names each source, its author,
+its licence and the changes. The scripts are in `art/`.
 
 **How you can check it.** Generated code can make claims that nobody
 checked. So the mod does not ask you to trust it:

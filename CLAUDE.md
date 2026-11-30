@@ -93,9 +93,16 @@ this check, and Dependabot PRs skip it too.
 
 ## AI disclosure
 
-The mod has no statement about generative AI yet. Add one before the
-first release on the mod portal. It goes on the mod portal page, in
-`README.md` and in the description of each video about the mod. It says what
-a model made (code, text, art or sound), what the author did, and the
-source and licence of each asset. A PR that changes how the author makes
-the mod updates the statement too.
+`README.md` and `mod-description-long.md` (the mod portal page) share the
+section "Use of generative AI", word for word. A test checks that they
+match. The statement also goes in the description of each video about
+the mod. It says what a model made (code, text, art or sound), what the
+author did, and the source and licence of each asset. A PR that changes
+how the author makes the mod updates the statement too.
+
+## The mod portal page
+
+`description.yml` sends `mod-description-long.md` to the mod portal when
+a change to it reaches `main`. So describe a new feature there only in
+the PR for its release. A fix to the text can go in any PR. The page
+links only to full URLs.
