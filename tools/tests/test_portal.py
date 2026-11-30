@@ -79,3 +79,11 @@ def test_main_succeeds_on_stdout(monkeypatch, capsys):
     monkeypatch.setattr(sys, "stdin", io.StringIO('{"success": true}'))
     assert portal.main() == 0
     assert "up to date" in capsys.readouterr().out
+
+
+def test_main_skips_an_unknown_mod_without_the_variable(monkeypatch, capsys):
+    # The default in CI before the first upload.
+    monkeypatch.setattr(sys, "stdin", io.StringIO('{"error": "UnknownMod"}'))
+    monkeypatch.delenv("MOD_ON_PORTAL", raising=False)
+    assert portal.main() == 0
+    assert "::warning::" in capsys.readouterr().out
