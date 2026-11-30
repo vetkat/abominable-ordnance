@@ -40,3 +40,7 @@ for _, name in ipairs(factorio) do ingame[#ingame + 1] = name end
 -- A test may change game state, for example a research, and the mod's
 -- saved table.
 files["tests/ingame"] = { read_globals = ingame, globals = { "game", "storage" } }
+
+-- The art scenarios run in the game to take the screenshots for the
+-- portal pictures. They set the time of day, so game is writable.
+files["art/scripts"] = { read_globals = factorio, globals = { "game" } }

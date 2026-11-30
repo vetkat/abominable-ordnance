@@ -244,3 +244,37 @@ The files are in `sound/feral/`.
   demolisher hatchling come in versions 2 and 3, and each needs its own
   feral voice to go on top of the shared warning. Hybrids could use the
   voice of one parent.
+
+## Portal pictures
+
+The pictures in `art/portal/` and the mod's `thumbnail.png` come from
+the scripts in `art/scripts/portal/`:
+
+- `scenario-nuke.lua` and `scenario-poison.lua`: scenarios that stage a
+  fight in the game and take the screenshots with `game.take_screenshot`.
+  The chosen frames are in `art/renders/portal-shots/`.
+- `splash.py`, `realnuke.py`, `crest2.py`, `crest3.py` and `abom.py`:
+  compose the launch banner, the crest, the thumbnail and "Who's that
+  Abomination?!" from the screenshots, the mod's renders and two fonts
+  (Big Shoulders and IBM Plex Mono, both under the SIL Open Font
+  Licence). Each script's first lines give its arguments. Get the two
+  fonts from the links in `THIRD_PARTY.md`. `crest3.py` with no variant
+  also makes `fog`, which needs a frame that is not kept: pass `combo`.
+
+The scripts write working names. These became the committed files:
+
+| Script output | Committed as |
+| --- | --- |
+| `realnuke.py`: `a2-launch-day-ingame-1920x1080.png` | `art/portal/launch-day-1920x1080.png` |
+| `realnuke.py`: `a2-launch-day-ingame-square-1080.png` | `art/portal/launch-day-square-1080.png` |
+| `realnuke.py`: `a2-launch-day-ingame-thumbnail-144.png` | `thumbnail.png` |
+| `crest3.py combo`: `b4-crest-poison-combo-1024.png` | `art/portal/crest-poison-1024.png` |
+| `crest3.py combo`: `b4-crest-poison-combo-thumbnail-144.png` | `art/portal/crest-poison-thumbnail-144.png` |
+| `abom.py`: `c2-whos-that-ingame-1920x1080.png` | `art/portal/whos-that-abomination-1920x1080.png` |
+| `abom.py`: `c2-whos-that-ingame-square-1080.png` | `art/portal/whos-that-abomination-square-1080.png` |
+
+The scripts also make earlier takes (`a-`, `b-`, `b3-`, `c-`) that the
+maintainer did not choose.
+
+`art/portal/phone-call.txt` holds the maintainer's flavour text for the
+Monster husbandry research.

@@ -6,6 +6,21 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-11-30
+
+### Added
+
+- The mod has a thumbnail for the in-game mod list and the mod portal.
+- The Monster husbandry research has a phone call from R&D in its
+  description.
+
+### Fixed
+
+- Correction to the 1.0.0 notes: they said that a tamed monster's acid
+  trail spares your buildings. It spares only the other tamed monsters.
+  The trail hurts your buildings and your character, and the poison aura
+  hurts your character.
+
 ## [1.0.0] - 2026-11-30
 
 ### Added

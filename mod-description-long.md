@@ -89,6 +89,9 @@ text in the game. A model may polish the wording.
   frame of a building sprite above.
 - **The larva flare.** A Python script that a model wrote drew its
   sprites and its smoke. No third-party art went into them.
+- **Portal pictures.** Python scripts that a model wrote composed them
+  from in-game screenshots, the mod's own renders and two fonts under the
+  SIL Open Font Licence. The screenshots show Factorio's own art.
 - **Sounds.** People recorded them, and Freesound publishes them under
   CC0 1.0, CC BY 3.0 or CC BY 4.0. Scripts that a model wrote cut, slowed,
   filtered and layered them. The loading chamber's sounds come from
