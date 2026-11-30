@@ -87,7 +87,8 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   times more slowly. Pack and unpack work anywhere. The research needs
   Stasis ward and the cryogenic science pack.
 - A monster loaded with a poison capsule hurts living things within 3
-  tiles once a second, with a small green puff. It spares its own side.
+  tiles once a second, with a small green puff. It spares the other
+  tamed monsters, but it hurts your character.
 
 ### Changed
 
@@ -117,8 +118,8 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   entity that they name. The game still loads. Then the cloud, the pools
   or the trail show less or nothing, and the damage still applies.
 - An acid monster's trail hits everything except rocks within 1 tile
-  for 5 acid damage. It spares its own side, so a tamed monster's trail
-  spares your buildings and other tamed monsters.
+  for 5 acid damage. It spares the other tamed monsters, but it hurts
+  your buildings and your character.
 - Acid pools slow the natives, characters and monsters they hit.
 - An acid monster from an old save now leaves the new puddles too.
 - The mod description warns that an update can break saves until
