@@ -1,6 +1,7 @@
 name: release
 
-# A tag v<version> on main builds the zip and makes a GitHub release.
+# A tag v<version> on main builds the zip, makes a GitHub release and
+# publishes wiki/ to the GitHub wiki (wiki.yml).
 # A manual run in dry-run mode builds the zip and publishes nothing.
 # Publishing to the mod portal is a later change.
 on:
@@ -75,3 +76,9 @@ jobs:
           gh release create "$GITHUB_REF_NAME" build/*.zip
           --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME"
           --notes-file build/notes.md
+
+  wiki:
+    needs: release
+    uses: ./.github/workflows/wiki.yml
+    permissions:
+      contents: write

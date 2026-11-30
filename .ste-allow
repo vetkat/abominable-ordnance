@@ -146,3 +146,10 @@ spelling | THIRD_PARTY.md | newagesoup | a sound recordist's name or a recording
 spelling | THIRD_PARTY.md | schreibsel | a sound recordist's name or a recording's title
 spelling | THIRD_PARTY.md | sirplus | a sound recordist's name or a recording's title
 spelling | THIRD_PARTY.md | xoiziox | a sound recordist's name or a recording's title
+
+# The wiki names game parts and research with -ing words, and Space Age
+# planets.
+ing-form | wiki/*.md | breeding | the name of the breeding pod and the Breeding page
+ing-form | wiki/*.md | loading | the names of the loading chamber and Ordnance loading
+ing-form | wiki/*.md | targeting | the name of the larva targeting remote
+spelling | wiki/*.md | Fulgora | a Space Age planet

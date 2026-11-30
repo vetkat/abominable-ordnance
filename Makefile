@@ -36,7 +36,7 @@ endif
 
 MARKDOWN = $(shell git ls-files '*.md')
 
-.PHONY: setup fast check text lua tools gates format ingame stamp package api
+.PHONY: setup fast check text lua tools gates format ingame stamp package api wiki
 
 ## once, after a clone: turn on the git hook
 setup:
@@ -105,3 +105,12 @@ stamp:
 
 package:
 	python3 -m tools.package
+
+## Publishes wiki/ to the GitHub wiki by hand, from a commit and not from
+## the working tree. A release publishes it too (wiki.yml). The default is
+## the latest release tag. WIKI_REF=origin/main publishes unreleased pages.
+WIKI_REF ?= $(shell git describe --tags --abbrev=0 --match 'v*')
+wiki:
+	rm -rf build/wiki-src && mkdir -p build/wiki-src
+	git archive "$(WIKI_REF)" wiki | tar -x -C build/wiki-src
+	tools/wiki.sh git@github.com:vetkat/abominable-ordnance.wiki.git build/wiki-src/wiki

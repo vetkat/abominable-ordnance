@@ -93,6 +93,8 @@ The in-game tests use the `factorio-test` mod. Its zip is in
 
 ## Documents
 
+- [The wiki](https://github.com/vetkat/abominable-ordnance/wiki), the
+  player's guide. Its source is in `wiki/`.
 - [The design document](docs/design.md)
 - [The architecture rules](docs/architecture.md)
 - [The changelog](CHANGELOG.md) and [the roadmap](ROADMAP.md)

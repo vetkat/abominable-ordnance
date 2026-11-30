@@ -1,0 +1,37 @@
+name: wiki
+
+# Publishes wiki/ to the GitHub wiki from a release tag, so the wiki
+# describes the version that players can download. release.yml calls it
+# after each GitHub release. A release made with GITHUB_TOKEN starts no
+# other workflow, so an on: release trigger would never run. The guard
+# also refuses any ref that is not a release tag.
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: wiki
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Publish the wiki
+        env:
+          GH_TOKEN: ${{ github.token }}
+        # gh gives git the token through a credential helper, so it is
+        # never part of a URL or an argument.
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          gh auth setup-git
+          tools/wiki.sh "https://github.com/$GITHUB_REPOSITORY.wiki.git" wiki
