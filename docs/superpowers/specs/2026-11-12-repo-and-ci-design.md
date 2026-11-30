@@ -267,7 +267,10 @@ with no activity. A second job in the same workflow enables both
 scheduled workflows through the API every day. Only that job has the
 `actions: write` permission.
 
-`dependabot.yml` updates the GitHub Actions versions once a week.
+`dependabot.yml` updates the GitHub Actions versions once a week, in one
+PR. It waits until a release is 7 days old. The workflows pin each action
+from outside the repository to a full commit SHA. A comment after the SHA
+gives the version. A test checks this.
 
 ## Releases
 
@@ -463,7 +466,8 @@ lists.
   finding goes in `.ste-allow` with a reason.
 - **Copied code.** `vendor/ste_check.py` runs in CI. `THIRD_PARTY.md`
   records its upstream commit, and an update is a reviewed PR.
-- **Tool versions that float.** CI pins Lua, Factorio and `factorio-test`.
+- **Tool versions that float.** CI pins Lua, Factorio, `factorio-test` and
+  the GitHub Actions.
   mdl, cspell, lychee, luacheck, busted and pytest float. CI is the source
   of truth when a local result differs.
 
@@ -494,4 +498,5 @@ These are the acceptance criteria for this project:
 - Uploads to the mod portal. They are a later change, after 1.0.0.
 - A fix for Hattorio's `factorio_version`, which still says "2.0".
 - Automated version bumps from commit messages.
-- Pinned versions for tools other than Lua, Factorio and `factorio-test`.
+- Pinned versions for tools other than Lua, Factorio, `factorio-test` and
+  the GitHub Actions.
