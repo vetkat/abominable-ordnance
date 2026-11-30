@@ -144,14 +144,14 @@ local function blast(surface, position, launcher, payload)
   })
 end
 
--- A larva rocket lands on its flare, so the stick and its dot go out.
--- The rocket lands exactly on its target, where the stick and the dot
--- share one spot. Flares thrown closer together than the radius go out
+-- A larva rocket lands on its flare, so the stick, its dot and its ember
+-- go out. The rocket lands exactly on its target, where the three share
+-- one spot. Flares thrown closer together than the radius go out
 -- together, which the design accepts.
 local function put_out(surface, position)
   for _, flare in
     ipairs(surface.find_entities_filtered({
-      name = { Names.FLARE, Names.FLARE_DOT },
+      name = { Names.FLARE, Names.FLARE_DOT, Names.FLARE_EMBER },
       position = position,
       radius = Balance.flare.put_out_radius,
     }))
