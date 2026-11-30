@@ -1,6 +1,6 @@
 # Abominable Ordnance: loading for version 2
 
-Date: 2026-11-30. Status: draft after two rounds of EGM review (the
+Date: 2026-11-30. Status: draft after three rounds of EGM review (the
 Elephant-Goldfish Model). It waits for the maintainer's approval.
 
 The maintainer made the decisions in "Answers" in a brainstorm with the
@@ -236,7 +236,8 @@ The agent weighed these for its own calls:
 | "Up to N creatures in the radius" for tesla | The nearest N creatures | The nearest needs an unlimited search and a sort on each visit. The poison aura needed the limit to reach its time target |
 | Stasis ward and Cryo ward unlock every ward recipe, as in version 1 | The ward recipes of a loaded larva unlock with its payload | One family of recipes would have two rules, and `Stasis` would have to know the loading technologies. A force with More payloads and no ward would see ward recipes |
 | A queue of its own for atomic detonations | A limit inside the one queue | Waiting atomic detonations would stay at the head of the queue and hold every other death effect behind them |
-| The existing landing look-alike for the grenade and the cluster | The vanilla `grenade-explosion` as it is | Another mod can give the vanilla explosion an effect that hurts. The landing look-alike is a copy of it with no effect |
+| A look-alike of `grenade-explosion` for the grenade and the cluster | The vanilla `grenade-explosion` as it is | Another mod can give the vanilla explosion an effect that hurts. Version 1 copies it for the landing for the same reason |
+| A second look-alike of `grenade-explosion` | The landing look-alike of version 1 | That copy plays the larva landing sound. A grenade must sound like a grenade |
 
 ## Proposals
 
@@ -335,10 +336,12 @@ The agent made these calls:
   feral. Its target is the death spot, and its speed lands it at once.
   Then it adds the fallout hazard. If the prototype does not
   exist, the detonation uses the fallback of the probe table.
-- **Atomic detonations have their own queue.** `set_off` puts an atomic
-  detonation in `storage.atomic_detonations`. The pass runs one of them
-  every `atomic.gap` ticks. So waiting atomic detonations never hold the
-  other death effects.
+- **Atomic detonations have their own queue.** `Damage.queue` puts an
+  atomic detonation in `storage.atomic_detonations`, for a death and
+  for a landing with no free spot. The pass runs one of them every
+  `atomic.gap` ticks, and keeps the tick of the last one in
+  `storage.atomic_last_tick`. So waiting atomic detonations never hold
+  the other death effects.
 - **The fallout has its own damage type.** `ao-fallout` is a damage type
   that nothing resists.
 - **The atomic monster glows and walks slowly.** `load_monster` draws one
@@ -554,12 +557,15 @@ of smoke, until that art.
 `data-final-fixes.lua` adds what copies a vanilla prototype, as it does
 for the version 1 look-alikes:
 
-- look-alikes: a flame (through `puddle()`), a slowdown burst (from
+- look-alikes: a flame (through `puddle()`), a grenade explosion
+  (through `landing()`), a slowdown burst (from
   `slowdown-capsule-explosion`) and a tesla beam (from
   `chain-tesla-gun-beam-start`)
 
-The grenade and the cluster show the landing look-alike of version 1,
-which is already a copy of `grenade-explosion` with no effect.
+The grenade and the cluster show a second copy of `grenade-explosion`.
+`landing()` in `core/prototypes/ordnance.lua` already makes such a copy
+with no effect, for the landing. It gets a name and a sound as
+parameters. The new copy keeps the vanilla sound.
 
 If another mod removed a vanilla source, the build skips that
 look-alike, and the effect shows nothing. The damage still applies, as
@@ -606,9 +612,9 @@ monsters, and the probe measures it.
 
 `set_off` adds one detonation for each payload, as now. New plans:
 
-- **Grenade.** The landing look-alike and one hit.
+- **Grenade.** The grenade look-alike and one hit.
 - **Cluster.** Seven `cluster_blast` detonations go into the queue. Each
-  shows the landing look-alike and deals one hit.
+  shows the grenade look-alike and deals one hit.
 - **Slowdown.** A look-alike burst, and the slow sticker on up to
   `slowdown.max_targets` mobile targets in the radius. The burst slows the
   monster's own side too,
@@ -659,7 +665,8 @@ meets it for a 1.0 save. Such a save loads: the version 1 item names and the
 form of `storage.loaded` do not change. `on_configuration_changed`
 already resets the technology effects and rebuilds the live list. Its
 rebuild calls `Payloads.has_live`. `Damage.ensure_storage` creates the
-atomic queue.
+atomic queue, and each reader of `storage.atomic_last_tick` takes 0
+when the field is missing.
 
 Saves from a build between two PRs of this slice are not supported.
 

@@ -106,5 +106,19 @@ duration, not 24 hours. The stickers no longer depend on a vanilla
 prototype. The grenade shows the landing look-alike. The flame copy
 clears its pollution. The slowdown burst has a target limit.
 
-The review stops here. The maintainer reads the spec next. A further
-round can follow the maintainer's changes.
+## Round 3
+
+A short check by the same four reviewers. Three found no new Blocker or
+Major. They confirmed every round 2 fix and every count. One found two
+Majors that came from the round 2 fixes, each fixed with a few sentences:
+
+- The landing look-alike plays the larva landing sound, so a grenade
+  would have sounded like a landing. Fixed: a second copy of
+  `grenade-explosion` that keeps the vanilla sound.
+- Only a death put an atomic detonation in the atomic queue. An atomic
+  larva that lands in water takes another path. Fixed: `Damage.queue`
+  routes both, and the spec names the field for the gap.
+
+The review stops here, because these two fixes are small edits. The
+maintainer reads the spec next. A further round can follow the
+maintainer's changes.
