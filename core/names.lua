@@ -21,6 +21,8 @@ return {
   -- The laser dot under the flare stick. No turret fires at it.
   FLARE_DOT = "ao-larva-flare-dot",
   FLARE_SMOKE = "ao-larva-flare-smoke",
+  -- The stick's burning tip. It puffs the smoke and hisses.
+  FLARE_EMBER = "ao-larva-flare-ember",
   -- An ammo category that no ammo uses, so no turret fires at the dot.
   NO_SHOT = "ao-no-shot",
   ROCKETS_TECH = "ao-larva-rockets",

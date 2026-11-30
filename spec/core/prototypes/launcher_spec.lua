@@ -196,21 +196,41 @@ describe("the launcher prototypes", function()
     assert.are.equal(1, s.shots_per_flare)
     local effects = s.created_effect.action_delivery.target_effects
     assert.are.same({ type = "create-entity", entity_name = Names.FLARE_DOT }, effects[1])
+    assert.are.same({ type = "create-entity", entity_name = Names.FLARE_EMBER }, effects[2])
     assert.are.same({
       type = "play-sound",
       sound = Graphics.sound("larva-flare", "larva-flare-landing", 4, Balance.sound.flare_landing),
-    }, effects[2])
-    assert.are.equal(2, #effects)
+    }, effects[3])
+    assert.are.equal(3, #effects)
   end)
 
-  it("let the burning stick puff and hiss once a second", function()
-    local s = build()["artillery-flare/" .. Names.FLARE]
-    assert.are.equal(60, s.regular_trigger_effect_frequency)
+  -- An artillery flare runs its regular trigger only while it falls (an
+  -- in-game probe, 2026-11-30), so the stick on the ground would never
+  -- puff. The ember that the stick makes puffs and hisses instead.
+  it("let the stick's ember puff and hiss once a second while the stick burns", function()
+    local all = build()
+    local s = all["artillery-flare/" .. Names.FLARE]
+    assert.is_nil(s.regular_trigger_effect)
+    assert.is_nil(s.regular_trigger_effect_frequency)
+    local e = all["smoke-with-trigger/" .. Names.FLARE_EMBER]
+    assert.is_true(e.hidden)
+    assert.are.equal(Balance.flare.life_time, e.duration)
+    assert.are.equal(60, e.action_cooldown)
+    assert.is_false(e.affected_by_wind)
+    assert.are.equal(0, e.movement_slow_down_factor)
+    assert.is_true(e.show_when_smoke_off)
+    -- A smoke that is not cyclic dies after its first action.
+    assert.is_true(e.cyclic)
+    -- An empty sprite, for mods that rescale every smoke's animation.
+    assert.are.equal("__core__/graphics/empty.png", e.animation.filename)
+    assert.are.equal("direct", e.action.type)
+    local effects = e.action.action_delivery.target_effects
+    assert.are.equal("instant", e.action.action_delivery.type)
     assert.are.same({
       type = "create-trivial-smoke",
       smoke_name = Names.FLARE_SMOKE,
       initial_height = Balance.flare.smoke_height,
-    }, s.regular_trigger_effect[1])
+    }, effects[1])
     assert.is_true(Balance.flare.smoke_height > 0)
     assert.are.same({
       type = "play-sound",
@@ -218,8 +238,11 @@ describe("the launcher prototypes", function()
         Graphics.sound("larva-flare", "larva-flare-hiss", 4, Balance.sound.hiss),
         3
       ),
-    }, s.regular_trigger_effect[2])
-    local smoke = build()["trivial-smoke/" .. Names.FLARE_SMOKE]
+    }, effects[2])
+    -- The in-game tests count the puffs by this script trigger.
+    assert.are.same({ type = "script", effect_id = Names.FLARE_EMBER }, effects[3])
+    assert.are.equal(3, #effects)
+    local smoke = all["trivial-smoke/" .. Names.FLARE_SMOKE]
     assert.are.equal(Balance.flare.smoke_ticks, smoke.duration)
     assert.is_true(smoke.fade_away_duration <= smoke.duration)
   end)

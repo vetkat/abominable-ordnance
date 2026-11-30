@@ -161,9 +161,7 @@ local function flare_base(looks, name, shot_category)
 end
 
 -- The larva flare stick. Only larva launchers fire at it. It falls onto
--- the target, where it makes the laser dot and clinks. While it burns, it
--- puffs smoke and hisses once a second: each puff and hiss outlasts the
--- second, so they overlap into a steady trail and hiss.
+-- the target, where it makes the laser dot and the ember, and clinks.
 local function flare(looks)
   local f = Balance.flare
   local p = flare_base(looks, Names.FLARE, Names.AMMO)
@@ -176,6 +174,7 @@ local function flare(looks)
       type = "instant",
       target_effects = {
         { type = "create-entity", entity_name = Names.FLARE_DOT },
+        { type = "create-entity", entity_name = Names.FLARE_EMBER },
         {
           type = "play-sound",
           sound = Graphics.sound(
@@ -188,22 +187,57 @@ local function flare(looks)
       },
     },
   }
-  p.regular_trigger_effect_frequency = f.trigger_ticks
-  p.regular_trigger_effect = {
-    {
-      type = "create-trivial-smoke",
-      smoke_name = Names.FLARE_SMOKE,
-      initial_height = f.smoke_height,
-    },
-    {
-      type = "play-sound",
-      sound = Graphics.capped(
-        Graphics.sound("larva-flare", "larva-flare-hiss", 4, Balance.sound.hiss),
-        3
-      ),
+  return p
+end
+
+-- The stick's burning tip, an invisible smoke. While the stick burns, it
+-- puffs smoke and hisses once a second: each puff and hiss outlasts the
+-- second, so they overlap into a steady trail and hiss. The stick can't
+-- do this itself: an artillery flare runs its regular trigger only while
+-- it falls. The ember lasts as long as the stick, and a landing rocket
+-- puts it out with the stick (control.lua).
+local function ember()
+  local f = Balance.flare
+  return {
+    type = "smoke-with-trigger",
+    name = Names.FLARE_EMBER,
+    hidden = true,
+    -- An empty sprite, for mods that rescale every smoke's animation.
+    animation = { filename = "__core__/graphics/empty.png", size = 1, frame_count = 1 },
+    duration = f.life_time,
+    -- A new smoke drifts about half a tile in Space Age (an in-game
+    -- probe, 2026-11-30), out of the reach of a landing rocket. So the
+    -- ember never moves.
+    affected_by_wind = false,
+    movement_slow_down_factor = 0,
+    show_when_smoke_off = true,
+    -- A smoke that is not cyclic dies after its first action (an in-game
+    -- probe, 2026-11-30).
+    cyclic = true,
+    action_cooldown = f.puff_ticks,
+    action = {
+      type = "direct",
+      action_delivery = {
+        type = "instant",
+        target_effects = {
+          {
+            type = "create-trivial-smoke",
+            smoke_name = Names.FLARE_SMOKE,
+            initial_height = f.smoke_height,
+          },
+          {
+            type = "play-sound",
+            sound = Graphics.capped(
+              Graphics.sound("larva-flare", "larva-flare-hiss", 4, Balance.sound.hiss),
+              3
+            ),
+          },
+          -- control.lua ignores it. The in-game tests count the puffs by it.
+          { type = "script", effect_id = Names.FLARE_EMBER },
+        },
+      },
     },
   }
-  return p
 end
 
 -- The laser dot on the target. It never moves, and no turret fires at it.
@@ -316,10 +350,17 @@ function LauncherPrototypes.prototypes(opts)
   end
   local item, recipe = launcher_kit()
   local kit, shortcut = remote_kit(opts.remote)
-  Common.append(
-    out,
-    { item, recipe, flare(opts.flare), dot(opts.flare), smoke(), kit, shortcut, rockets_tech() }
-  )
+  Common.append(out, {
+    item,
+    recipe,
+    flare(opts.flare),
+    dot(opts.flare),
+    ember(),
+    smoke(),
+    kit,
+    shortcut,
+    rockets_tech(),
+  })
   local speed = {
     { type = "gun-speed", ammo_category = Names.AMMO, modifier = Balance.upgrade_research.speed },
   }

@@ -129,8 +129,9 @@ return {
     smoke_ticks = 75,
     -- Each puff starts at the burning tip of the stick on the ground.
     smoke_height = 0.5,
-    trigger_ticks = 60,
-    -- A landing puts out the sticks and dots this close to it.
+    -- The ember puffs and hisses once in this many ticks.
+    puff_ticks = 60,
+    -- A landing puts out the sticks, dots and embers this close to it.
     put_out_radius = 0.2,
   },
   -- The volume of each of the mod's own sounds. The maintainer tunes them
