@@ -1,18 +1,23 @@
 name: release
 
-# A tag v<version> on main builds the zip, makes a GitHub release and
-# publishes wiki/ to the GitHub wiki (wiki.yml).
-# A manual run in dry-run mode builds the zip and publishes nothing.
-# Publishing to the mod portal is a later change.
+# A tag v<version> on main starts these steps:
+#   1. every check in check.yml, and the check that the tag is on main
+#   2. the zip, and the GitHub release
+#   3. the upload of the zip to the mod portal (tools/publish_mod.sh).
+#      Nobody can withdraw a portal release, so only a tag does this.
+#   4. wiki/ goes to the GitHub wiki (wiki.yml)
+# A manual run publishes nothing. In dry-run mode it checks and builds
+# the zip. In check-credentials mode it asks the portal whether the key
+# can upload.
 on:
   push:
     tags: ["v*"]
   workflow_dispatch:
     inputs:
       mode:
-        description: "dry-run builds the zip and publishes nothing"
+        description: "dry-run builds the zip. check-credentials tests the portal key. Neither publishes."
         type: choice
-        options: [dry-run]
+        options: [dry-run, check-credentials]
         default: dry-run
 
 permissions:
@@ -30,6 +35,7 @@ jobs:
         run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
 
   checks:
+    if: github.event_name == 'push' || inputs.mode == 'dry-run'
     uses: ./.github/workflows/check.yml
 
   build:
@@ -72,13 +78,53 @@ jobs:
       - name: Make the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
+        # A second run keeps the release that the first one made, so it
+        # can go on to the portal upload.
         run: >-
-          gh release create "$GITHUB_REF_NAME" build/*.zip
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY"
+          > /dev/null 2>&1
+          || gh release create "$GITHUB_REF_NAME" build/*.zip
           --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME"
           --notes-file build/notes.md
 
-  wiki:
+  publish:
+    name: mod portal upload
     needs: release
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    # The key is a secret of this environment. A required reviewer on it
+    # can approve each upload.
+    environment: mod-portal
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: mod-zip
+          path: build
+      - name: Upload the zip to the mod portal
+        env:
+          FACTORIO_API_KEY: ${{ secrets.FACTORIO_API_KEY }}
+        run: sh tools/publish_mod.sh build/*.zip
+
+  credentials:
+    name: mod portal credentials
+    if: inputs.mode == 'check-credentials'
+    runs-on: ubuntu-latest
+    environment: mod-portal
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Ask the portal whether the key can upload
+        env:
+          FACTORIO_API_KEY: ${{ secrets.FACTORIO_API_KEY }}
+        run: sh tools/publish_mod.sh --check
+
+  # After the upload, so the wiki describes a version that players can get.
+  wiki:
+    needs: [release, publish]
     uses: ./.github/workflows/wiki.yml
     permissions:
       contents: write

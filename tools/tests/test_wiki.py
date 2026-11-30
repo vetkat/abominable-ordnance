@@ -137,6 +137,6 @@ def test_the_wiki_workflow_publishes_from_a_release_tag_only():
 
 def test_a_release_publishes_the_wiki_after_the_github_release():
     wiki = workflow("release.yml")["jobs"]["wiki"]
-    assert wiki["needs"] == "release"
+    assert wiki["needs"] == ["release", "publish"]
     assert wiki["uses"] == "./.github/workflows/wiki.yml"
     assert wiki["permissions"] == {"contents": "write"}
