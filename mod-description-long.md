@@ -14,7 +14,8 @@ blows up on death.
   spawners that you destroy drop eggs. A breeding pod turns 1 egg and 5
   chow into 2 eggs. With Space Age, it also adopts the vanilla biter egg.
 - **Larvae.** An incubator makes 1 larva from 10 eggs. Eggs and larvae
-  spoil, and a spoiled one hatches a wild monster that attacks your base.
+  spoil. Every 10 spoiled eggs, or one spoiled larva, hatch a wild monster
+  that attacks your base.
 - **Larva rockets.** The loading chamber loads a larva with an explosive
   rocket, a sulfuric acid barrel or a poison capsule.
 - **The larva launcher.** It fires larva rockets at nests and worms in
@@ -45,7 +46,7 @@ model made, what the author did, and where every asset comes from.
 Claude app, wrote:
 
 - the code: the Lua of the mod, its tests, and the build and CI tools
-- the technical text: the specs, the plans, the changelog and this
+- the technical text: the specs, the plans, the changelog and the
   README
 - the first draft of the design document, which the author then edited
   heavily

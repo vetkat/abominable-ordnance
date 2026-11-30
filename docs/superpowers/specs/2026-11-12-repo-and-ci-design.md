@@ -298,7 +298,12 @@ answer. The workflow needs the `FACTORIO_API_KEY` secret, with the
 
 Until the secret exists, the workflow skips the send. Until the mod is
 on the portal, the portal answers `UnknownMod`, and the workflow skips
-too. After the first upload by hand, a manual run sends the page.
+too. After the first upload by hand, the maintainer sets the repository
+variable `MOD_ON_PORTAL` to `true` and runs the workflow by hand. From
+then on, an `UnknownMod` answer fails the run, because it means a wrong
+mod name or account. A required reviewer on the environment comes with
+the secret, not before, or every text edit would wait for an approval
+only to skip.
 
 A change to the page goes live when it merges. So the page describes a
 new feature only in the PR for its release.

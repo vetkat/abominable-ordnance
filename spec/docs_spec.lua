@@ -84,7 +84,16 @@ describe("mod-description-long.md, the mod portal page", function()
   end)
 
   it("links only to full URLs, since the portal has no repository files", function()
-    for target in page:gmatch("%]%(([^)]+)%)") do
+    local targets = {}
+    for target in page:gmatch("%]%(([^)%s]+)") do
+      targets[#targets + 1] = target
+    end
+    -- Reference definitions, such as [ref]: path.
+    for target in ("\n" .. page):gmatch("\n%s*%[[^%]]+%]:%s*(%S+)") do
+      targets[#targets + 1] = target
+    end
+    assert.is_true(#targets > 0, "the page has no links to check")
+    for _, target in ipairs(targets) do
       assert.truthy(target:match("^https://"), "relative link: " .. target)
     end
   end)

@@ -107,7 +107,7 @@ model made, what the author did, and where every asset comes from.
 Claude app, wrote:
 
 - the code: the Lua of the mod, its tests, and the build and CI tools
-- the technical text: the specs, the plans, the changelog and this
+- the technical text: the specs, the plans, the changelog and the
   README
 - the first draft of the design document, which the author then edited
   heavily

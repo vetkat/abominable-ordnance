@@ -78,6 +78,10 @@ this check, and Dependabot PRs skip it too.
 - Before a release: run `/egm:egm-drift-report docs/` and `make check`,
   then set the version by the version rules in
   `docs/superpowers/specs/2026-11-12-repo-and-ci-design.md`.
+- After the first upload to the mod portal by hand, add the
+  `FACTORIO_API_KEY` secret to the `mod-portal` environment. Set the
+  repository variable `MOD_ON_PORTAL` to `true`. Then run
+  `description.yml` by hand, so the page gets the AI statement.
 - Never commit `docs/archive/`. It holds old chat logs.
 - Before you use a Factorio API name, look it up with
   `make api NAME=<name>`, for example `make api

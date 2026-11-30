@@ -43,8 +43,9 @@ def manifest_problems(info: object) -> list[str]:
     for dependency in REQUIRED_DEPENDENCIES:
         if dependency not in dependencies:
             problems.append(f"info.json dependencies lack {dependency!r}")
-    if len(str(info["description"])) > MAX_SUMMARY:
-        problems.append(f"info.json description has {len(str(info['description']))} characters; "
+    summary = len(str(info["description"]))
+    if summary > MAX_SUMMARY:
+        problems.append(f"info.json description has {summary} characters; "
                         f"the portal summary allows {MAX_SUMMARY}")
     return problems
 

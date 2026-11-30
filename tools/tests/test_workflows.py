@@ -1,5 +1,7 @@
 """Static checks on the workflows and the Makefile, for rules that only fail on GitHub."""
+import os
 import pathlib
+import subprocess
 
 import yaml
 
@@ -188,22 +190,48 @@ def test_the_portal_script_sends_the_long_description():
     assert "python3 -m tools.portal" in script
 
 
+def test_the_portal_script_stops_without_a_key():
+    done = subprocess.run(["sh", "tools/portal_details.sh"], cwd=ROOT, capture_output=True,
+                          text=True, env={"PATH": os.environ["PATH"]})
+    assert done.returncode == 2
+    assert "FACTORIO_API_KEY is not set" in done.stderr
+
+
+def send_step():
+    steps = yaml.safe_load(read("description.yml"))["jobs"]["description"]["steps"]
+    return next(step for step in steps if step.get("name") == "Send the description")
+
+
 def test_a_change_to_the_description_on_main_reaches_the_portal():
     workflow = yaml.safe_load(read("description.yml"))
     triggers = workflow[True]  # PyYAML reads the key "on" as True.
     assert triggers["push"] == {"branches": ["main"], "paths": ["mod-description-long.md"]}
     assert "workflow_dispatch" in triggers
     assert workflow["permissions"] == {"contents": "read"}
-    job = workflow["jobs"]["description"]
-    assert job["environment"] == "mod-portal"
-    run = job["steps"][-1]
-    assert run["env"] == {"FACTORIO_API_KEY": "${{ secrets.FACTORIO_API_KEY }}"}
-    assert "sh tools/portal_details.sh" in run["run"]
+    assert workflow["jobs"]["description"]["environment"] == "mod-portal"
+    assert send_step()["env"] == {
+        "FACTORIO_API_KEY": "${{ secrets.FACTORIO_API_KEY }}",
+        "MOD_ON_PORTAL": "${{ vars.MOD_ON_PORTAL }}",
+    }
 
 
-def test_the_description_waits_for_the_key():
-    # Until the repository has the key, a merged text edit must not fail
+def run_send_step(tmp_path, key):
+    # The step runs in an empty folder, so a call to the script fails with
+    # "no such file", which proves that the step made the call.
+    env = {"PATH": os.environ["PATH"], "FACTORIO_API_KEY": key}
+    return subprocess.run(["sh", "-c", send_step()["run"]], cwd=tmp_path,
+                          capture_output=True, text=True, env=env)
+
+
+def test_the_description_waits_for_the_key(tmp_path):
+    # Until the environment has the key, a merged text edit must not fail
     # the push run on main.
-    run = yaml.safe_load(read("description.yml"))["jobs"]["description"]["steps"][-1]["run"]
-    assert '[ -n "$FACTORIO_API_KEY" ]' in run
-    assert "exit 0" in run
+    done = run_send_step(tmp_path, "")
+    assert done.returncode == 0
+    assert "::notice::" in done.stdout
+
+
+def test_the_description_is_sent_once_there_is_a_key(tmp_path):
+    done = run_send_step(tmp_path, "a-key")
+    assert done.returncode != 0
+    assert "portal_details.sh" in done.stderr

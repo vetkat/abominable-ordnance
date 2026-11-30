@@ -20,13 +20,18 @@ jobs:
     environment: mod-portal
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
       - name: Send the description
         env:
           FACTORIO_API_KEY: ${{ secrets.FACTORIO_API_KEY }}
-        # Until the repository has the key, a text edit on main skips the
-        # send and does not fail.
+          # true after the first upload by hand. Then the portal must know
+          # the mod, and an UnknownMod answer fails the run.
+          MOD_ON_PORTAL: ${{ vars.MOD_ON_PORTAL }}
+        # The key is a secret of the mod-portal environment. Until it
+        # exists, a text edit on main skips the send and does not fail.
         run: |
-          if ! [ -n "$FACTORIO_API_KEY" ]; then
+          if [ -z "$FACTORIO_API_KEY" ]; then
             echo "::notice::No FACTORIO_API_KEY secret yet, so the portal page stays as it is."
             exit 0
           fi
