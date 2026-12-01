@@ -151,10 +151,10 @@ in this table.
 | Cluster grenade | None | Cluster scatter |
 | Sulfuric acid (barrel) | Acid trail: small acid puddles under it, spares its own side | Large acid pool |
 | Poison capsule | Small poison aura: hurts living things nearby, spares its own side | Poison cloud |
-| Slowdown capsule | Slows nearby enemies | Slowdown burst |
+| Slowdown capsule | Slows what comes near, spares its own side | Slowdown burst |
 | Flamethrower ammo | Leaves a fire trail | Fire burst |
 | Atomic bomb | Glows, moves slowly | Nuclear explosion |
-| Tesla ammo (Space Age) | Arcs to nearby enemies | Chain-lightning burst |
+| Tesla ammo (Space Age) | Arcs to creatures nearby, spares its own side | Chain-lightning burst |
 
 **What each payload hurts.** A payload decides what its landing blast and
 its death effect hurt, and each uses its own damage type (decided
@@ -172,13 +172,37 @@ test). The play test build tried a rule that spared monsters with the
 same payload. We dropped it: with Expand Orifices, a pack that carries
 every payload would spare itself in each death.
 
+The version 2 payloads follow the same idea (decided 2026-11-30, see
+`docs/superpowers/specs/2026-11-30-loading-v2-design.md`):
+
+- Grenade and cluster grenade: everything, rocks included.
+- Slowdown capsule: it slows natives, players, tamed monsters and
+  vehicles, and deals no damage. It does not slow trains, demolishers or
+  flying robots.
+- Flamethrower ammo: everything except rocks. The fire burst sets trees
+  alight. The fire trail does not spread.
+- Tesla ammo: creatures only (natives, players, tamed monsters).
+- Atomic bomb: everything, rocks included. Its fallout lingers for a few
+  minutes and hurts living things only.
+
 **Expand Orifices.** By default a monster holds one payload. The Expand
 Orifices I research adds a second slot, and Expand Orifices II adds a third.
 Live effects run side by side and death effects fire together.
 
+**Blasts and glands.** The item lists must stay short, so the slots have
+a rule (decided 2026-11-30). Four payloads are blasts: explosive rocket,
+grenade, cluster grenade and atomic bomb. Five are glands: sulfuric
+acid, poison capsule, slowdown capsule, flamethrower ammo and tesla ammo.
+
+The first slot takes any payload. A slot from Expand Orifices takes a
+gland only, and no monster holds the same payload twice. A two-slot
+species then has 39 loaded larvae, not 53. "Blast" and "gland" are
+working words.
+
 Balance rules for stacking:
 
-- Only one atomic bomb per monster, whatever the slot count.
+- Only one atomic bomb per monster, whatever the slot count. The slot
+  rule gives this for free: a blast goes only in the first slot.
 - Each extra slot raises the feral radius (see
   [Feral behaviour and risks](#feral-behaviour-and-risks)) and the loading
   time.
@@ -503,9 +527,10 @@ hard parts are prototype count, demolishers and the player transformation.
   a platform for a long time.
 - **Item count.** With one slot, 13 loadable kinds (5 species, 7 hybrids and
   the Abomination) × 9 payloads make about 117 loaded-larva items. Multiple
-  slots make thousands. The version 2 spec must choose between a short list
-  of allowed combinations and one `item-with-tags` per species. Tagged items
-  don't stack, and normal recipes can't make them.
+  slots make thousands. The loading spec of 2026-11-30 chose a short list
+  of allowed combinations: the slot rule in "Ordnance loading". The other
+  choice was one `item-with-tags` per species. Tagged items don't stack,
+  and normal recipes can't make them.
 - **Ammo count.** Larva rockets are the loaded larvae, so the launcher adds
   no item for each larva. Only the warded version and an artillery shell
   could still add items.
@@ -540,7 +565,7 @@ shape the whole mod.
 | Range upgrades swap the launcher prototype | The `artillery-range` research effect | That effect also extends vanilla artillery |
 | A landing has its own `ao-land-` effect ID | The spoil effect `ao-hatch-` | A landing reads the target position and needs a fallback when no spot is free |
 | Stasis ward from plain recipes | A script-managed container or tags | Recipes keep freshness and need no script, and the warded items stack |
-| One item per species × payload in version 1 | One `item-with-tags` per species | Tagged items don't stack. Version 2 decides again for multiple slots |
+| One item per species and loadout, with the slot rule (version 1, and again for version 2 on 2026-11-30) | One `item-with-tags` per species | Tagged items don't stack, and a machine cannot write tags on its products |
 
 ## Open questions
 
@@ -572,22 +597,30 @@ Answered:
   (`docs/superpowers/specs/2026-11-15-cryo-ward-design.md`).
 - [x] Captive spawners: they give Space Age's `biter-egg`. An adopt recipe
   turns one `biter-egg` and monster chow into the mod's biter egg.
+- [x] Version 2 payload targets: as the draft of 2026-11-15, with three
+  changes. Slowdown slows vehicles, not "moving buildings". The fire
+  trail does not spread, and the fire burst does. The fallout hurts
+  living things only. See "Ordnance loading".
+- [x] Version 2: acid pools hurt trees and Gleba plants, as the acid rule
+  says. Keep that, or spare plants? Keep it.
+- [x] Version 2: acid pools slow only units and characters. Should they
+  also slow spider-units, such as pentapods, and vehicles? Yes.
+- [x] Version 2: a nest has no `breaths-air` flag, so poison, tesla and
+  fallout do not hurt it. Keep that, or count nests as living things?
+  Keep it.
+- [x] Version 2: do larvae with two payloads get warded versions? No. A
+  chest or a wagon that stops spoiling is an idea for the ward slice.
 
 Open:
 
-- [ ] Version 2: acid pools hurt trees and Gleba plants, as the acid rule
-  says. Keep that, or spare plants?
-- [ ] Version 2: acid pools slow only units and characters. Should they
-  also slow spider-units, such as pentapods, and vehicles?
+- [ ] Version 2: which rule does the third slot of a pentapod get? With
+  the rule of the two-slot species, a pentapod has 89 loaded larvae. A
+  two-slot species has 39. Version 2 then has 5 × 39 + 3 × 89 = 462
+  loaded larvae with Space Age. Decide this before the pentapod slice
+  starts.
 - [ ] Version 2: a blueprint or a script can set the cryo ward recipe off
   Aquilo, and the game then crafts it. Does the cryo ward need a script
   guard?
-- [ ] Version 2 payload targets (draft, revisit in version 2). Grenade:
-  everything, rocks included, like explosive. Slowdown: anything that
-  moves (natives, players, your moving buildings, tamed monsters).
-  Flamethrower: everything except rocks. Tesla: creatures (natives,
-  players, tamed monsters). Atomic bomb: everything, rocks included, plus
-  a nuclear fallout cloud that lingers for a few minutes.
 - [ ] Pheromone flare: should the remote's flare release pollution to
   draw native attacks?
 - [ ] Do feral monsters warn the player, and how? Slice 4 shows "Feral!"
