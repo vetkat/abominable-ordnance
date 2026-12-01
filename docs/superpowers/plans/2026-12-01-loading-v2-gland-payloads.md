@@ -87,21 +87,27 @@ before each commit, not only the gates of the git hook.
 
 ## Decisions the plan makes
 
-The spec leaves these open. Each is the planner's call.
+The spec leaves these open. The maintainer decided each on 2026-12-01.
 
 - **Two flame look-alikes.** `ao-flame` shows the burst and lasts as
   long as its hazard, 600 ticks. `ao-flame-trail` shows the trail and
   lasts 60 ticks. The spec names one look-alike with the trail's
   lifetime. A burst that shows fire for one second and burns for ten
-  would mislead the player.
-- **The beam is an option of a hit.** `Damage.hit` shows a beam to each
-  target before it deals the damage, because a dead target has no
-  entity to aim at.
-- **The slowdown aura shows nothing.** The spec gives it no look-alike.
-  The sticker on each slowed target shows the vanilla picture.
+  would mislead the player. Acid has two look-alikes in the same way.
+- **The slowdown aura shows a puff.** A live slowdown monster shows
+  `ao-slowdown-puff` at each visit of the live pass, as a poison monster
+  shows its puff. The spec gives the aura no picture. With the puff, a
+  player can tell a slowdown monster from the others. The puff is a
+  copy of the vanilla slowdown explosion with no sound.
 - **The tree fire test does not wait for the spread.** The probe showed
   that the spread is random. The test asserts that a tree in the burst
   burns, and not that the fire reaches a second tree.
+- **Acid pools slow vehicles and pentapods from this PR on.** This is
+  call 3 of the spec. The maintainer confirmed it for this PR.
+
+The planner made one more call. `Damage.hit` shows a beam to each
+target before it deals the damage, because a dead target has no entity
+to aim at.
 
 ## Review Focus
 
@@ -221,14 +227,16 @@ git commit -m "refactor: split the organic class into creatures and plants"
   `slow_sticker = { ticks = 1800, movement = 0.25, vehicle_speed = 0.25 }`.
 - Produces, in `core/names.lua`: `SLOW_STICKER = "ao-slow-sticker"`,
   `SLOW_BURST = "ao-slowdown-burst"`, `FLAME = "ao-flame"`,
-  `FLAME_TRAIL = "ao-flame-trail"`, `BEAM = "ao-tesla-beam"`,
+  `FLAME_TRAIL = "ao-flame-trail"`, `SLOW_PUFF = "ao-slowdown-puff"`,
+  `BEAM = "ao-tesla-beam"`,
   `TREE_FIRE = "fire-flame-on-tree"`.
 - Produces, in `core/payloads.lua`:
    - `slowdown`: item `slowdown-capsule`, icon
      `__base__/graphics/icons/slowdown-capsule.png`, `targets = {}`,
      no damage type, `slows = true`,
      `death = { entity = Names.SLOW_BURST, slow = true }`,
-     `live = { kind = "slow", balance_key = "slow_aura" }`.
+     `live = { kind = "slow", lookalike = Names.SLOW_PUFF,
+     balance_key = "slow_aura" }`.
    - `flame`: item `flamethrower-ammo`, icon
      `__base__/graphics/icons/flamethrower-ammo.png`, the targets
      creature, plant and building, damage type `fire`. Its death is
@@ -328,9 +336,9 @@ describe("the gland payloads", function()
     )
   end)
 
-  it("give the flame trail a look-alike and the other new effects none", function()
+  it("give the flame trail and the slowdown aura a look-alike, and the arc none", function()
     assert.are.equal(Names.FLAME_TRAIL, (Payloads.live({ "flame" })).lookalike)
-    assert.is_nil((Payloads.live({ "slowdown" })).lookalike)
+    assert.are.equal(Names.SLOW_PUFF, (Payloads.live({ "slowdown" })).lookalike)
     assert.is_nil((Payloads.live({ "tesla" })).lookalike)
   end)
 
@@ -436,7 +444,7 @@ next task repairs both. Its commit holds the files of this task too.
    - `data.lua` extends the game with `Ordnance.slow_sticker` and the
      vanilla sticker of `data.raw`.
    - `Ordnance.lookalikes(opts)` reads three new fields and returns up
-     to four more prototypes. `opts.flame` is the vanilla `fire` named
+     to five more prototypes. `opts.flame` is the vanilla `fire` named
      `fire-flame`. `opts.slow_burst` is the vanilla `explosion` named
      `slowdown-capsule-explosion`. `opts.beam` is the vanilla `beam`
      named `chain-tesla-gun-beam-start`. A nil field gives no
@@ -451,10 +459,11 @@ next task repairs both. Its commit holds the files of this task too.
      up with `make api NAME=FireFlamePrototype.fade_in_duration`.
    - `Damage.live` in `shell/damage.lua` creates no look-alike for a
      live effect that has none. Until the next task it runs only the
-     kind `hit`. So a slowdown or tesla monster does nothing while it
+     kind `hit`. So a slowdown or tesla monster deals nothing while it
      lives, and raises no error.
    - `ao-slowdown-burst` comes from `landing()` and keeps the vanilla
-     sound.
+     sound. `ao-slowdown-puff` is the same copy with no sound: a monster
+     shows it once a second.
    - `ao-tesla-beam` is a copy of `opts.beam` with the name
      `Names.BEAM`, `hidden = true` and no `action`.
 
@@ -562,6 +571,14 @@ describe("the gland payload prototypes", function()
     assert.are.same({ filename = "puff.ogg" }, burst.sound)
   end)
 
+  it("copy the slowdown puff with no sound and no effect", function()
+    local by_name = Stubs.by_name(Ordnance.lookalikes(Stubs.lookalike_opts()))
+    local puff = by_name["explosion/" .. Names.SLOW_PUFF]
+    assert.is_nil(puff.created_effect)
+    assert.is_nil(puff.sound)
+    assert.is_true(puff.hidden)
+  end)
+
   it("copy the tesla beam with no action", function()
     local by_name = Stubs.by_name(Ordnance.lookalikes(Stubs.lookalike_opts()))
     local beam = by_name["beam/" .. Names.BEAM]
@@ -577,6 +594,7 @@ describe("the gland payload prototypes", function()
     assert.is_nil(by_name["fire/" .. Names.FLAME])
     assert.is_nil(by_name["fire/" .. Names.FLAME_TRAIL])
     assert.is_nil(by_name["explosion/" .. Names.SLOW_BURST])
+    assert.is_nil(by_name["explosion/" .. Names.SLOW_PUFF])
     assert.is_nil(by_name["beam/" .. Names.BEAM])
     assert.is_table(by_name["explosion/" .. Names.LANDING])
   end)
@@ -588,7 +606,7 @@ The picture field of a sticker has the name that
 another name, use that name in the test and the code.
 
 The test in `ordnance_spec.lua` that lists the look-alikes in name
-order gets the four new names at their places. Build each at that
+order gets the five new names at their places. Build each at that
 place in `Ordnance.lookalikes`.
 
 These assertions count content. Find each by its number and change it:
@@ -617,9 +635,11 @@ The in-game tests that this task must keep green:
   skip a payload whose larva is not in `prototypes.item`.
 - Create `tests/ingame/gland_test.lua` with one test, and add the file
   to the test list in `control.lua`: "a live effect with no look-alike
-  raises no error". A tamed slowdown monster gets one `Damage.live`.
-  The call raises no error and creates no entity at the spot. The test
-  is a guard: it can pass before the change.
+  raises no error". A tamed biter gets an entry in `storage.loaded`
+  with `payloads = { "tesla" }`, and one `Damage.live`. The call raises
+  no error and creates no entity at the spot. The test is a guard: it
+  can pass before the change. It needs no tesla item, so it runs in
+  both modes.
 
 - [ ] **Step 2: Run the tests to see them fail**
 
@@ -642,7 +662,7 @@ result, because the vanilla acid has none.
 
 In `locale/en/locale.cfg`, add a key for each new prototype, in the
 form of the grenade keys. The payload labels are "slowdown", "flame"
-and "tesla". The four look-alikes and the sticker are hidden. Give
+and "tesla". The five look-alikes and the sticker are hidden. Give
 each a key only if `spec/locale_spec.lua` asks for one.
 
 The description of `ao-more-payloads` becomes one plain sentence that
@@ -699,8 +719,9 @@ git commit -m "feat: add the slowdown, flame and tesla larvae"
      for the force of `d`. `beams` gives the hit a beam from the
      position of `d`. A hit passes `hit.limit` on.
    - `Damage.live(entry, force)` runs the live effect by its `kind`.
-     `hit` works as now, and creates no look-alike when the effect has
-     none. `slow` calls `Damage.slow` with the monster's force spared.
+     Each kind shows the look-alike of its effect at the monster, when
+     the effect has one. `hit` works as now. `slow` calls
+     `Damage.slow` with the monster's force spared.
      `arc` is a hit with a limit, a beam from the monster and the
      monster's force spared.
 - Produces, in `control.lua`: the landing blast of a payload that
@@ -761,7 +782,7 @@ chest resists 90 % of fire damage. Assert only that it lost health.
 | a fire trail hurts a native and spares its pack | A tamed flame monster, a second tamed biter and a native biter within 1 tile. One `Damage.live` | The native lost health. The tamed biter lost none |
 | a slowdown death slows mobile targets and takes no health | `Damage.queue` with `{ "slowdown" }`, then one `Damage.run_detonations()`. A native biter, a car and a tamed biter within 5 tiles | Each has one sticker `ao-slow-sticker` in `LuaEntity.stickers`. Each has full health. One `ao-slowdown-burst` exists at the spot |
 | a slowdown death spares what cannot move | The same detonation, with a tree and a chest within 5 tiles | The detonation raises no error. Neither has a sticker |
-| a slowdown aura slows a native and a player, and spares its pack | A tamed slowdown monster, a second tamed biter, a native biter and a character of the force `player` within 3 tiles. One `Damage.live` | The native and the character have the sticker. The tamed biter has none |
+| a slowdown aura slows a native and a player, and spares its pack | A tamed slowdown monster, a second tamed biter, a native biter and a character of the force `player` within 3 tiles. One `Damage.live` | The native and the character have the sticker. The tamed biter has none. One `ao-slowdown-puff` exists at the monster |
 | a slowdown aura slows at most 8 targets | A tamed slowdown monster and 12 native biters within 3 tiles. One `Damage.live` | Exactly 8 natives have the sticker |
 | Space Age: a tesla death hurts creatures only | `Damage.queue` with `{ "tesla" }`, then one `Damage.run_detonations()`. A native biter, a tree, a chest and a nest within 5 tiles | The biter lost health or died. The other three lost none. At least one `ao-tesla-beam` exists within 8 tiles |
 | Space Age: a tesla death hits at most 10 creatures | The same, with 14 native biters within 5 tiles | Exactly 10 lost health or died |
@@ -862,8 +883,9 @@ git commit -m "docs: describe the slowdown, flame and tesla payloads"
 
 The controller pushes the branch and opens the PR, with the title
 `feat: add the slowdown, flame and tesla payloads`. The PR description
-says that the PR has two flame look-alikes where the spec names one,
-and why.
+says that the PR has two flame look-alikes and a puff for the slowdown
+aura, where the spec names one look-alike and no puff. The maintainer
+decided both on 2026-12-01.
 
 ## Spec coverage
 
