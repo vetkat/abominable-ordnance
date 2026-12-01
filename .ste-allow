@@ -168,3 +168,5 @@ spelling | docs/superpowers/specs/*-loading-v2-design.md | decoratives | the gam
 
 # The maintainer chose this display name for the More payloads technology.
 spelling | locale/en/locale.cfg | MOAR | the maintainer's name for the technology More payloads
+spelling | CHANGELOG.md | MOAR | the maintainer's name for the technology More payloads
+spelling | wiki/*.md | MOAR | the maintainer's name for the technology More payloads

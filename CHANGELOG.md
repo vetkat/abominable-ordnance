@@ -10,6 +10,7 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 - The Ordnance loading research has a Geneva checklist in its
   description.
+- Grenade and cluster grenade payloads, with the research MOAR PAYLOADS.
 
 ## [1.0.1] - 2026-11-30
 
