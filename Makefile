@@ -23,6 +23,10 @@ STYLUA := node_modules/.bin/stylua
 API      := .factorio-api
 FACTORIO := $(shell tr -d '[:space:]' < .factorio-version)
 DOCS     := https://lua-api.factorio.com/$(FACTORIO)
+# curl tries a failed download again, five times in about 30 seconds.
+# The tests of this recipe set RETRY to nothing, so a download that
+# fails on purpose fails at once.
+RETRY    := --retry 5 --retry-all-errors
 FMTK     := node_modules/.bin/fmtk
 
 # Lua modules that luarocks installed for this user, such as luacov. The
@@ -68,8 +72,8 @@ $(API)/stamp: .factorio-version package-lock.json
 	  { echo "fmtk is missing: run \`npm ci\`, then try again"; exit 1; }
 	rm -rf $(API)
 	mkdir $(API)
-	curl -fsSL -o $(API)/runtime-api.json $(DOCS)/runtime-api.json
-	curl -fsSL -o $(API)/prototype-api.json $(DOCS)/prototype-api.json
+	curl -fsSL $(RETRY) -o $(API)/runtime-api.json $(DOCS)/runtime-api.json
+	curl -fsSL $(RETRY) -o $(API)/prototype-api.json $(DOCS)/prototype-api.json
 	$(FMTK) docs -d $(API)/runtime-api.json -p $(API)/prototype-api.json $(API)
 	echo "factorio $(FACTORIO)" > $@
 
