@@ -14,8 +14,9 @@ and building graphics from openly licensed mods.
 
 You breed eggs and larvae, load them with three payloads, and fire them
 from the larva launcher. Loaded monsters can go feral. The stasis and cryo
-wards slow the spoil timer. The mod runs in Factorio 2.1, with and without
-Space Age. See the [roadmap](ROADMAP.md) for later versions.
+wards slow the spoil timer. The mod runs in Factorio 2.1. You must own the
+Space Age expansion, but you can play with Space Age off. See the
+[roadmap](ROADMAP.md) for later versions.
 
 > **Warning:** Until version 3.0.0, an update can break your saves. A new
 > version can change buildings, items and recipes without a migration for
@@ -25,7 +26,9 @@ Space Age. See the [roadmap](ROADMAP.md) for later versions.
 
 Install the mod from the mod portal in the game. You can also download
 the zip from the [GitHub releases][releases] and put it in your Factorio
-`mods` folder. The mod needs Factorio 2.1. Space Age is optional.
+`mods` folder. The mod needs Factorio 2.1 and the Space Age expansion:
+it uses spoilage, which is part of the expansion. You do not have to
+enable Space Age in your game.
 
 [releases]: https://github.com/vetkat/abominable-ordnance/releases
 

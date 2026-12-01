@@ -11,11 +11,12 @@ blows up on death.
 ## What the mod does
 
 - **Eggs.** With the Monster husbandry research, native biter and spitter
-  spawners that you destroy drop eggs. A breeding pod turns 1 egg and 5
-  chow into 2 eggs. With Space Age, it also adopts the vanilla biter egg.
-- **Larvae.** An incubator makes 1 larva from 10 eggs. Eggs and larvae
-  spoil. Every 10 spoiled eggs, or one spoiled larva, hatch a wild monster
-  that attacks your base.
+  spawners that you destroy drop eggs. A breeding pod feeds an egg with
+  chow and gives you more eggs. With Space Age, it also adopts the
+  vanilla biter egg.
+- **Larvae.** An incubator makes a larva from eggs. Eggs and larvae
+  spoil. Spoiled eggs and larvae hatch wild monsters that attack your
+  base.
 - **Larva rockets.** The loading chamber loads a larva with an explosive
   rocket, a sulfuric acid barrel or a poison capsule.
 - **The larva launcher.** It fires larva rockets at nests and worms in
@@ -26,13 +27,18 @@ blows up on death.
   close, when it has nothing to fight for too long, or by chance. Then it
   attacks you and your buildings.
 - **Wards.** A stasis ward makes an egg, a larva or a larva rocket spoil
-  20 times more slowly. With Space Age, a cryo ward makes it 100 times.
+  much more slowly. With Space Age, a cryo ward slows it even more.
 
-The mod runs in Factorio 2.1, with and without Space Age. Its buildings
-cannot stand on Aquilo or on space platforms.
+The mod runs in Factorio 2.1. You must own the Space Age expansion,
+because the mod uses spoilage. You do not have to enable Space Age in
+your game. Its buildings cannot stand on Aquilo or on space platforms.
+
+The [player's guide](https://github.com/vetkat/abominable-ordnance/wiki)
+has the numbers, the research order and a first setup.
 
 ## Links
 
+- [Player's guide](https://github.com/vetkat/abominable-ordnance/wiki)
 - [Source code and issues](https://github.com/vetkat/abominable-ordnance)
 - [Changelog](https://github.com/vetkat/abominable-ordnance/blob/main/CHANGELOG.md)
 - [Roadmap](https://github.com/vetkat/abominable-ordnance/blob/main/ROADMAP.md)

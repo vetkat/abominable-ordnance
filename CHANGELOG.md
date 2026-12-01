@@ -6,6 +6,11 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- The Ordnance loading research has a Geneva checklist in its
+  description.
+
 ## [1.0.1] - 2026-11-30
 
 ### Added

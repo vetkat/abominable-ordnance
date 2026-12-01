@@ -1,5 +1,7 @@
 # Abominable Ordnance
 
+![Abominable Ordnance: breed it, load it, fire it](images/launch-day.jpg)
+
 A Factorio mod. You breed the planet's monsters in your base, stuff them
 with ordnance, and fire them at the natives. A biter loaded with an
 explosive rocket blows up on death.
@@ -10,8 +12,9 @@ explosive rocket blows up on death.
 
 ## Install
 
-Release 1.0.0 runs in Factorio 2.1, with and without Space Age. Install
-it from the mod portal in the game. You can also put the zip from the
+The mod runs in Factorio 2.1. You must own the Space Age expansion, but
+you do not have to enable it: see [Compatibility](Compatibility). Install
+the mod from the mod portal in the game. You can also put the zip from the
 [GitHub releases](https://github.com/vetkat/abominable-ordnance/releases)
 in your `mods` folder.
 
@@ -47,6 +50,9 @@ spoil more slowly.
 The numbers on these pages are those of the latest release. Later
 versions add more monsters and payloads: see the
 [roadmap](https://github.com/vetkat/abominable-ordnance/blob/main/ROADMAP.md).
+In a later version, you crossbreed everything into one final Abomination.
+
+![Who's that Abomination?!](images/whos-that-abomination.jpg)
 
 The [README](https://github.com/vetkat/abominable-ordnance#use-of-generative-ai)
 says how the mod uses generative AI.
