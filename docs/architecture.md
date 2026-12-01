@@ -94,6 +94,27 @@ flare's laser dot gets a category that no ammo uses.
 
 The builders then need no game, so busted tests them like any core module.
 
+## Loaded larvae
+
+A loaded larva has a loadout: a list of payload names, one or two long.
+`Payloads.loadouts(slots)` in `core/payloads.lua` builds the list for a
+species from its `slots`. A loadout holds one payload, or one payload and
+a gland payload that comes later in `Payloads.ALL`. The gland payloads
+are acid, poison, slowdown, flame and tesla. The key of a loadout joins
+its payload names with a hyphen. Every name of the larva comes from the
+species and the key: the item, the loading recipe, the effect IDs and the
+projectile.
+
+`Payloads.live(names)` returns a list with one entry for each payload
+that acts while the monster lives. `Damage.live` in `shell/damage.lua`
+runs every entry, so a monster with two payloads runs two live effects.
+
+`core/prototypes/labels.lua` builds the localised names of the loaded
+larvae from the loadout. The locale file holds a pattern for each number
+of payloads, so a new loadout needs no new locale line. The loaded larvae
+and their ward recipes sit in the tab `ao-loaded-larvae`. Only a larva
+with one payload gets warded versions.
+
 ## Determinism
 
 Every computer in a multiplayer game runs the same script and must get
@@ -135,8 +156,7 @@ that save working:
   in `shell/setup.lua`. Use a migration file in `migrations/` only when the
   rebuild cannot run there.
 - `storage.trails` keeps its old name. It lists every loaded monster with a
-  live effect (the acid trail and the poison aura), and the trail pass runs
-  them all.
+  live effect, and the trail pass runs them all.
 
 ## Other mods
 

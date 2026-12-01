@@ -28,6 +28,9 @@ With Space Age on:
   damage type, that payload deals no damage.
 - Artillery from another mod with its own ammo category does not answer
   the vanilla artillery remote.
+- A tesla arc and a poison aura each reach a set number of targets. A
+  building from another mod that has the type of a creature can take one
+  of those places, and the effect then reaches fewer creatures.
 - If your force has friendly fire off, the natives deal the payload hits
   on your own buildings and units.
 

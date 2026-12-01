@@ -9,7 +9,7 @@ A tamed monster fights the natives for you until it goes feral.
   position counts.
 - **It has nothing to fight.** It goes feral after 5 minutes with no
   natives within 32 tiles.
-- **By chance.** Each minute, a 0.2% chance.
+- **By chance.** Each minute, a 0.2% chance for each payload.
 
 | Monster size | Feral radius |
 | --- | --- |
@@ -17,6 +17,9 @@ A tamed monster fights the natives for you until it goes feral.
 | Medium | 6 tiles |
 | Big | 7 tiles |
 | Behemoth | 8 tiles |
+
+A monster with two payloads has a radius 2 tiles larger, and its chance
+of going feral by itself is twice as high.
 
 A monster that goes feral shows "Feral!" for 3 seconds and screeches a
 warning in the voice of its species.
