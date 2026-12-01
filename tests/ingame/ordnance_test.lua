@@ -287,6 +287,7 @@ test("every payload effect entity exists", function()
   for _, effect in ipairs(Payloads.EFFECTS) do
     assert(prototypes.entity[effect.death.entity], effect.death.entity)
   end
+  assert(prototypes.entity[Names.SLOW_STICKER], Names.SLOW_STICKER)
 end)
 
 test("a configuration change unlocks new recipes of a finished research", function()

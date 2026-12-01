@@ -25,12 +25,19 @@ end)
 test("the loaded larvae exist, one for each species and payload", function()
   local names = Helpers.loaded_names()
   for _, species in ipairs(Species.ALL) do
-    for _, payload in ipairs({ "explosive", "grenade", "cluster", "acid", "poison" }) do
+    local payloads = { "explosive", "grenade", "cluster", "acid", "poison", "slowdown", "flame" }
+    for _, payload in ipairs(payloads) do
       local name = "ao-" .. species.name .. "-larva-" .. payload
       assert(prototypes.item[name], name)
     end
+    -- Tesla ammo comes with Space Age. Without it, the tesla larvae are left out.
+    local tesla = "ao-" .. species.name .. "-larva-tesla"
+    if script.active_mods["space-age"] then
+      assert(prototypes.item[tesla], tesla)
+    else
+      assert(prototypes.item[tesla] == nil, tesla .. " exists without Space Age")
+    end
   end
-  -- Tesla ammo comes with Space Age. Without it, the tesla larvae are left out.
   local expected = script.active_mods["space-age"] and 16 or 14
   assert(#names == expected, #names .. " loaded names, expected " .. expected)
 end)

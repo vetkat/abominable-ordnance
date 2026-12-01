@@ -828,27 +828,17 @@ local function still_native(position)
   return native
 end
 
--- Runs a fresh acid hazard at a position by hand, on a table of its
--- own, for the given number of hits. Other tests leave hazards behind.
-local function run_acid_hazard(position, hits)
-  local interval = Balance.payload_damage.hazard_interval
-  without(HAZARD_FIELDS, function()
-    storage.hazards, storage.hazard_counter = {}, 0
-    add_hazard({ x = position[1], y = position[2] }, "acid", 4 * interval)
-    for i = 1, hits do
-      Damage.run_hazards(game.tick + (i - 1) * interval)
-    end
-  end)
-end
-
 -- Runs a fresh hazard of a payload at a position by hand, on a table of
--- its own, for one pass.
-local function run_hazard(position, payload)
+-- its own, for the given number of passes (default 1), one interval
+-- apart. Other tests leave hazards behind.
+local function run_hazard(position, payload, passes)
   local interval = Balance.payload_damage.hazard_interval
   without(HAZARD_FIELDS, function()
     storage.hazards, storage.hazard_counter = {}, 0
     add_hazard({ x = position[1], y = position[2] }, payload, 4 * interval)
-    Damage.run_hazards(game.tick)
+    for i = 1, passes or 1 do
+      Damage.run_hazards(game.tick + (i - 1) * interval)
+    end
   end)
 end
 
@@ -885,7 +875,7 @@ test("an acid pool slows a native unit and a car once per sticker", function()
     position = { position[1] - 1.5, position[2] },
     force = "player",
   })
-  local ok, err = pcall(run_acid_hazard, position, 2)
+  local ok, err = pcall(run_hazard, position, "acid", 2)
   local native_stickers = native.valid and #(native.stickers or {}) or -1
   local car_hurt = hurt(car)
   local car_stickers = car.valid and #(car.stickers or {}) or -1
@@ -900,18 +890,23 @@ test("an acid pool still hurts when another mod removed its sticker", function()
   local position = { 5120, 4000 }
   Helpers.arena(surface(), position)
   local native = still_native({ position[1] + 1.5, position[2] })
+  local tree = surface().create_entity({
+    name = "tree-01",
+    position = { position[1], position[2] + 2 },
+  })
   local ok, err = pcall(wrapped, Damage, "sticker", function(original)
     return function(payload)
       return original(payload, {})
     end
   end, function()
-    run_acid_hazard(position, 1)
+    run_hazard(position, "acid")
   end)
-  local native_hurt = hurt(native)
+  local native_hurt, tree_hurt = hurt(native), hurt(tree)
   local stickers = native.valid and #(native.stickers or {}) or -1
-  destroy_all({ native })
+  destroy_all({ native, tree })
   assert(ok, err)
   assert(native_hurt, "the pool spared the native")
+  assert(tree_hurt, "the pool spared the tree")
   assert(stickers == 0, stickers .. " stickers on the native")
 end)
 

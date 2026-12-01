@@ -28,10 +28,11 @@ test("a live effect with no look-alike raises no error", function()
     return count
   end
   local before = others()
-  Damage.live(storage.loaded[id], Names.TAMED)
+  local ok, err = pcall(Damage.live, storage.loaded[id], Names.TAMED)
   local after = others()
   storage.loaded[id] = nil
   Helpers.destroy_all({ biter })
+  assert(ok, err)
   assert(before == after, "the live effect made " .. (after - before) .. " entities")
 end)
 
@@ -186,6 +187,37 @@ test("a flame death sets a tree alight", function()
   assert(fires >= 1, "no tree burns")
 end)
 
+test("a flame death sets at most 10 trees alight", function()
+  local spot = { 5800.5, 8000.5 }
+  Helpers.arena(surface(), spot)
+  -- No natural tree may stand in range, or it would add a fire.
+  for _, tree in
+    pairs(surface().find_entities_filtered({ position = spot, radius = 8, type = "tree" }))
+  do
+    tree.destroy()
+  end
+  -- Tile centres inside the radius of 3 tiles, one tree on each: 14 of
+  -- the 24 tiles of the square of 5 by 5 that surround the spot.
+  local trees = {}
+  for dx = -2, 2 do
+    for dy = -2, 2 do
+      if (dx ~= 0 or dy ~= 0) and #trees < 14 then
+        trees[#trees + 1] =
+          surface().create_entity({ name = "tree-01", position = { spot[1] + dx, spot[2] + dy } })
+      end
+    end
+  end
+  local ok, fires = pcall(detonate, spot, "flame", function(s)
+    return count_named(Names.TREE_FIRE, s, 4)
+  end)
+  Helpers.destroy_all(trees)
+  put_out(spot)
+  assert(ok, fires)
+  assert(#trees == 14, #trees .. " trees were placed")
+  local limit = Balance.payload_damage.flame.trees
+  assert(fires == limit, fires .. " tree fires, expected " .. limit)
+end)
+
 test("a flame death burns with no tree fire prototype", function()
   local spot = { 4300.5, 8000.5 }
   Helpers.arena(surface(), spot)
@@ -219,12 +251,13 @@ test("a fire trail does not spread", function()
     trees[i] = surface().create_entity({ name = "tree-01", position = { spot[1] + i, spot[2] } })
   end
   local ok, err = pcall(Damage.live, entry, Names.TAMED)
+  local first = count_named(Names.FLAME_TRAIL, spot, 5)
   unload(biter)
   Helpers.destroy_all({ biter })
-  if not ok then
+  if not (ok and first == 1) then
     Helpers.destroy_all(trees)
     put_out(spot)
-    error(err)
+    error(ok and (first .. " trails after the first visit") or err)
   end
   after_ticks(180, function()
     local trail = count_named(Names.FLAME_TRAIL, spot, 5)
@@ -239,22 +272,20 @@ end)
 test("a flame burst is gone when its hazard ends", function()
   local spot = { 5500.5, 8000.5 }
   Helpers.arena(surface(), spot)
-  local ok, err = pcall(surface().create_entity, { name = Names.FLAME, position = at(spot) })
-  if not ok then
-    error(err)
-  end
-  local function wait(left)
-    if left > 0 then
-      after_ticks(150, function()
-        wait(left - 150)
-      end)
-      return
+  local flame = surface().create_entity({ name = Names.FLAME, position = at(spot) })
+  assert(flame and flame.valid, "the flame was not created")
+  after_ticks(450, function()
+    local mid = count_named(Names.FLAME, spot, 3)
+    if mid ~= 1 then
+      put_out(spot)
+      error(mid .. " flames after 450 ticks")
     end
-    local count = count_named(Names.FLAME, spot, 3)
-    put_out(spot)
-    assert(count == 0, count .. " flames after 750 ticks")
-  end
-  wait(750)
+    after_ticks(300, function()
+      local count = count_named(Names.FLAME, spot, 3)
+      put_out(spot)
+      assert(count == 0, count .. " flames after 750 ticks")
+    end)
+  end)
 end)
 
 test("a fire trail hurts a native and spares its pack", function()
@@ -403,6 +434,7 @@ test("a slowdown aura slows at most 8 targets", function()
   local natives = ring(spot, 12, 2)
   local ok, err = pcall(Damage.live, entry, Names.TAMED)
   local slowed = 0
+  local limit = Balance.payload_damage.slow_aura.max_targets
   for _, native in ipairs(natives) do
     slowed = slowed + math.min(stickers_of(native), 1)
   end
@@ -411,7 +443,7 @@ test("a slowdown aura slows at most 8 targets", function()
   Helpers.destroy_all(natives)
   Helpers.destroy_all({ biter })
   assert(ok, err)
-  assert(slowed == 8, slowed .. " slowed natives")
+  assert(slowed == limit, slowed .. " slowed natives")
 end)
 
 tags("space-age")

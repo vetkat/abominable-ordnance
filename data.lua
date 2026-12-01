@@ -44,7 +44,9 @@ end
 local ordnance, husbandry, loaded = Ordnance.prototypes({
   space_travel = space_travel,
   projectile = vanilla("artillery-projectile", "artillery-projectile"),
-  left_out = Payloads.left_out(item_exists),
+  left_out = Payloads.left_out(item_exists, function(name)
+    return mods[name] ~= nil
+  end),
   technologies = technologies,
 })
 

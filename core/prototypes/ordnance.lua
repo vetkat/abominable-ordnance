@@ -414,12 +414,11 @@ end
 
 -- An explosion look-alike: a copy of the vanilla explosion, with the
 -- sound given. With a nil sound it keeps the sound of the copy. With
--- false it has no sound. The
--- rocket explosion gets the rocket sounds, and the grenade look-alike
--- keeps the vanilla sound. It drops an effect that another mod
--- gave the vanilla explosion, which could hurt the tamed force. When
--- another mod removed the vanilla explosion, it shows nothing and only
--- plays the sound.
+-- false it has no sound. The rocket explosion gets the rocket sounds,
+-- and the grenade look-alike keeps the vanilla sound. It drops an
+-- effect that another mod gave the vanilla explosion, which could hurt
+-- the tamed force. When another mod removed the vanilla explosion, it
+-- shows nothing and only plays the sound.
 local function landing(name, explosion, sound)
   local p = Common.copy(explosion)
     or {
@@ -466,6 +465,7 @@ local function beam(vanilla)
   p.name = Names.BEAM
   p.hidden = true
   p.action = nil
+  p.created_effect = nil
   return p
 end
 
@@ -481,8 +481,9 @@ local function flame_trail(vanilla, damage_exists)
 end
 
 -- The look-alikes, in name order, for data-final-fixes.lua. The opts
--- hold the vanilla grenade explosion, poison cloud and big and small
--- acid puddles as they stand then. Any of them can be nil. The opts also hold
+-- hold the vanilla prototypes as they stand then: explosion (grenade),
+-- cloud (poison), pool and puddle (acid), flame, slow_burst (slowdown
+-- explosion) and beam (tesla). Any of them can be nil. The opts also hold
 -- entity_exists(name) and damage_exists(name), which read the data
 -- stage. The trail puddle keeps the vanilla lifetime.
 function Ordnance.lookalikes(opts)

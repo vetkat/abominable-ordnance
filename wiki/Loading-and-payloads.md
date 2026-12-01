@@ -46,13 +46,14 @@ A nest counts as a building. Poison and tesla do not hurt it.
 
 A slowdown works on biters, spitters, characters, cars, tanks,
 spidertrons and pentapods. It does not work on trains, worms or
-buildings. The slow lasts 30 seconds and cuts movement to a quarter.
+buildings. The slowdown payload's slow lasts 30 seconds and cuts
+movement to a quarter.
 
 Fire hurts creatures, trees, plants and buildings, and not rocks. A
 flame death sets up to 10 trees alight with real fire. That fire can
 spread into a forest fire. A flame landing sets no tree alight.
 
-The ward recipes of the grenade and cluster larvae come with the Stasis
+The ward recipes of the larvae of MOAR PAYLOADS come with the Stasis
 ward and Cryo ward researches, as for the other larvae.
 
 With very many monsters that act while they live, each one hits less

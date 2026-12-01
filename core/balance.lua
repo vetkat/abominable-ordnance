@@ -51,8 +51,8 @@ return {
   ordnance_research = { count = 250, time = 30 },
   more_payloads_research = { count = 500, time = 30 },
   acid_spread = 1.5,
-  -- The trail pass runs every live effect (acid trail, poison aura), not
-  -- only acid. The name stays for old saves.
+  -- The trail pass runs every live effect, not only acid. The name
+  -- stays for old saves.
   acid_trail_ticks = 60,
   trail_batch = 5,
   casing = { stack = 50, time = 5, steel = 2, explosives = 1, circuit = 1 },

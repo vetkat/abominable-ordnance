@@ -77,7 +77,6 @@ Payloads.ALL = {
     icon = "__base__/graphics/icons/slowdown-capsule.png",
     -- It hurts nothing. It slows mobile targets.
     targets = {},
-    slows = true,
     death = { entity = Names.SLOW_BURST, slow = true },
     -- Around a live slowdown monster: a puff look-alike and a slow.
     live = { kind = "slow", lookalike = Names.SLOW_PUFF, balance_key = "slow_aura" },
@@ -103,6 +102,8 @@ Payloads.ALL = {
     damage_type = "electric",
     -- The script shows a beam to each target and deals the hit.
     death = { hit = true, beams = true },
+    -- The icon is a file of Space Age. Without that mod the payload is out.
+    needs_mod = "space-age",
     -- A live tesla monster arcs at a few targets. The arc has no look-alike.
     live = { kind = "arc", balance_key = "arc" },
   },
@@ -186,11 +187,15 @@ for _, effect in ipairs(Payloads.EFFECTS) do
 end
 
 -- The payloads whose item does not exist, as a set of names. A payload
--- with late_item stays in. item_exists(name) returns a boolean.
-function Payloads.left_out(item_exists)
+-- with late_item stays in. item_exists(name) returns a boolean. A
+-- payload with needs_mod is out when mod_loaded(name) is false. A nil
+-- mod_loaded counts every mod as loaded.
+function Payloads.left_out(item_exists, mod_loaded)
   local out = {}
   for _, payload in ipairs(Payloads.ALL) do
-    if not payload.late_item and not item_exists(payload.item) then
+    local missing_item = not payload.late_item and not item_exists(payload.item)
+    local missing_mod = payload.needs_mod and mod_loaded and not mod_loaded(payload.needs_mod)
+    if missing_item or missing_mod then
       out[payload.name] = true
     end
   end
@@ -219,7 +224,7 @@ end
 -- True when the payload slows mobile targets.
 function Payloads.slows(name)
   local payload = BY_NAME[name]
-  return payload ~= nil and payload.slows == true
+  return payload ~= nil and payload.death.slow == true
 end
 
 -- The damage type of a payload, or nil for an unknown one.
@@ -270,39 +275,35 @@ local function scatter_positions(position, ring)
 end
 
 -- One plan per payload of a monster that dies at a position. A plan
--- names the payload, lists the entities to create, and carries the
--- script hit (hit), the hazard (hazard) or the scatter (scatter) when the
--- payload has one. A missing prototype takes the entities out, never
+-- names the payload and lists the entities to create. It also carries
+-- what the payload has of these: hit (a script hit), slow, ignite (tree
+-- fire), beams, hazard and scatter. A missing prototype takes the entities out, never
 -- the damage. An unknown payload gives no plan.
 function Payloads.on_death(names, position, exists)
   local out = {}
   for _, name in ipairs(names) do
     local payload = BY_NAME[name]
     if payload then
-      local plan = { payload = name, entities = entities(payload.death, position, exists) }
-      if payload.death.hit then
-        local n = Balance.payload_damage[name]
+      local death, n = payload.death, Balance.payload_damage[name]
+      local plan = { payload = name, entities = entities(death, position, exists) }
+      if death.hit then
         plan.hit = { damage = n.damage, radius = n.radius, limit = n.max_targets }
       end
-      if payload.death.slow then
-        local n = Balance.payload_damage[name]
+      if death.slow then
         plan.slow = { radius = n.radius, limit = n.max_targets }
       end
-      if payload.death.ignite and exists(Names.TREE_FIRE) then
-        local n = Balance.payload_damage[name]
+      if death.ignite and exists(Names.TREE_FIRE) then
         plan.ignite = { radius = n.radius, trees = n.trees, entity = Names.TREE_FIRE }
       end
-      if payload.death.beams then
-        plan.beams = true
-      end
-      if payload.death.scatter then
+      plan.beams = death.beams
+      if death.scatter then
         plan.scatter = {
-          payload = payload.death.scatter,
-          positions = scatter_positions(position, Balance.payload_damage[name].ring),
+          payload = death.scatter,
+          positions = scatter_positions(position, n.ring),
         }
       end
-      if payload.death.hazard then
-        plan.hazard = { ticks = Balance.payload_damage[name].ticks }
+      if death.hazard then
+        plan.hazard = { ticks = n.ticks }
       end
       out[#out + 1] = plan
     end

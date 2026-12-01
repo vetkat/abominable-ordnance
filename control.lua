@@ -293,10 +293,10 @@ script.on_event(defines.events.on_object_destroyed, function(event)
   end
 end)
 
--- The trail pass runs every live effect: the acid trail and the poison
--- aura. storage.trails keeps its old name for saves. An acid monster
--- leaves a small acid puddle where it walks, and a poison monster a
--- puff. One hit damages what stands around it. Each tick visits at
+-- The trail pass runs every live effect. storage.trails keeps its old
+-- name for saves. An acid monster leaves a small acid puddle where it
+-- walks, and a poison monster a puff. One hit damages what stands
+-- around it. Each tick visits at
 -- most Balance.trail_batch monsters, and a new pass starts at most once
 -- per Balance.acid_trail_ticks.
 local function trail_tick(tick)

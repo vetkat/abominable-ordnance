@@ -335,6 +335,31 @@ describe("the payloads to leave out", function()
     assert.are.same({ grenade = true }, left)
   end)
 
+  it("leave out tesla when its mod is missing though its item exists", function()
+    local left = Payloads.left_out(function()
+      return true
+    end, function(name)
+      return name ~= "space-age"
+    end)
+    assert.are.same({ tesla = true }, left)
+  end)
+
+  it("keep tesla when its item and its mod exist", function()
+    local left = Payloads.left_out(function()
+      return true
+    end, function()
+      return true
+    end)
+    assert.are.same({}, left)
+  end)
+
+  it("count every mod as loaded when no mod check is given", function()
+    local left = Payloads.left_out(function()
+      return true
+    end)
+    assert.are.same({}, left)
+  end)
+
   it("never leave out the acid barrel", function()
     local left = Payloads.left_out(function()
       return false

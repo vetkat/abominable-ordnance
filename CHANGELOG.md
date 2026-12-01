@@ -8,9 +8,10 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Grenade and cluster grenade payloads, with the research MOAR PAYLOADS.
+- Grenade and cluster grenade payloads. The research MOAR PAYLOADS
+  unlocks them and the three payloads below.
 - Slowdown capsule and flamethrower ammo payloads, and with Space Age
-  tesla ammo, with the research MOAR PAYLOADS. A slowdown monster slows
+  tesla ammo payloads. A slowdown monster slows
   mobile targets near it while it lives and in a wide burst when it
   dies. It deals no damage. A flame monster leaves a fire trail while it
   lives. When it dies, a patch of fire burns and sets trees alight, and

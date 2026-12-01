@@ -174,7 +174,6 @@ local MOBILE = {}
 for _, t in ipairs(MOBILE_TYPES) do
   MOBILE[t] = true
 end
-Damage.MOBILE = MOBILE
 
 -- The sticker of a payload, or nil when it has none or entity_prototypes
 -- lacks it as a sticker. Another mod can remove it or reuse its name.
@@ -195,6 +194,18 @@ local function attacker_of(cache, dealer, target)
     cache[force.name] = attacker
   end
   return attacker
+end
+
+-- Puts a sticker on a target and returns 1, or 0 when the game makes
+-- none.
+local function put_sticker(surface, name, target, force)
+  local sticker = surface.create_entity({
+    name = name,
+    position = target.position,
+    target = target,
+    force = force,
+  })
+  return sticker and 1 or 0
 end
 
 -- Puts the slow sticker on each mobile target in a radius and returns
@@ -219,13 +230,13 @@ function Damage.slow(opts)
   })
   for _, target in pairs(found) do
     if target.valid then
-      local sticker = opts.surface.create_entity({
-        name = Names.SLOW_STICKER,
-        position = target.position,
-        target = target,
-        force = attacker_of(attackers, opts.force, target),
-      })
-      count = count + (sticker and 1 or 0)
+      count = count
+        + put_sticker(
+          opts.surface,
+          Names.SLOW_STICKER,
+          target,
+          attacker_of(attackers, opts.force, target)
+        )
     end
   end
   return count
@@ -286,13 +297,7 @@ function Damage.hit(hit)
       if target.valid then
         survivors[#survivors + 1] = target
         if hit.sticker and MOBILE[target.type] then
-          local sticker = hit.surface.create_entity({
-            name = hit.sticker,
-            position = target.position,
-            target = target,
-            force = attacker,
-          })
-          dealt = dealt + (sticker and 1 or 0)
+          dealt = dealt + put_sticker(hit.surface, hit.sticker, target, attacker)
         end
       end
     end
@@ -343,17 +348,21 @@ local function start_hazard(d, plan)
 end
 
 -- Sets up to ignite.trees trees alight within ignite.radius, for the
--- force of the detonation.
-local function ignite(surface, d, plan)
+-- force of the detonation. The parameter ignite is plan.ignite.
+local function ignite(surface, d, ignite_plan)
   local trees = surface.find_entities_filtered({
     position = d.position,
-    radius = plan.radius,
+    radius = ignite_plan.radius,
     type = "tree",
-    limit = plan.trees,
+    limit = ignite_plan.trees,
   })
   for _, tree in pairs(trees) do
     if tree.valid then
-      surface.create_entity({ name = plan.entity, position = tree.position, force = d.force })
+      surface.create_entity({
+        name = ignite_plan.entity,
+        position = tree.position,
+        force = d.force,
+      })
     end
   end
 end
@@ -501,18 +510,8 @@ function Damage.run_hazards(tick)
   end
 end
 
--- One step of a monster's live effect: its look-alike at the monster
--- and one hit, slow or arc around it. The hit spares the monster's
--- whole force, read from the unit, so a pack never hurts itself while
--- it lives.
--- The hit applies even when another mod removed the look-alike's
--- vanilla source.
-function Damage.live(entry, force)
-  local live, payload = Payloads.live(entry.payloads)
-  if not live then
-    return
-  end
-  local unit = entry.unit
+-- Shows the look-alike of a live effect, then runs its slow or its hit.
+local function run_live(live, payload, unit, force)
   local surface, position = unit.surface, unit.position
   if live.lookalike and Damage.entity_exists(live.lookalike) then
     surface.create_entity({ name = live.lookalike, position = position, force = force })
@@ -527,20 +526,34 @@ function Damage.live(entry, force)
       limit = n.max_targets,
       spare_force = unit.force.name,
     })
-    return
+  else
+    Damage.hit({
+      surface = surface,
+      position = position,
+      radius = n.radius,
+      payload = payload,
+      damage = n.damage,
+      force = force,
+      cause = unit,
+      limit = n.max_targets,
+      spare_force = unit.force.name,
+      beam = live.kind == "arc" and { name = Names.BEAM, position = position, source = unit }
+        or nil,
+    })
   end
-  Damage.hit({
-    surface = surface,
-    position = position,
-    radius = n.radius,
-    payload = payload,
-    damage = n.damage,
-    force = force,
-    cause = unit,
-    limit = n.max_targets,
-    spare_force = unit.force.name,
-    beam = live.kind == "arc" and { name = Names.BEAM, position = position, source = unit } or nil,
-  })
+end
+
+-- One step of a monster's live effect: its look-alike at the monster
+-- and one hit, slow or arc around it. The hit spares the monster's
+-- whole force, read from the unit, so a pack never hurts itself while
+-- it lives.
+-- The hit applies even when another mod removed the look-alike's
+-- vanilla source.
+function Damage.live(entry, force)
+  local live, payload = Payloads.live(entry.payloads)
+  if live then
+    run_live(live, payload, entry.unit, force)
+  end
 end
 
 return Damage
