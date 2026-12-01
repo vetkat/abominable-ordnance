@@ -2,6 +2,7 @@
 publish it from a release tag only."""
 import os
 import pathlib
+import re
 import subprocess
 
 import yaml
@@ -65,6 +66,51 @@ def test_the_wiki_gets_the_pages_and_loses_the_removed_ones(tmp_path):
     assert done.returncode == 0, done.stderr
     # README.md is the note about the folder, not a wiki page.
     assert published(tmp_path, bare) == {"Home.md": "new", "Breeding.md": "eggs"}
+
+
+def pictures(tmp_path, bare):
+    out = tmp_path / "check-pictures"
+    git("clone", "-q", str(bare), str(out), cwd=tmp_path)
+    return {p.name: p.read_bytes() for p in (out / "images").glob("*")}
+
+
+def test_the_wiki_gets_the_pictures_and_loses_the_removed_ones(tmp_path):
+    bare = wiki_repo(tmp_path, {"Home.md": "old"})
+    seed = tmp_path / "seed"
+    (seed / "images").mkdir()
+    (seed / "images/gone.jpg").write_bytes(b"gone")
+    (seed / "images/banner.jpg").write_bytes(b"old")
+    git("add", "-A", cwd=seed)
+    git("commit", "-q", "-m", "pictures", cwd=seed)
+    git("push", "-q", "origin", "HEAD:master", cwd=seed)
+    src = source(tmp_path, {"Home.md": "new"})
+    (src / "images").mkdir()
+    (src / "images/banner.jpg").write_bytes(b"\xff\xd8new")
+    done = run(bare, src)
+    assert done.returncode == 0, done.stderr
+    assert pictures(tmp_path, bare) == {"banner.jpg": b"\xff\xd8new"}
+
+
+def test_a_source_without_pictures_removes_them_from_the_wiki(tmp_path):
+    bare = wiki_repo(tmp_path, {"Home.md": "same"})
+    seed = tmp_path / "seed"
+    (seed / "images").mkdir()
+    (seed / "images/gone.jpg").write_bytes(b"gone")
+    git("add", "-A", cwd=seed)
+    git("commit", "-q", "-m", "pictures", cwd=seed)
+    git("push", "-q", "origin", "HEAD:master", cwd=seed)
+    done = run(bare, source(tmp_path, {"Home.md": "same"}))
+    assert done.returncode == 0, done.stderr
+    assert pictures(tmp_path, bare) == {}
+
+
+def test_each_picture_on_a_wiki_page_is_in_the_pictures_folder():
+    # The wiki repository gets only wiki/*.md and wiki/images/, so a
+    # picture from another folder would be a broken link there.
+    for page in sorted((ROOT / "wiki").glob("*.md")):
+        for target in re.findall(r"!\[[^\]]*\]\(([^)]+)\)", page.read_text(encoding="utf-8")):
+            assert re.fullmatch(r"images/[A-Za-z0-9._-]+", target), (page.name, target)
+            assert (ROOT / "wiki" / target).is_file(), (page.name, target)
 
 
 def test_an_unchanged_wiki_gets_no_commit(tmp_path):

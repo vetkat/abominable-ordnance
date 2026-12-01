@@ -377,7 +377,8 @@ same licence as the mod.
 ## Portal pictures
 
 The pictures in `art/portal/` and `thumbnail.png` are for the mod portal
-page and the README. Python scripts in `art/scripts/portal/`
+page and the README. The pictures in `wiki/images/` are smaller copies of
+two of them for the wiki. Python scripts in `art/scripts/portal/`
 composed them from these sources:
 
 - In-game screenshots that the scenarios in `art/scripts/portal/` took.
