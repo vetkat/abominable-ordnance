@@ -11,6 +11,11 @@ local function numbers()
 end
 
 describe("the shared prototype helpers", function()
+  it("name the row of a species in the tab of the loaded larvae", function()
+    assert.are.equal("ao-loaded-biter", Common.row_name("ao-", "biter"))
+    assert.are.equal("ao-warded-loaded-spitter", Common.row_name("ao-warded-", "spitter"))
+  end)
+
   it("copy a table all the way down", function()
     local t = { a = { b = { 1, 2 } }, c = "x" }
     local c = Common.copy(t)

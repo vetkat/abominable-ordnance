@@ -112,7 +112,8 @@ branch off it for hybrids and facehuggers.
 | Facehugger | Facehugger lab: embryo + catalyst | Converting enemies. The embryo's species decides what the host becomes | Dies |
 
 The feed is monster chow, and spitters need spitter chow. A chemical plant
-makes both. A stasis ward can hold any item in this table.
+makes both. A stasis ward can hold any item in this table, except a
+loaded larva with two payloads.
 
 ## Monsters
 
@@ -326,12 +327,13 @@ The stasis ward keeps lifecycle items from spoiling on the way. The larva
 launcher and artillery fire loaded larvae.
 
 - **Stasis ward.** Each lifecycle item has a warded version with a very long
-  spoil time, for example "warded biter egg". An assembler packs an item and
-  one ward into its warded version, and unpacking gives the ward back. A
-  recipe's output keeps its ingredients' freshness, so the warded item starts
-  at the same spoil progress, and its timer runs 20 times more slowly. The
-  probe confirmed this for assembler packs and unpacks and for hand-craft
-  packs. Warded items stack and travel by belt, train or rocket.
+  spoil time, for example "warded biter egg", except a loaded larva
+  with two payloads. An assembler packs an item and one ward into
+  its warded version, and unpacking gives the ward back. A recipe's output
+  keeps its ingredients' freshness, so the warded item starts at the same
+  spoil progress, and its timer runs 20 times more slowly. The probe
+  confirmed this for assembler packs and unpacks and for hand-craft packs.
+  Warded items stack and travel by belt, train or rocket.
 - **Cryo ward (Space Age).** A cryogenic plant on Aquilo makes a cryo ward
   from lithium plates and cold fluoroketone. It slows the spoil timer 100
   times and ships to any planet.

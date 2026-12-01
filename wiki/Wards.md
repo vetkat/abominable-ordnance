@@ -12,6 +12,10 @@ back, and the item keeps its spoil progress.
 The production machines and the [larva launcher](Larva-launcher) do not
 use warded items, so unpack an item before you use it.
 
+Only a larva rocket with one payload has a warded version. A larva
+rocket with two payloads has none. To move a larva far, ship warded
+plain larvae and the payloads. Then load them near the launcher.
+
 A warded item that spoils still hatches its monster, and the ward is
 lost. On a space platform no monster hatches, and the item is lost with
 its ward.

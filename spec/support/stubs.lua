@@ -20,12 +20,30 @@ function Stubs.ordnance_opts()
   }
 end
 
--- The names of the loaded larvae that Ordnance.prototypes builds with
--- the stub options, in build order.
+-- The records of every loaded larva, from the Ordnance.prototypes build
+-- with the stub options, in build order.
 function Stubs.loaded()
   local Ordnance = require("core.prototypes.ordnance")
   local _, _, loaded = Ordnance.prototypes(Stubs.ordnance_opts())
   return loaded
+end
+
+-- A function that gives the subgroup of a lifecycle item and its
+-- recipes for a ward kind. A loaded larva sits in the row of its
+-- species, and the rest sit in the stasis row. It reads the loaded
+-- larvae once.
+function Stubs.row(kind)
+  local Stasis = require("core.prototypes.stasis")
+  local species = {}
+  for _, record in ipairs(Stubs.loaded()) do
+    species[record.name] = record.species
+  end
+  return function(name)
+    if species[name] then
+      return kind.warded .. "loaded-" .. species[name]
+    end
+    return Stasis.SUBGROUP
+  end
 end
 
 -- Stand-ins for the vanilla poison cloud and the big and small acid

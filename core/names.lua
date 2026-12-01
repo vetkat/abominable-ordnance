@@ -10,8 +10,12 @@ return {
   INCUBATION = "ao-incubation",
   CHAMBER = "ao-loading-chamber",
   LOADING = "ao-loading",
+  -- The tab of the loaded larvae and their warded versions.
+  -- Common.row_name names the row of each species in it.
+  LOADED_GROUP = "ao-loaded-larvae",
   ORDNANCE_TECH = "ao-ordnance-loading",
   MORE_TECH = "ao-more-payloads",
+  ORIFICES_TECH = "ao-expand-orifices-1",
   TAMED = "ao-tamed",
   LAUNCHER = "ao-larva-launcher",
   AMMO = "ao-larva-rocket",

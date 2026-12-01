@@ -6,9 +6,14 @@ The Ordnance loading research unlocks the loading chamber, a 4×4
 building that uses 250 kW. It costs 10 steel plates, 5 advanced circuits
 and 10 iron gear wheels.
 
-Each species and payload has its own recipe. A load takes 5 seconds and
-needs 1 larva, 1 payload and 1 larva rocket casing. The result is a
-larva rocket, the ammo of the [larva launcher](Larva-launcher).
+Each species and payload has its own recipe. A load with one payload
+takes 5 seconds and needs 1 larva, 1 payload and 1 larva rocket casing.
+The result is a larva rocket, the ammo of the
+[larva launcher](Larva-launcher). The section Two payloads below covers
+a load with two payloads.
+
+The loaded larvae and their recipes have a tab of their own, named
+Loaded larvae.
 
 A larva rocket casing takes 2 steel plates, 1 explosives and 1
 electronic circuit.
@@ -59,13 +64,39 @@ ward and Cryo ward researches, as for the other larvae.
 With very many monsters that act while they live, each one hits less
 often.
 
+## Two payloads
+
+The Expand Orifices 1 research lets a larva carry two payloads. It needs
+MOAR PAYLOADS. It costs 750 units of 30 seconds, with automation,
+logistic, military, chemical and utility science packs.
+
+A pair holds at most one of the explosive, grenade and cluster
+payloads. Its other payload is acid, poison, slowdown, flame or, with
+Space Age, tesla. No payload goes in twice, and the order does not
+matter. So explosive with acid is one larva, and acid with poison is
+another. Explosive with grenade does not exist.
+
+A recipe for two payloads needs 1 larva, 1 item for each payload and 1
+larva rocket casing. It takes 5 seconds for each payload, so 10 seconds
+for two.
+
+With two payloads, the monster does what each payload does. When it
+dies, both death effects fire. While it lives, the live effect of each
+payload runs. Explosive, grenade and cluster have no live effect, so a
+pair with one of them has one live effect. Each species has 33 loaded
+larvae with Space Age and 25 without it.
+
+A monster with two payloads goes feral sooner: see
+[Feral monsters](Feral-monsters).
+
 ## When a rocket lands
 
 A larva rocket lands with a blast of 35 damage within 3.5 tiles. The
 blast has its payload's damage type and hurts what that payload hurts,
-your own things included. A slowdown landing deals no damage and slows
+your own things included. A larva with two payloads lands with one such
+blast for each payload. A slowdown landing deals no damage and slows
 within the same radius. Then the monster bursts out at the nearest
-free spot within 8 tiles. With no free spot, for example in water, the
-payload goes off at once.
+free spot within 8 tiles. With no free spot, for example in water,
+each payload of the larva goes off at once.
 
 Loaded monsters can attack you: see [Feral monsters](Feral-monsters).

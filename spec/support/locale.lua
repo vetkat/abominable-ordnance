@@ -49,4 +49,29 @@ function M.value(text, wanted_section, wanted_key)
   return nil
 end
 
+-- The section and key of each key that a localised string uses. The first
+-- element is a key. Each table element is a localised string of its own.
+-- A string element after the first is plain text and gives no pair. A
+-- plain string is text in the game, so it gives no pair either.
+function M.keys(localised)
+  local out = {}
+  if type(localised) ~= "table" then
+    return out
+  end
+  if type(localised[1]) == "string" then
+    local section, name = localised[1]:match("^([^.]+)%.(.+)$")
+    if section then
+      out[#out + 1] = { section, name }
+    end
+  end
+  for i = 2, #localised do
+    if type(localised[i]) == "table" then
+      for _, pair in ipairs(M.keys(localised[i])) do
+        out[#out + 1] = pair
+      end
+    end
+  end
+  return out
+end
+
 return M

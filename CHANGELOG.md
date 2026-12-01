@@ -17,9 +17,19 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   lives. When it dies, a patch of fire burns and sets trees alight, and
   the fire can spread. A tesla monster arcs at nearby creatures while it
   lives, and hits more creatures when it dies.
+- The research Expand Orifices 1. It lets a larva carry two payloads. The
+  second payload is sulfuric acid, a poison capsule, a slowdown capsule,
+  flamethrower ammo or, with Space Age, tesla ammo. No payload goes in
+  twice. A ward holds only a larva with one payload.
+- A larva rocket with two payloads lands with one blast for each
+  payload. The monster runs the live effect of each payload that has
+  one, and both death effects fire when it dies. It goes feral 2 tiles
+  further out and turns unstable twice as fast.
 
 ### Changed
 
+- The loaded larvae, their warded versions and their ward recipes now
+  sit in a tab of their own.
 - The loading recipes no longer show on the player's crafting screen.
   They still show in the loading chamber. Loading by hand was never
   possible.

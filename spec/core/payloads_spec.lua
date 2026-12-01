@@ -5,14 +5,6 @@ local Species = require("core.species")
 
 local BITER, SPITTER = Species.ALL[1], Species.ALL[2]
 
-local function acid_payload()
-  for _, p in ipairs(Payloads.ALL) do
-    if p.name == "acid" then
-      return p
-    end
-  end
-end
-
 describe("the payload table", function()
   it("lists the five payloads, with their items", function()
     local items = {}
@@ -29,36 +21,6 @@ describe("the payload table", function()
       flame = "flamethrower-ammo",
       tesla = "tesla-ammo",
     }, items)
-  end)
-
-  it("names a loaded larva and its effect", function()
-    local acid = acid_payload()
-    assert.are.equal("ao-spitter-larva-acid", Payloads.loaded_name(SPITTER, acid))
-    assert.are.equal("ao-hatch-spitter-acid", Payloads.effect_id(SPITTER, acid))
-    assert.are.equal("ao-load-spitter-acid", Payloads.load_recipe(SPITTER, acid))
-  end)
-
-  it("decodes a loaded effect into its species and payload", function()
-    local species, payload = Payloads.decode("ao-hatch-biter-poison")
-    assert.are.equal(BITER, species)
-    assert.are.equal("poison", payload.name)
-    assert.is_nil(Payloads.decode("ao-hatch-biter"))
-    assert.is_nil(Payloads.decode("ao-hatch-worm-poison"))
-  end)
-
-  it("names a larva rocket's landing effect and projectile", function()
-    local acid = acid_payload()
-    assert.are.equal("ao-land-spitter-acid", Payloads.land_id(SPITTER, acid))
-    assert.are.equal("ao-larva-projectile-spitter-acid", Payloads.projectile_name(SPITTER, acid))
-  end)
-
-  it("decodes a landing effect, and only a landing effect", function()
-    local species, payload = Payloads.decode_land("ao-land-biter-poison")
-    assert.are.equal(BITER, species)
-    assert.are.equal("poison", payload.name)
-    assert.is_nil(Payloads.decode_land("ao-hatch-biter-poison"))
-    assert.is_nil(Payloads.decode_land("ao-land-worm-poison"))
-    assert.is_nil(Payloads.decode("ao-land-biter-poison"))
   end)
 end)
 
@@ -203,24 +165,27 @@ describe("the death plans", function()
   end)
 
   it("give acid a live trail", function()
-    local live, name = Payloads.live({ "acid" })
-    assert.are.same({ kind = "hit", lookalike = "ao-acid-puddle", balance_key = "trail" }, live)
-    assert.are.equal("acid", name)
+    local live = Payloads.live({ "acid" })
+    assert.are.same({
+      { payload = "acid", kind = "hit", lookalike = "ao-acid-puddle", balance_key = "trail" },
+    }, live)
   end)
 
   it("give poison a live aura", function()
-    local live, name = Payloads.live({ "poison" })
-    assert.are.same({ kind = "hit", lookalike = "ao-poison-puff", balance_key = "aura" }, live)
-    assert.are.equal("poison", name)
+    local live = Payloads.live({ "poison" })
+    assert.are.same({
+      { payload = "poison", kind = "hit", lookalike = "ao-poison-puff", balance_key = "aura" },
+    }, live)
   end)
 
-  it("take the live effect of the first payload that has one", function()
-    assert.are.equal("poison", select(2, Payloads.live({ "explosive", "poison", "acid" })))
+  it("list the live effects in the order of the payloads", function()
+    local live = Payloads.live({ "explosive", "poison", "acid" })
+    assert.are.same({ "poison", "acid" }, { live[1].payload, live[2].payload })
   end)
 
   it("give no live effect to explosive or an unknown payload", function()
-    assert.are.same({}, { Payloads.live({ "explosive" }) })
-    assert.are.same({}, { Payloads.live({ "glitter" }) })
+    assert.are.same({}, Payloads.live({ "explosive" }))
+    assert.are.same({}, Payloads.live({ "glitter" }))
   end)
 
   it("give the aura 3 damage in radius 3, at most 8 targets", function()
@@ -304,7 +269,7 @@ describe("the blast payloads", function()
   end)
 
   it("give grenade and cluster no live effect and no sticker", function()
-    assert.is_nil(Payloads.live({ "grenade", "cluster" }))
+    assert.are.same({}, Payloads.live({ "grenade", "cluster" }))
     assert.is_nil(Payloads.sticker("grenade"))
     assert.is_nil(Payloads.sticker("cluster_blast"))
   end)
@@ -367,17 +332,6 @@ describe("the payloads to leave out", function()
     assert.is_nil(left.acid)
     assert.is_true(left.explosive)
   end)
-
-  it("list the payloads that are present, in order", function()
-    local names = {}
-    for _, p in ipairs(Payloads.present({ grenade = true })) do
-      names[#names + 1] = p.name
-    end
-    assert.are.same(
-      { "explosive", "cluster", "acid", "poison", "slowdown", "flame", "tesla" },
-      names
-    )
-  end)
 end)
 
 describe("the gland payloads", function()
@@ -430,9 +384,9 @@ describe("the gland payloads", function()
   it("give each live effect its kind", function()
     local kinds = {}
     for _, name in ipairs({ "acid", "poison", "slowdown", "flame", "tesla" }) do
-      local live, payload = Payloads.live({ name })
-      assert.are.equal(name, payload)
-      kinds[name] = live.kind
+      local live = Payloads.live({ name })
+      assert.are.equal(name, live[1].payload)
+      kinds[name] = live[1].kind
     end
     assert.are.same(
       { acid = "hit", poison = "hit", slowdown = "slow", flame = "hit", tesla = "arc" },
@@ -441,9 +395,9 @@ describe("the gland payloads", function()
   end)
 
   it("give the flame trail and the slowdown aura a look-alike, and the arc none", function()
-    assert.are.equal(Names.FLAME_TRAIL, (Payloads.live({ "flame" })).lookalike)
-    assert.are.equal(Names.SLOW_PUFF, (Payloads.live({ "slowdown" })).lookalike)
-    assert.is_nil((Payloads.live({ "tesla" })).lookalike)
+    assert.are.equal(Names.FLAME_TRAIL, Payloads.live({ "flame" })[1].lookalike)
+    assert.are.equal(Names.SLOW_PUFF, Payloads.live({ "slowdown" })[1].lookalike)
+    assert.is_nil(Payloads.live({ "tesla" })[1].lookalike)
   end)
 
   it("slow in 9 tiles, at most 50 targets, when a slowdown monster dies", function()
@@ -492,5 +446,207 @@ describe("the gland payloads", function()
     assert.are.equal("acid-sticker-big", Payloads.sticker("acid"))
     assert.is_nil(Payloads.sticker("slowdown"))
     assert.is_nil(Payloads.sticker("flame"))
+  end)
+end)
+
+describe("the live effects of a loadout", function()
+  it("return every live effect, in the order of the payloads", function()
+    assert.are.same({
+      { payload = "acid", kind = "hit", lookalike = Names.PUDDLE, balance_key = "trail" },
+      {
+        payload = "flame",
+        kind = "hit",
+        lookalike = Names.FLAME_TRAIL,
+        balance_key = "fire_trail",
+      },
+    }, Payloads.live({ "acid", "flame" }))
+  end)
+
+  it("skip a payload with no live effect and an unknown one", function()
+    local live = Payloads.live({ "explosive", "glitter", "tesla" })
+    assert.are.equal(1, #live)
+    assert.are.same({ payload = "tesla", kind = "arc", balance_key = "arc" }, live[1])
+  end)
+
+  it("return an empty list when nothing acts", function()
+    assert.are.same({}, Payloads.live({}))
+  end)
+
+  it("say if a monster joins the live pass", function()
+    assert.is_true(Payloads.has_live({ "grenade", "poison" }))
+    assert.is_false(Payloads.has_live({ "grenade" }))
+    assert.is_false(Payloads.has_live({ "glitter" }))
+    assert.is_false(Payloads.has_live({}))
+  end)
+
+  it("return a list that the caller can change safely", function()
+    local first = Payloads.live({ "acid" })
+    first[1].kind = "changed"
+    assert.are.equal("hit", Payloads.live({ "acid" })[1].kind)
+  end)
+end)
+
+describe("the loadouts", function()
+  local function keys(slots)
+    local out = {}
+    for _, loadout in ipairs(Payloads.loadouts(slots)) do
+      out[#out + 1] = Payloads.key(loadout)
+    end
+    return out
+  end
+
+  it("give each payload its kind", function()
+    local kinds = {}
+    for _, p in ipairs(Payloads.ALL) do
+      kinds[p.name] = p.kind
+    end
+    assert.are.same({
+      explosive = "blast",
+      grenade = "blast",
+      cluster = "blast",
+      acid = "gland",
+      poison = "gland",
+      slowdown = "gland",
+      flame = "gland",
+      tesla = "gland",
+    }, kinds)
+  end)
+
+  it("list one loadout for each payload with one slot", function()
+    assert.are.same(
+      { "explosive", "grenade", "cluster", "acid", "poison", "slowdown", "flame", "tesla" },
+      keys(1)
+    )
+    assert.are.same({}, keys(0))
+  end)
+
+  it("list the single loadouts, then the double ones, with two slots", function()
+    local k = keys(2)
+    assert.are.equal(33, #k)
+    assert.are.equal("tesla", k[8])
+    assert.are.equal("explosive-acid", k[9])
+    assert.are.equal("explosive-tesla", k[13])
+    assert.are.equal("cluster-tesla", k[23])
+    assert.are.equal("acid-poison", k[24])
+    assert.are.equal("flame-tesla", k[33])
+  end)
+
+  it("put only a later gland payload in the second slot", function()
+    local index, kind = {}, {}
+    for i, p in ipairs(Payloads.ALL) do
+      index[p.name], kind[p.name] = i, p.kind
+    end
+    for _, loadout in ipairs(Payloads.loadouts(2)) do
+      if loadout[2] then
+        assert.are.equal("gland", kind[loadout[2]], Payloads.key(loadout))
+        assert.is_true(index[loadout[1]] < index[loadout[2]], Payloads.key(loadout))
+      end
+    end
+  end)
+
+  it("leave out each loadout with a payload that is left out", function()
+    local function present(slots)
+      local out = {}
+      for _, loadout in ipairs(Payloads.loadouts(slots)) do
+        if Payloads.present(loadout, { tesla = true }) then
+          out[#out + 1] = loadout
+        end
+      end
+      return out
+    end
+    assert.are.equal(25, #present(2))
+    for _, loadout in ipairs(present(2)) do
+      assert.is_nil(Payloads.key(loadout):find("tesla", 1, true))
+    end
+    assert.are.equal(7, #present(1))
+    assert.is_false(Payloads.present({ "acid", "tesla" }, { tesla = true }))
+    assert.is_true(Payloads.present({ "acid", "flame" }, { tesla = true }))
+    assert.is_true(Payloads.present({ "acid" }, {}))
+  end)
+
+  it("copy a loadout into a new table", function()
+    local loadout = { "acid", "flame" }
+    local copy = Payloads.copy(loadout)
+    assert.are.same(loadout, copy)
+    assert.are_not.equal(loadout, copy)
+  end)
+
+  it("keep the names of version 1 for one payload", function()
+    assert.are.equal("ao-biter-larva-explosive", Payloads.loaded_name(BITER, { "explosive" }))
+    assert.are.equal("ao-load-spitter-acid", Payloads.load_recipe(SPITTER, { "acid" }))
+    assert.are.equal("ao-hatch-biter-poison", Payloads.effect_id(BITER, { "poison" }))
+    assert.are.equal("ao-land-biter-poison", Payloads.land_id(BITER, { "poison" }))
+    assert.are.equal(
+      "ao-larva-projectile-spitter-acid",
+      Payloads.projectile_name(SPITTER, { "acid" })
+    )
+  end)
+
+  it("join the payloads of a loadout with a hyphen", function()
+    local loadout = { "grenade", "flame" }
+    assert.are.equal("grenade-flame", Payloads.key(loadout))
+    assert.are.equal("ao-biter-larva-grenade-flame", Payloads.loaded_name(BITER, loadout))
+    assert.are.equal("ao-load-biter-grenade-flame", Payloads.load_recipe(BITER, loadout))
+  end)
+
+  it("decode both effect IDs of every loadout to its species and loadout", function()
+    for _, species in ipairs(Species.ALL) do
+      for _, loadout in ipairs(Payloads.loadouts(2)) do
+        local s, l = Payloads.decode(Payloads.effect_id(species, loadout))
+        assert.are.equal(species, s)
+        assert.are.same(loadout, l)
+        s, l = Payloads.decode_land(Payloads.land_id(species, loadout))
+        assert.are.equal(species, s)
+        assert.are.same(loadout, l)
+      end
+    end
+  end)
+
+  it("decode no ID that is not a loadout", function()
+    for _, id in ipairs({
+      "ao-hatch-biter-acid-acid",
+      "ao-hatch-biter-poison-acid",
+      "ao-hatch-biter-explosive-grenade",
+      "ao-hatch-biter-acid-poison-flame",
+      "ao-hatch-biter-",
+      "ao-hatch-worm-acid",
+    }) do
+      assert.is_nil(Payloads.decode(id), id)
+      assert.is_nil(Payloads.decode_land((id:gsub("hatch", "land"))), id)
+    end
+  end)
+
+  it("decode only the IDs of its own kind", function()
+    assert.is_nil(Payloads.decode_land("ao-hatch-biter-acid-flame"))
+    assert.is_nil(Payloads.decode("ao-land-biter-acid-flame"))
+  end)
+
+  it("give a loadout the research that unlocks its recipe", function()
+    assert.are.equal(Names.ORDNANCE_TECH, Payloads.tech({ "acid" }))
+    assert.are.equal(Names.MORE_TECH, Payloads.tech({ "flame" }))
+    assert.are.equal(Names.ORIFICES_TECH, Payloads.tech({ "explosive", "acid" }))
+    assert.are.equal("ao-expand-orifices-1", Names.ORIFICES_TECH)
+  end)
+
+  it("give no research to an empty loadout or an unknown payload", function()
+    assert.is_nil(Payloads.tech({}))
+    assert.is_nil(Payloads.tech({ "glitter" }))
+  end)
+
+  it("list the items and the icons of a loadout", function()
+    assert.are.same({ "grenade", "sulfuric-acid-barrel" }, Payloads.items({ "grenade", "acid" }))
+    assert.are.same({
+      "__base__/graphics/icons/grenade.png",
+      "__base__/graphics/icons/fluid/sulfuric-acid.png",
+    }, Payloads.icons({ "grenade", "acid" }))
+  end)
+
+  it("skip an unknown payload in the items and the icons", function()
+    assert.are.same({ "grenade" }, Payloads.items({ "glitter", "grenade" }))
+    assert.are.same(
+      { "__base__/graphics/icons/grenade.png" },
+      Payloads.icons({ "grenade", "glitter" })
+    )
+    assert.are.same({}, Payloads.items({}))
   end)
 end)

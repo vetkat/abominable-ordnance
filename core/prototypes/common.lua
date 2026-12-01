@@ -49,6 +49,19 @@ function Common.recipe(name, categories, time, ingredients, results)
   }
 end
 
+-- The order of a row in the tab of the loaded larvae. Row 0 holds the
+-- loaded larvae of a species. Row k holds the warded larvae of the ward
+-- kind with the index k.
+function Common.row_order(species_index, row)
+  return string.format("%02d-%d", species_index, row)
+end
+
+-- The name of a species' row in the tab of the loaded larvae. The prefix
+-- is "ao-" for the loaded larvae, or the warded prefix of a ward kind.
+function Common.row_name(prefix, species_name)
+  return prefix .. "loaded-" .. species_name
+end
+
 -- Space Age's recycler must not turn monster items back into their
 -- ingredients.
 function Common.no_recycling(r)

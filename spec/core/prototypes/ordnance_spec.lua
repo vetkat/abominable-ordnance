@@ -47,13 +47,23 @@ describe("the ordnance prototypes", function()
     assert.are.same(Graphics.remnants("incubator"), all["corpse/ao-incubator-remnants"])
   end)
 
+  it("return a record for each loaded larva, in build order", function()
+    local _, _, loaded = Ordnance.prototypes(Stubs.ordnance_opts())
+    assert.are.equal(66, #loaded)
+    assert.are.same(
+      { name = "ao-biter-larva-explosive", species = "biter", loadout = { "explosive" } },
+      loaded[1]
+    )
+    assert.are.equal("ao-spitter-larva-flame-tesla", loaded[66].name)
+  end)
+
   it("give every larva and loaded larva the sounds of its group, and the casing none", function()
     local all = build()
     local check = Stubs.assert_item_sounds
     for _, species in ipairs(Species.ALL) do
       check(all["item/" .. species.larva], "larva")
       for _, payload in ipairs(Payloads.ALL) do
-        check(all["ammo/" .. Payloads.loaded_name(species, payload)], "loaded-larva")
+        check(all["ammo/" .. Payloads.loaded_name(species, { payload.name })], "loaded-larva")
       end
     end
     assert.is_nil(all["item/" .. Names.CASING].pick_sound)
@@ -106,8 +116,8 @@ describe("the ordnance prototypes", function()
     local all = build()
     for _, species in ipairs(Species.ALL) do
       for _, payload in ipairs(Payloads.ALL) do
-        local item = all["ammo/" .. Payloads.loaded_name(species, payload)]
-        assert.are.same(Graphics.loaded_larva(species, payload), item.icons)
+        local item = all["ammo/" .. Payloads.loaded_name(species, { payload.name })]
+        assert.are.same(Graphics.loaded_larva(species, { payload.icon }), item.icons)
       end
     end
   end)
@@ -169,7 +179,7 @@ describe("the ordnance prototypes", function()
     end
   end)
 
-  it("make sixteen larva rockets that spoil into their loaded effect", function()
+  it("make sixteen larva rockets with one payload that spoil into their loaded effect", function()
     local all = build()
     local count = 0
     for key, p in pairs(all) do
@@ -549,8 +559,8 @@ describe("the blast payload prototypes", function()
         assert.is_table(by_name["recipe/ao-load-" .. species .. "-" .. payload])
       end
     end
-    assert.are.equal(16, #loaded)
-    assert.are.equal("ao-biter-larva-explosive", loaded[1])
+    assert.are.equal(66, #loaded)
+    assert.are.equal("ao-biter-larva-explosive", loaded[1].name)
   end)
 
   it("load a grenade larva from a larva, a grenade and a casing", function()
@@ -565,8 +575,13 @@ describe("the blast payload prototypes", function()
 
   it("hide every loading recipe from the player's crafting screen", function()
     local by_name, loaded = built()
-    for _, name in ipairs(loaded) do
-      local recipe = by_name["recipe/" .. (name:gsub("%-larva%-", "-"):gsub("^ao%-", "ao-load-"))]
+    local species = {}
+    for _, s in ipairs(Species.ALL) do
+      species[s.name] = s
+    end
+    for _, record in ipairs(loaded) do
+      local recipe =
+        by_name["recipe/" .. Payloads.load_recipe(species[record.species], record.loadout)]
       assert.is_true(recipe.hide_from_player_crafting)
     end
     assert.is_nil(by_name["recipe/" .. Names.CASING].hide_from_player_crafting)
@@ -631,7 +646,7 @@ describe("the blast payload prototypes", function()
     assert.is_nil(by_name["recipe/ao-load-biter-grenade"])
     assert.is_nil(by_name["artillery-projectile/ao-larva-projectile-biter-grenade"])
     assert.is_table(by_name["ammo/ao-biter-larva-cluster"])
-    assert.are.equal(14, #loaded)
+    assert.are.equal(54, #loaded)
     assert.are.equal(8, #unlocks(by_name["technology/" .. Names.MORE_TECH]))
   end)
 
@@ -685,7 +700,7 @@ describe("the gland payload prototypes", function()
       assert.is_table(by_name["ammo/ao-biter-larva-" .. payload])
       assert.is_table(by_name["recipe/ao-load-spitter-" .. payload])
     end
-    assert.are.equal(16, #loaded)
+    assert.are.equal(66, #loaded)
   end)
 
   it("build no tesla larva when tesla ammo is left out", function()
@@ -695,7 +710,7 @@ describe("the gland payload prototypes", function()
     local by_name = Stubs.by_name(protos)
     assert.is_nil(by_name["ammo/ao-biter-larva-tesla"])
     assert.is_table(by_name["ammo/ao-biter-larva-flame"])
-    assert.are.equal(14, #loaded)
+    assert.are.equal(50, #loaded)
   end)
 
   it("build the slow sticker from the balance numbers", function()
@@ -780,5 +795,170 @@ describe("the gland payload prototypes", function()
     assert.is_nil(by_name["explosion/" .. Names.SLOW_PUFF])
     assert.is_nil(by_name["beam/" .. Names.BEAM])
     assert.is_table(by_name["explosion/" .. Names.LANDING])
+  end)
+end)
+
+describe("the tab of the loaded larvae", function()
+  local protos = Ordnance.prototypes(Stubs.ordnance_opts())
+  local by_name = Stubs.by_name(protos)
+
+  it("build the group and one row for each species", function()
+    local group = by_name["item-group/" .. Names.LOADED_GROUP]
+    assert.are.equal("z[ao]", group.order)
+    assert.is_table(group.icons)
+    local biter = by_name["item-subgroup/ao-loaded-biter"]
+    local spitter = by_name["item-subgroup/ao-loaded-spitter"]
+    assert.are.equal(Names.LOADED_GROUP, biter.group)
+    assert.are.equal("01-0", biter.order)
+    assert.are.equal("02-0", spitter.order)
+  end)
+
+  it("put each loaded larva in the row of its species, in loadout order", function()
+    local explosive = by_name["ammo/ao-biter-larva-explosive"]
+    local tesla = by_name["ammo/ao-biter-larva-tesla"]
+    assert.are.equal("ao-loaded-biter", explosive.subgroup)
+    assert.are.equal("001", explosive.order)
+    assert.are.equal("008", tesla.order)
+    assert.are.equal("008", by_name["recipe/ao-load-biter-tesla"].order)
+    assert.are.equal("ao-loaded-spitter", by_name["ammo/ao-spitter-larva-acid"].subgroup)
+  end)
+
+  it("build the names of a larva, its recipe and its projectile", function()
+    assert.are.same(
+      { "ao-name.loaded-1", { "ao-species-capital.biter" }, { "ao-payload.acid" } },
+      by_name["ammo/ao-biter-larva-acid"].localised_name
+    )
+    assert.are.same(
+      { "ao-name.load-1", { "ao-species.biter" }, { "ao-payload.acid" } },
+      by_name["recipe/ao-load-biter-acid"].localised_name
+    )
+    assert.are.same(
+      { "ao-name.projectile" },
+      by_name["artillery-projectile/ao-larva-projectile-biter-acid"].localised_name
+    )
+  end)
+
+  it("give a larva with one payload a page of its own", function()
+    assert.is_nil(by_name["ammo/ao-biter-larva-acid"].factoriopedia_alternative)
+  end)
+end)
+
+describe("the larvae with two payloads", function()
+  local function built(left_out)
+    local opts = Stubs.ordnance_opts()
+    opts.left_out = left_out
+    local protos, _, loaded = Ordnance.prototypes(opts)
+    return Stubs.by_name(protos), loaded
+  end
+
+  it("build 33 loaded larvae for each species", function()
+    local by_name, loaded = built()
+    assert.are.equal(66, #loaded)
+    assert.is_table(by_name["ammo/ao-biter-larva-explosive-acid"])
+    assert.is_table(by_name["artillery-projectile/ao-larva-projectile-spitter-flame-tesla"])
+    assert.is_nil(by_name["ammo/ao-biter-larva-explosive-grenade"])
+    assert.is_nil(by_name["ammo/ao-biter-larva-acid-acid"])
+  end)
+
+  it("load two payloads in 10 seconds, from four ingredients", function()
+    local recipe = built()["recipe/ao-load-biter-grenade-acid"]
+    assert.are.equal(10, recipe.energy_required)
+    assert.are.same({
+      { type = "item", name = "ao-biter-larva", amount = 1 },
+      { type = "item", name = "grenade", amount = 1 },
+      { type = "item", name = "sulfuric-acid-barrel", amount = 1 },
+      { type = "item", name = Names.CASING, amount = 1 },
+    }, recipe.ingredients)
+    assert.is_true(recipe.hide_from_player_crafting)
+    assert.are.equal(5, built()["recipe/ao-load-biter-grenade"].energy_required)
+  end)
+
+  it("spoil into the effect of the whole loadout", function()
+    local item = built()["ammo/ao-biter-larva-acid-flame"]
+    assert.are.equal(
+      "ao-hatch-biter-acid-flame",
+      item.spoil_to_trigger_result.trigger.action_delivery.source_effects[1].effect_id
+    )
+  end)
+
+  it("show both badges, and the page of the larva with the first payload", function()
+    local item = built()["ammo/ao-biter-larva-grenade-acid"]
+    assert.are.equal(6, #item.icons)
+    assert.are.equal("ao-biter-larva-grenade", item.factoriopedia_alternative)
+    assert.are.equal("ao-loaded-biter", item.subgroup)
+    assert.are.equal("014", item.order)
+    assert.are.same({
+      "ao-name.loaded-2",
+      { "ao-species-capital.biter" },
+      { "ao-payload.grenade" },
+      { "ao-payload.acid" },
+    }, item.localised_name)
+  end)
+
+  it("unlock every recipe of two payloads with Expand Orifices I", function()
+    local by_name = built()
+    local tech = by_name["technology/" .. Names.ORIFICES_TECH]
+    assert.are.equal(50, #tech.effects)
+    assert.are.same({ Names.MORE_TECH }, tech.prerequisites)
+    assert.are.equal(750, tech.unit.count)
+    assert.are.equal(30, tech.unit.time)
+    assert.are.same(
+      by_name["technology/" .. Names.MORE_TECH].unit.ingredients,
+      tech.unit.ingredients
+    )
+    local more_icons = by_name["technology/" .. Names.MORE_TECH].icons
+    assert.are.same(more_icons, tech.icons)
+    assert.are_not.equal(more_icons, tech.icons)
+  end)
+
+  it("give each loading recipe to exactly one research", function()
+    local by_name = built()
+    local owners = {}
+    for _, name in ipairs({ Names.ORDNANCE_TECH, Names.MORE_TECH, Names.ORIFICES_TECH }) do
+      for _, effect in ipairs(by_name["technology/" .. name].effects) do
+        owners[effect.recipe] = (owners[effect.recipe] or 0) + 1
+      end
+    end
+    local recipes = 0
+    for key, p in pairs(by_name) do
+      if key:find("^recipe/ao%-load%-") then
+        recipes = recipes + 1
+        assert.are.equal(1, owners[p.name], p.name)
+      end
+    end
+    assert.are.equal(66, recipes)
+    assert.are.equal(10, #by_name["technology/" .. Names.MORE_TECH].effects)
+  end)
+
+  it("build nothing with a payload that is left out", function()
+    local by_name, loaded = built({ flame = true })
+    assert.are.equal(50, #loaded)
+    local exists = {}
+    for _, record in ipairs(loaded) do
+      exists[record.name] = true
+      assert.is_nil(record.name:find("flame", 1, true))
+    end
+    for _, effect in ipairs(by_name["technology/" .. Names.ORIFICES_TECH].effects) do
+      assert.is_table(by_name["recipe/" .. effect.recipe], effect.recipe)
+    end
+    for _, record in ipairs(loaded) do
+      local alternative = by_name["ammo/" .. record.name].factoriopedia_alternative
+      assert.is_true(alternative == nil or exists[alternative] == true, record.name)
+    end
+  end)
+
+  it("need Ordnance loading when MOAR PAYLOADS does not exist", function()
+    local by_name =
+      built({ grenade = true, cluster = true, slowdown = true, flame = true, tesla = true })
+    assert.is_nil(by_name["technology/" .. Names.MORE_TECH])
+    local tech = by_name["technology/" .. Names.ORIFICES_TECH]
+    assert.are.same({ Names.ORDNANCE_TECH }, tech.prerequisites)
+    assert.are.equal(6, #tech.effects)
+  end)
+
+  it("build no Expand Orifices I with no recipe of two payloads", function()
+    local by_name =
+      built({ acid = true, poison = true, slowdown = true, flame = true, tesla = true })
+    assert.is_nil(by_name["technology/" .. Names.ORIFICES_TECH])
   end)
 end)

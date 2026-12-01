@@ -153,7 +153,7 @@ describe("the cryo ward", function()
       total = total + 1
     end
     assert.are.equal(base + cryo_only, total)
-    assert.are.equal(127, total)
+    assert.are.equal(131, total)
   end)
 
   it("makes no cryo prototype from the base kind alone", function()
@@ -164,6 +164,7 @@ describe("the cryo ward", function()
 
   it("gives every lifecycle item a cryo-warded item, 100 times slower", function()
     local all, src = build()
+    local row = Stubs.row(Stasis.CRYO)
     for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
       local source = src["item/" .. name] or src["ammo/" .. name]
       local warded = all["item/" .. Stasis.warded_name(Stasis.CRYO, name)]
@@ -178,7 +179,7 @@ describe("the cryo ward", function()
       assert.are.equal(source.stack_size, warded.stack_size)
       assert.are.equal(source.weight, warded.weight, name)
       assert.is_false(warded.auto_recycle)
-      assert.are.equal(Stasis.SUBGROUP, warded.subgroup)
+      assert.are.equal(row(name), warded.subgroup, name)
     end
     assert.are.equal("ao-cryo-warded-biter-egg", Stasis.warded_name(Stasis.CRYO, "ao-biter-egg"))
   end)
@@ -220,6 +221,7 @@ describe("the cryo ward", function()
 
   it("packs and unpacks with the cryo ward anywhere, with the slice 5 locks", function()
     local all = build()
+    local row = Stubs.row(Stasis.CRYO)
     for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
       local pack_name = Stasis.pack_recipe(Stasis.CRYO, name)
       local unpack_name = Stasis.unpack_recipe(Stasis.CRYO, name)
@@ -234,7 +236,7 @@ describe("the cryo ward", function()
           assert.is_false(r[flag], recipe .. " " .. flag)
         end
         assert.are.equal(0, r.maximum_productivity)
-        assert.are.equal(Stasis.SUBGROUP, r.subgroup)
+        assert.are.equal(row(name), r.subgroup, recipe)
         assert.is_false(r.enabled)
         for _, result in ipairs(r.results) do
           assert.is_nil(result.always_fresh)

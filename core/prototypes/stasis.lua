@@ -8,6 +8,7 @@
 local Balance = require("core.balance")
 local Common = require("core.prototypes.common")
 local Graphics = require("core.prototypes.graphics")
+local Labels = require("core.prototypes.labels")
 local Names = require("core.names")
 local Species = require("core.species")
 
@@ -169,9 +170,22 @@ function Stasis.kinds(facts)
   return kinds, missing
 end
 
--- The lifecycle items that a ward holds: the eggs, the larvae and the
--- loaded larvae in the list loaded. Ordnance.prototypes returns that
--- list. It raises an error for a nil list.
+-- The records of loaded that a ward holds: only a larva with one payload
+-- gets warded versions. The order stays.
+local function wardable(loaded)
+  local out = {}
+  for _, record in ipairs(loaded) do
+    if #record.loadout == 1 then
+      out[#out + 1] = record
+    end
+  end
+  return out
+end
+
+-- The lifecycle items that a ward holds: the eggs, the larvae and some
+-- loaded larvae. loaded is the list of records { name, species,
+-- loadout } that Ordnance.prototypes returns. A record with more than
+-- one payload stays out. It raises an error for a nil list.
 function Stasis.lifecycle_names(loaded)
   if not loaded then
     error("stasis: Stasis.lifecycle_names needs the list of loaded larvae")
@@ -181,8 +195,8 @@ function Stasis.lifecycle_names(loaded)
     names[#names + 1] = species.egg
     names[#names + 1] = species.larva
   end
-  for _, name in ipairs(loaded) do
-    names[#names + 1] = name
+  for _, record in ipairs(wardable(loaded)) do
+    names[#names + 1] = record.name
   end
   return names
 end
@@ -241,9 +255,28 @@ function Stasis.weighted(list, lift_weight)
   return out
 end
 
+-- The pattern of a prefix in the locale section ao-name: the prefix
+-- without "ao-" and without the last hyphen.
+local function pattern(prefix)
+  return (prefix:gsub("^ao%-", ""):gsub("%-$", ""))
+end
+
+-- Puts a warded loaded larva or one of its recipes in the row of its
+-- species. It also gives the prototype its built name. record is { name,
+-- species, loadout }. prefix is the kind prefix of the prototype. A nil
+-- record changes nothing.
+local function in_row(p, kind, prefix, record)
+  if record then
+    p.subgroup = Common.row_name(kind.warded, record.species)
+    p.localised_name = Labels.loadout(pattern(prefix), record.species, record.loadout, false)
+  end
+  return p
+end
+
 -- A warded item is a new plain item. It never copies the source, so a
--- larva rocket's ammo fields stay out.
-local function warded(source, kind)
+-- larva rocket's ammo fields stay out. A warded loaded larva sits in a
+-- row of its own, sorts like its larva and shows the page of its larva.
+local function warded(source, kind, record)
   local p = Common.item(
     Stasis.warded_name(kind, source.name),
     with_ward(source.icons, kind),
@@ -258,11 +291,15 @@ local function warded(source, kind)
   for field, sound in pairs(Common.pick(source, Graphics.ITEM_SOUNDS)) do
     p[field] = sound
   end
-  return p
+  if record then
+    p.order = source.order
+    p.factoriopedia_alternative = source.name
+  end
+  return in_row(p, kind, kind.warded, record)
 end
 
 -- Pack and unpack sort by their warded item's order, pack first.
-local function pack(source, ward, kind)
+local function pack(source, ward, kind, record)
   local r = locked(
     Common.recipe(
       Stasis.pack_recipe(kind, source.name),
@@ -273,10 +310,10 @@ local function pack(source, ward, kind)
     )
   )
   r.order = ward.order .. "-a"
-  return r
+  return in_row(r, kind, kind.pack, record)
 end
 
-local function unpack(source, ward, kind)
+local function unpack(source, ward, kind, record)
   local r = locked(
     Common.recipe(
       Stasis.unpack_recipe(kind, source.name),
@@ -289,7 +326,7 @@ local function unpack(source, ward, kind)
   r.order = ward.order .. "-b"
   r.main_product = source.name
   r.icons = with_ward(source.icons, kind)
-  return r
+  return in_row(r, kind, kind.unpack, record)
 end
 
 -- The subgroup for every stasis prototype, of every kind.
@@ -300,6 +337,23 @@ local function subgroup()
     group = "intermediate-products",
     order = "z[ao]-stasis",
   }
+end
+
+-- The rows of a kind in the tab of the loaded larvae. Each species has
+-- one row for its warded larvae. index is the place of the kind in the
+-- list of kinds. It orders the row after the loaded larvae of its
+-- species.
+local function rows(kind, index)
+  local out = {}
+  for i, species in ipairs(Species.ALL) do
+    out[#out + 1] = {
+      type = "item-subgroup",
+      name = Common.row_name(kind.warded, species.name),
+      group = Names.LOADED_GROUP,
+      order = Common.row_order(i, index),
+    }
+  end
+  return out
 end
 
 -- A kind's ward item and the recipe that makes it.
@@ -321,21 +375,24 @@ local function ward_kit(kind)
   return ward_item, recipe
 end
 
--- One kind's ward, its warded items, their recipes and its research.
--- by_name indexes the lifecycle items, and names lists them. It raises
--- an error for a lifecycle item that by_name lacks, because the pack
--- and unpack recipes need it.
-local function kind_prototypes(kind, by_name, names)
+-- One kind's rows, ward, warded items, recipes and research. The kind
+-- has the place index in the list of kinds. The table by_name holds the
+-- lifecycle items, and names lists them. The table records holds the
+-- loaded larva records. A lifecycle item that by_name lacks raises an
+-- error, because its recipes need it.
+local function kind_prototypes(kind, index, by_name, names, records)
   local ward_item, ward_recipe = ward_kit(kind)
-  local out = { ward_item, ward_recipe }
+  local out = rows(kind, index)
+  Common.append(out, { ward_item, ward_recipe })
   local unlocks = { ward_recipe.name }
   for _, name in ipairs(names) do
     local source = by_name[name]
     if not source then
       error("stasis: the sources lack the lifecycle item " .. name)
     end
-    local w = warded(source, kind)
-    local p, u = pack(source, w, kind), unpack(source, w, kind)
+    local record = records[name]
+    local w = warded(source, kind, record)
+    local p, u = pack(source, w, kind, record), unpack(source, w, kind, record)
     Common.append(out, { w, p, u })
     Common.append(unlocks, { p.name, u.name })
   end
@@ -355,8 +412,9 @@ end
 -- Returns the stasis prototypes of every kind in kinds, with the
 -- subgroup once. sources is a list of prototypes that holds the
 -- lifecycle items. Lifecycle.prototypes and Ordnance.prototypes
--- return such lists. loaded is the list of loaded larva names that
--- Ordnance.prototypes returns. A nil list raises an error.
+-- return such lists. loaded is the list of every loaded larva record
+-- that Ordnance.prototypes returns. Only the records with one payload
+-- get wards, as in Stasis.lifecycle_names. A nil list raises an error.
 function Stasis.prototypes(sources, kinds, loaded)
   if not kinds then
     error("stasis: Stasis.prototypes needs a list of kinds")
@@ -368,9 +426,13 @@ function Stasis.prototypes(sources, kinds, loaded)
     end
   end
   local names = Stasis.lifecycle_names(loaded)
+  local records = {}
+  for _, record in ipairs(wardable(loaded)) do
+    records[record.name] = record
+  end
   local out = { subgroup() }
-  for _, kind in ipairs(kinds) do
-    Common.append(out, kind_prototypes(kind, by_name, names))
+  for index, kind in ipairs(kinds) do
+    Common.append(out, kind_prototypes(kind, index, by_name, names, records))
   end
   return out
 end

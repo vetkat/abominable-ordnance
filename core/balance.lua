@@ -50,6 +50,7 @@ return {
   },
   ordnance_research = { count = 250, time = 30 },
   more_payloads_research = { count = 500, time = 30 },
+  orifices_research = { count = 750, time = 30 },
   acid_spread = 1.5,
   -- The trail pass runs every live effect, not only acid. The name
   -- stays for old saves.
@@ -123,7 +124,7 @@ return {
     radius = 5,
     per_payload = 2,
     per_size = 1,
-    max_payloads = 1,
+    max_payloads = 2,
     scan_ticks = 30,
     idle_ticks = 5 * MINUTE,
     pass_ticks = 600,

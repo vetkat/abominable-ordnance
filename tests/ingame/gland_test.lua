@@ -36,69 +36,8 @@ test("a live effect with no look-alike raises no error", function()
   assert(before == after, "the live effect made " .. (after - before) .. " entities")
 end)
 
-local function at(spot)
-  return { x = spot[1], y = spot[2] }
-end
-
-local function hurt(entity)
-  return not entity.valid or entity.health < entity.max_health
-end
-
 local function whole(entity)
   return entity.valid and entity.health == entity.max_health
-end
-
--- The number of slow stickers on an entity, or -1 when the entity no
--- longer exists.
-local function stickers_of(entity)
-  if not entity.valid then
-    return -1
-  end
-  local count = 0
-  for _, sticker in pairs(entity.stickers or {}) do
-    if sticker.name == Names.SLOW_STICKER then
-      count = count + 1
-    end
-  end
-  return count
-end
-
--- A native or tamed monster that stands still.
-local function still(name, position, force)
-  local biter = surface().create_entity({ name = name, position = position, force = force })
-  biter.disabled_by_script = true
-  return biter
-end
-
--- A tamed monster with a loaded entry, as a live effect reads it.
-local function loaded(spot, payload)
-  local biter = still("medium-biter", spot, Names.TAMED)
-  local entry = { unit = biter, payloads = { payload }, test = true }
-  storage.loaded[biter.unit_number] = entry
-  return biter, entry
-end
-
-local function unload(biter)
-  if biter.valid then
-    storage.loaded[biter.unit_number] = nil
-  end
-end
-
--- Destroys each fire and look-alike flame within 6 tiles of a spot.
-local function put_out(spot)
-  for _, fire in
-    pairs(surface().find_entities_filtered({
-      name = { Names.TREE_FIRE, Names.FLAME, Names.FLAME_TRAIL },
-      position = spot,
-      radius = 6,
-    }))
-  do
-    fire.destroy()
-  end
-end
-
-local function count_named(name, spot, radius)
-  return #surface().find_entities_filtered({ name = name, position = spot, radius = radius })
 end
 
 local function destroy_named(name, spot, radius)
@@ -109,31 +48,9 @@ local function destroy_named(name, spot, radius)
   end
 end
 
--- Runs one detonation of a payload at a spot on a queue and a hazard
--- table of its own, with one hazard pass. Other tests leave entries in
--- the shared tables. Then read(spot) runs in the same tick, before the
--- fires of the flame go out. It returns what read returns.
-local function detonate(spot, payload, read)
-  local fields = { "detonations", "detonation_counter" }
-  for _, field in ipairs(Helpers.HAZARD_FIELDS) do
-    fields[#fields + 1] = field
-  end
-  local result
-  local ok, err = pcall(Helpers.without, fields, function()
-    storage.hazards, storage.hazard_counter = {}, 0
-    Damage.queue(surface(), at(spot), { payload }, Names.TAMED)
-    Damage.run_detonations()
-    Damage.run_hazards(game.tick)
-    result = read and read(spot)
-  end)
-  put_out(spot)
-  assert(ok, err)
-  return result
-end
-
 local function flame_scene(spot, tree_count)
   local scene = {
-    biter = still("big-biter", { spot[1] + 1.5, spot[2] }, "enemy"),
+    biter = Helpers.still("big-biter", { spot[1] + 1.5, spot[2] }, "enemy"),
     chest = Helpers.chest(surface(), { spot[1] - 1.5, spot[2] }),
     rock = surface().create_entity({ name = "big-rock", position = { spot[1], spot[2] - 2 } }),
     trees = {},
@@ -157,14 +74,14 @@ test("a flame death burns creatures, plants and buildings, and no rock", functio
   local spot = { 4100.5, 8000.5 }
   Helpers.arena(surface(), spot)
   local scene = flame_scene(spot, 1)
-  local ok, flames = pcall(detonate, spot, "flame", function(s)
-    return count_named(Names.FLAME, s, 6)
+  local ok, flames = pcall(Helpers.detonate, spot, { "flame" }, function(s)
+    return Helpers.count_named(Names.FLAME, s, 6)
   end)
   local result = {
-    biter = hurt(scene.biter),
-    tree = hurt(scene.trees[1]),
-    chest = hurt(scene.chest),
-    rock = hurt(scene.rock),
+    biter = Helpers.hurt(scene.biter),
+    tree = Helpers.hurt(scene.trees[1]),
+    chest = Helpers.hurt(scene.chest),
+    rock = Helpers.hurt(scene.rock),
   }
   Helpers.destroy_all(scene_things(scene))
   assert(ok, flames)
@@ -179,8 +96,8 @@ test("a flame death sets a tree alight", function()
   local spot = { 4200.5, 8000.5 }
   Helpers.arena(surface(), spot)
   local scene = flame_scene(spot, 3)
-  local ok, fires = pcall(detonate, spot, "flame", function(s)
-    return count_named(Names.TREE_FIRE, s, 3)
+  local ok, fires = pcall(Helpers.detonate, spot, { "flame" }, function(s)
+    return Helpers.count_named(Names.TREE_FIRE, s, 3)
   end)
   Helpers.destroy_all(scene_things(scene))
   assert(ok, fires)
@@ -207,11 +124,11 @@ test("a flame death sets at most 10 trees alight", function()
       end
     end
   end
-  local ok, fires = pcall(detonate, spot, "flame", function(s)
-    return count_named(Names.TREE_FIRE, s, 4)
+  local ok, fires = pcall(Helpers.detonate, spot, { "flame" }, function(s)
+    return Helpers.count_named(Names.TREE_FIRE, s, 4)
   end)
   Helpers.destroy_all(trees)
-  put_out(spot)
+  Helpers.put_out(spot)
   assert(ok, fires)
   assert(#trees == 14, #trees .. " trees were placed")
   local limit = Balance.payload_damage.flame.trees
@@ -230,11 +147,14 @@ test("a flame death burns with no tree fire prototype", function()
     end
     return exists(name)
   end
-  local ok, counts = pcall(detonate, spot, "flame", function(s)
-    return { fire = count_named(Names.TREE_FIRE, s, 3), flame = count_named(Names.FLAME, s, 6) }
+  local ok, counts = pcall(Helpers.detonate, spot, { "flame" }, function(s)
+    return {
+      fire = Helpers.count_named(Names.TREE_FIRE, s, 3),
+      flame = Helpers.count_named(Names.FLAME, s, 6),
+    }
   end)
   Damage.entity_exists = exists
-  local chest_hurt = hurt(scene.chest)
+  local chest_hurt = Helpers.hurt(scene.chest)
   Helpers.destroy_all(scene_things(scene))
   assert(ok, counts)
   assert(chest_hurt, "the burst spared the chest")
@@ -245,24 +165,24 @@ end)
 test("a fire trail does not spread", function()
   local spot = { 4400.5, 8000.5 }
   Helpers.arena(surface(), spot)
-  local biter, entry = loaded(spot, "flame")
+  local biter, entry = Helpers.loaded_biter(spot, { "flame" })
   local trees = {}
   for i = 1, 3 do
     trees[i] = surface().create_entity({ name = "tree-01", position = { spot[1] + i, spot[2] } })
   end
   local ok, err = pcall(Damage.live, entry, Names.TAMED)
-  local first = count_named(Names.FLAME_TRAIL, spot, 5)
-  unload(biter)
+  local first = Helpers.count_named(Names.FLAME_TRAIL, spot, 5)
+  Helpers.unload(biter)
   Helpers.destroy_all({ biter })
   if not (ok and first == 1) then
     Helpers.destroy_all(trees)
-    put_out(spot)
+    Helpers.put_out(spot)
     error(ok and (first .. " trails after the first visit") or err)
   end
   after_ticks(180, function()
-    local trail = count_named(Names.FLAME_TRAIL, spot, 5)
-    local fires = count_named(Names.TREE_FIRE, spot, 5)
-    put_out(spot)
+    local trail = Helpers.count_named(Names.FLAME_TRAIL, spot, 5)
+    local fires = Helpers.count_named(Names.TREE_FIRE, spot, 5)
+    Helpers.put_out(spot)
     Helpers.destroy_all(trees)
     assert(trail == 0, trail .. " trails")
     assert(fires == 0, fires .. " tree fires")
@@ -272,17 +192,17 @@ end)
 test("a flame burst is gone when its hazard ends", function()
   local spot = { 5500.5, 8000.5 }
   Helpers.arena(surface(), spot)
-  local flame = surface().create_entity({ name = Names.FLAME, position = at(spot) })
+  local flame = surface().create_entity({ name = Names.FLAME, position = Helpers.at(spot) })
   assert(flame and flame.valid, "the flame was not created")
   after_ticks(450, function()
-    local mid = count_named(Names.FLAME, spot, 3)
+    local mid = Helpers.count_named(Names.FLAME, spot, 3)
     if mid ~= 1 then
-      put_out(spot)
+      Helpers.put_out(spot)
       error(mid .. " flames after 450 ticks")
     end
     after_ticks(300, function()
-      local count = count_named(Names.FLAME, spot, 3)
-      put_out(spot)
+      local count = Helpers.count_named(Names.FLAME, spot, 3)
+      Helpers.put_out(spot)
       assert(count == 0, count .. " flames after 750 ticks")
     end)
   end)
@@ -291,13 +211,13 @@ end)
 test("a fire trail hurts a native and spares its pack", function()
   local spot = { 4500.5, 8000.5 }
   Helpers.arena(surface(), spot)
-  local biter, entry = loaded(spot, "flame")
-  local pack = still("big-biter", { spot[1] - 0.5, spot[2] }, Names.TAMED)
-  local native = still("big-biter", { spot[1] + 0.5, spot[2] }, "enemy")
+  local biter, entry = Helpers.loaded_biter(spot, { "flame" })
+  local pack = Helpers.still("big-biter", { spot[1] - 0.5, spot[2] }, Names.TAMED)
+  local native = Helpers.still("big-biter", { spot[1] + 0.5, spot[2] }, "enemy")
   local ok, err = pcall(Damage.live, entry, Names.TAMED)
-  local result = { native = hurt(native), pack = hurt(pack) }
-  unload(biter)
-  put_out(spot)
+  local result = { native = Helpers.hurt(native), pack = Helpers.hurt(pack) }
+  Helpers.unload(biter)
+  Helpers.put_out(spot)
   Helpers.destroy_all({ biter, pack, native })
   assert(ok, err)
   assert(result.native, "the trail spared the native")
@@ -307,22 +227,22 @@ end)
 test("a slowdown death slows mobile targets and takes no health", function()
   local spot = { 4600.5, 8000.5 }
   Helpers.arena(surface(), spot)
-  local native = still("big-biter", { spot[1] + 2, spot[2] }, "enemy")
+  local native = Helpers.still("big-biter", { spot[1] + 2, spot[2] }, "enemy")
   local car =
     surface().create_entity({ name = "car", position = { spot[1] - 3, spot[2] }, force = "player" })
-  local pack = still("big-biter", { spot[1], spot[2] + 2 }, Names.TAMED)
+  local pack = Helpers.still("big-biter", { spot[1], spot[2] + 2 }, Names.TAMED)
   local spider = surface().create_entity({
     name = "spidertron",
     position = { spot[1] + 3, spot[2] + 3 },
     force = "player",
   })
-  local ok, bursts = pcall(detonate, spot, "slowdown", function(s)
-    return count_named(Names.SLOW_BURST, s, 1)
+  local ok, bursts = pcall(Helpers.detonate, spot, { "slowdown" }, function(s)
+    return Helpers.count_named(Names.SLOW_BURST, s, 1)
   end)
   local things = { native, car, pack, spider }
   local stickers, full = {}, {}
   for i, entity in ipairs(things) do
-    stickers[i], full[i] = stickers_of(entity), whole(entity)
+    stickers[i], full[i] = Helpers.stickers_of(entity), whole(entity)
   end
   destroy_named(Names.SLOW_BURST, spot, 6)
   Helpers.destroy_all(things)
@@ -338,9 +258,9 @@ tags("space-age")
 test("a slowdown death slows a pentapod", function()
   local spot = { 5600.5, 8000.5 }
   Helpers.arena(surface(), spot)
-  local pentapod = still("small-strafer-pentapod", { spot[1] + 2, spot[2] }, "enemy")
-  local ok, err = pcall(detonate, spot, "slowdown")
-  local count = stickers_of(pentapod)
+  local pentapod = Helpers.still("small-strafer-pentapod", { spot[1] + 2, spot[2] }, "enemy")
+  local ok, err = pcall(Helpers.detonate, spot, { "slowdown" })
+  local count = Helpers.stickers_of(pentapod)
   destroy_named(Names.SLOW_BURST, spot, 6)
   Helpers.destroy_all({ pentapod })
   assert(ok, err)
@@ -350,15 +270,15 @@ end)
 test("a slowdown death with no sticker prototype raises no error", function()
   local spot = { 5700.5, 8000.5 }
   Helpers.arena(surface(), spot)
-  local native = still("big-biter", { spot[1] + 2, spot[2] }, "enemy")
+  local native = Helpers.still("big-biter", { spot[1] + 2, spot[2] }, "enemy")
   local exists = Damage.entity_exists
   ---@diagnostic disable-next-line: duplicate-set-field
   Damage.entity_exists = function(name)
     return name ~= Names.SLOW_STICKER and exists(name)
   end
-  local ok, err = pcall(detonate, spot, "slowdown")
+  local ok, err = pcall(Helpers.detonate, spot, { "slowdown" })
   Damage.entity_exists = exists
-  local count = stickers_of(native)
+  local count = Helpers.stickers_of(native)
   destroy_named(Names.SLOW_BURST, spot, 6)
   Helpers.destroy_all({ native })
   assert(ok, err)
@@ -370,8 +290,8 @@ test("a slowdown death spares what cannot move", function()
   Helpers.arena(surface(), spot)
   local tree = surface().create_entity({ name = "tree-01", position = { spot[1] + 2, spot[2] } })
   local chest = Helpers.chest(surface(), { spot[1] - 2, spot[2] })
-  local ok, err = pcall(detonate, spot, "slowdown")
-  local counts = { stickers_of(tree), stickers_of(chest) }
+  local ok, err = pcall(Helpers.detonate, spot, { "slowdown" })
+  local counts = { Helpers.stickers_of(tree), Helpers.stickers_of(chest) }
   destroy_named(Names.SLOW_BURST, spot, 6)
   Helpers.destroy_all({ tree, chest })
   assert(ok, err)
@@ -382,18 +302,18 @@ end)
 test("a slowdown aura slows a native and a player, and spares its pack", function()
   local spot = { 4800.5, 8000.5 }
   Helpers.arena(surface(), spot)
-  local biter, entry = loaded(spot, "slowdown")
-  local pack = still("big-biter", { spot[1] - 2, spot[2] }, Names.TAMED)
-  local native = still("big-biter", { spot[1] + 2, spot[2] }, "enemy")
+  local biter, entry = Helpers.loaded_biter(spot, { "slowdown" })
+  local pack = Helpers.still("big-biter", { spot[1] - 2, spot[2] }, Names.TAMED)
+  local native = Helpers.still("big-biter", { spot[1] + 2, spot[2] }, "enemy")
   local character = Helpers.character(surface(), { spot[1], spot[2] + 2 })
   local ok, err = pcall(Damage.live, entry, Names.TAMED)
   local counts = {
-    native = stickers_of(native),
-    character = stickers_of(character),
-    pack = stickers_of(pack),
-    puffs = count_named(Names.SLOW_PUFF, spot, 1),
+    native = Helpers.stickers_of(native),
+    character = Helpers.stickers_of(character),
+    pack = Helpers.stickers_of(pack),
+    puffs = Helpers.count_named(Names.SLOW_PUFF, spot, 1),
   }
-  unload(biter)
+  Helpers.unload(biter)
   destroy_named(Names.SLOW_PUFF, spot, 6)
   Helpers.destroy_all({ biter, pack, native, character })
   assert(ok, err)
@@ -408,7 +328,7 @@ local function ring(spot, count, radius, name)
   local natives = {}
   for i = 1, count do
     local angle = i * 2 * math.pi / count
-    natives[i] = still(
+    natives[i] = Helpers.still(
       name or "big-biter",
       { spot[1] + radius * math.cos(angle), spot[2] + radius * math.sin(angle) },
       "enemy"
@@ -420,7 +340,7 @@ end
 local function count_hurt(entities)
   local count = 0
   for _, entity in ipairs(entities) do
-    if hurt(entity) then
+    if Helpers.hurt(entity) then
       count = count + 1
     end
   end
@@ -430,15 +350,15 @@ end
 test("a slowdown aura slows at most 8 targets", function()
   local spot = { 4900.5, 8000.5 }
   Helpers.arena(surface(), spot)
-  local biter, entry = loaded(spot, "slowdown")
+  local biter, entry = Helpers.loaded_biter(spot, { "slowdown" })
   local natives = ring(spot, 12, 2)
   local ok, err = pcall(Damage.live, entry, Names.TAMED)
   local slowed = 0
   local limit = Balance.payload_damage.slow_aura.max_targets
   for _, native in ipairs(natives) do
-    slowed = slowed + math.min(stickers_of(native), 1)
+    slowed = slowed + math.min(Helpers.stickers_of(native), 1)
   end
-  unload(biter)
+  Helpers.unload(biter)
   destroy_named(Names.SLOW_PUFF, spot, 6)
   Helpers.destroy_all(natives)
   Helpers.destroy_all({ biter })
@@ -450,7 +370,7 @@ tags("space-age")
 test("a tesla death hurts creatures only", function()
   local spot = { 5000.5, 8000.5 }
   Helpers.arena(surface(), spot)
-  local native = still("big-biter", { spot[1] + 2, spot[2] }, "enemy")
+  local native = Helpers.still("big-biter", { spot[1] + 2, spot[2] }, "enemy")
   local tree = surface().create_entity({ name = "tree-01", position = { spot[1], spot[2] + 2 } })
   local chest = Helpers.chest(surface(), { spot[1] - 2, spot[2] })
   local nest = surface().create_entity({
@@ -458,10 +378,11 @@ test("a tesla death hurts creatures only", function()
     position = { spot[1], spot[2] - 4 },
     force = "enemy",
   })
-  local ok, beams = pcall(detonate, spot, "tesla", function(s)
-    return count_named(Names.BEAM, s, 8)
+  local ok, beams = pcall(Helpers.detonate, spot, { "tesla" }, function(s)
+    return Helpers.count_named(Names.BEAM, s, 8)
   end)
-  local result = { hurt(native), hurt(tree), hurt(chest), hurt(nest) }
+  local result =
+    { Helpers.hurt(native), Helpers.hurt(tree), Helpers.hurt(chest), Helpers.hurt(nest) }
   destroy_named(Names.BEAM, spot, 8)
   Helpers.destroy_all({ native, tree, chest, nest })
   assert(ok, beams)
@@ -477,7 +398,7 @@ test("a tesla death hits at most 10 creatures", function()
   local spot = { 5100.5, 8000.5 }
   Helpers.arena(surface(), spot)
   local natives = ring(spot, 14, 4)
-  local ok, err = pcall(detonate, spot, "tesla")
+  local ok, err = pcall(Helpers.detonate, spot, { "tesla" })
   local count = count_hurt(natives)
   destroy_named(Names.BEAM, spot, 8)
   Helpers.destroy_all(natives)
@@ -489,12 +410,12 @@ tags("space-age")
 test("a tesla arc hits at most 3 creatures and spares its pack", function()
   local spot = { 5200.5, 8000.5 }
   Helpers.arena(surface(), spot)
-  local biter, entry = loaded(spot, "tesla")
-  local pack = still("big-biter", { spot[1] - 1, spot[2] }, Names.TAMED)
+  local biter, entry = Helpers.loaded_biter(spot, { "tesla" })
+  local pack = Helpers.still("big-biter", { spot[1] - 1, spot[2] }, Names.TAMED)
   local natives = ring(spot, 5, 1.5)
   local ok, err = pcall(Damage.live, entry, Names.TAMED)
-  local count, pack_hurt = count_hurt(natives), hurt(pack)
-  unload(biter)
+  local count, pack_hurt = count_hurt(natives), Helpers.hurt(pack)
+  Helpers.unload(biter)
   destroy_named(Names.BEAM, spot, 8)
   Helpers.destroy_all(natives)
   Helpers.destroy_all({ biter, pack })
@@ -507,11 +428,11 @@ tags("space-age")
 test("a tesla arc reaches a player", function()
   local spot = { 5300.5, 8000.5 }
   Helpers.arena(surface(), spot)
-  local biter, entry = loaded(spot, "tesla")
+  local biter, entry = Helpers.loaded_biter(spot, { "tesla" })
   local character = Helpers.character(surface(), { spot[1] + 1.5, spot[2] })
   local ok, err = pcall(Damage.live, entry, Names.TAMED)
-  local character_hurt = hurt(character)
-  unload(biter)
+  local character_hurt = Helpers.hurt(character)
+  Helpers.unload(biter)
   destroy_named(Names.BEAM, spot, 8)
   Helpers.destroy_all({ biter, character })
   assert(ok, err)
@@ -524,14 +445,14 @@ test("a hit with a missing beam raises no error", function()
   local chest = Helpers.chest(surface(), { spot[1] + 1, spot[2] })
   local ok, err = pcall(Damage.hit, {
     surface = surface(),
-    position = at(spot),
+    position = Helpers.at(spot),
     radius = 4,
     payload = "explosive",
     damage = 50,
     force = Names.TAMED,
-    beam = { name = "ao-no-such-beam", position = at(spot) },
+    beam = { name = "ao-no-such-beam", position = Helpers.at(spot) },
   })
-  local chest_hurt = hurt(chest)
+  local chest_hurt = Helpers.hurt(chest)
   Helpers.destroy_all({ chest })
   assert(ok, err)
   assert(chest_hurt, "the hit spared the chest")
