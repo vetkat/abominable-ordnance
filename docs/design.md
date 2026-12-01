@@ -610,6 +610,11 @@ Answered:
 
 Open:
 
+- [ ] Version 2: which rule does the third slot of a pentapod get? With
+  the rule of the two-slot species, a pentapod has 89 loaded larvae. A
+  two-slot species has 39. Version 2 then has 5 × 39 + 3 × 89 = 462
+  loaded larvae with Space Age. Decide this before the pentapod slice
+  starts.
 - [ ] Version 2: a blueprint or a script can set the cryo ward recipe off
   Aquilo, and the game then crafts it. Does the cryo ward need a script
   guard?
