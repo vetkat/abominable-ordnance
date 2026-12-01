@@ -6,6 +6,7 @@
 local Balance = require("core.balance")
 local Forces = require("core.forces")
 local Hazards = require("core.hazards")
+local Names = require("core.names")
 local Payloads = require("core.payloads")
 local Trail = require("core.trail")
 
@@ -165,9 +166,15 @@ function Damage.damage_type(payload, damage_prototypes)
   return nil
 end
 
--- The spec gives the slowdown to units and characters only. Vehicles
--- and the spider-units of Space Age get no slowdown.
-local MOBILE = { unit = true, character = true }
+-- The mobile types: the entities that move and take a sticker. A
+-- slowdown and an acid pool slow them. A sticker on any other type
+-- raises an error, so a search for stickers names these types.
+local MOBILE_TYPES = { "unit", "character", "spider-unit", "car", "spider-vehicle" }
+local MOBILE = {}
+for _, t in ipairs(MOBILE_TYPES) do
+  MOBILE[t] = true
+end
+Damage.MOBILE = MOBILE
 
 -- The sticker of a payload, or nil when it has none or entity_prototypes
 -- lacks it as a sticker. Another mod can remove it or reuse its name.
@@ -177,11 +184,77 @@ function Damage.sticker(payload, entity_prototypes)
   return proto and proto.type == "sticker" and name or nil
 end
 
+-- The force that deals an effect to a target. It is the dealing force,
+-- or the neutral one when the target's friendly fire is off. The cache
+-- holds one answer for each target force.
+local function attacker_of(cache, dealer, target)
+  local force = target.force
+  local attacker = cache[force.name]
+  if not attacker then
+    attacker = Forces.attacker(dealer, force.name, force.friendly_fire)
+    cache[force.name] = attacker
+  end
+  return attacker
+end
+
+-- Puts the slow sticker on each mobile target in a radius and returns
+-- the number of stickers. opts has surface, position, radius and force
+-- (a force name). It can have limit (the most targets) and spare_force
+-- (a force name whose entities it spares). It deals no damage. It
+-- does nothing when the sticker prototype is missing or not a sticker.
+-- A second sticker replaces the first, so it never looks for one.
+function Damage.slow(opts)
+  local proto = prototypes.entity[Names.SLOW_STICKER]
+  if not (proto and proto.type == "sticker") then
+    return 0
+  end
+  local count = 0
+  local attackers = {}
+  local found = opts.surface.find_entities_filtered({
+    position = opts.position,
+    radius = opts.radius,
+    type = MOBILE_TYPES,
+    force = forces_but(opts.spare_force),
+    limit = opts.limit,
+  })
+  for _, target in pairs(found) do
+    if target.valid then
+      local sticker = opts.surface.create_entity({
+        name = Names.SLOW_STICKER,
+        position = target.position,
+        target = target,
+        force = attacker_of(attackers, opts.force, target),
+      })
+      count = count + (sticker and 1 or 0)
+    end
+  end
+  return count
+end
+
+-- Shows a beam from the source entity, or from the position, to a
+-- target. It shows none when the prototype is missing.
+local function show_beam(surface, beam, target)
+  if not Damage.entity_exists(beam.name) then
+    return
+  end
+  local source = beam.source and beam.source.valid and beam.source or nil
+  surface.create_entity({
+    name = beam.name,
+    position = beam.position,
+    source = source,
+    source_position = not source and beam.position or nil,
+    target = target,
+    duration = Balance.payload_damage.beam_ticks,
+  })
+end
+
 -- One hit of a payload. hit has surface, position, radius, payload,
 -- damage and force (a force name). It may have cause (the entity that
 -- set it off), skip (an entity the hit spares), spare_force (a force
 -- name whose entities the hit spares), limit (the most entities its
--- search finds) and sticker (a sticker name for each mobile survivor).
+-- search finds), sticker (a sticker name for each mobile survivor) and
+-- beam (name, position and optional source entity: a beam from the
+-- source or position to each target, before the damage).
 -- A sticker takes the force that dealt the hit. The hit checks each
 -- target first, because an earlier target's death can take a later one
 -- with it, and another mod's death handler can destroy the cause. It
@@ -204,14 +277,11 @@ function Damage.hit(hit)
     Damage.targets(hit.surface, hit.position, hit.radius, hit.payload, hit.limit, hit.spare_force)
   for _, target in ipairs(targets) do
     if target.valid and target ~= hit.skip then
-      local force = target.force
-      local name = force.name
-      local attacker = attackers[name]
-      if not attacker then
-        attacker = Forces.attacker(hit.force, name, force.friendly_fire)
-        attackers[name] = attacker
-      end
+      local attacker = attacker_of(attackers, hit.force, target)
       local cause = hit.cause and hit.cause.valid and attacker == hit.force and hit.cause or nil
+      if hit.beam then
+        show_beam(hit.surface, hit.beam, target)
+      end
       target.damage(hit.damage, attacker, kind, nil, cause)
       dealt = dealt + 1
       if target.valid then
@@ -273,6 +343,22 @@ local function start_hazard(d, plan)
   )
 end
 
+-- Sets up to ignite.trees trees alight within ignite.radius, for the
+-- force of the detonation.
+local function ignite(surface, d, plan)
+  local trees = surface.find_entities_filtered({
+    position = d.position,
+    radius = plan.radius,
+    type = "tree",
+    limit = plan.trees,
+  })
+  for _, tree in pairs(trees) do
+    if tree.valid then
+      surface.create_entity({ name = plan.entity, position = tree.position, force = d.force })
+    end
+  end
+end
+
 -- Runs one detonation: the death effect of one payload. A detonation
 -- does nothing when its surface or force no longer exists. A hit has no
 -- cause, because the monster no longer exists.
@@ -295,7 +381,21 @@ function Damage.detonate(d)
         payload = plan.payload,
         damage = plan.hit.damage,
         force = d.force,
+        limit = plan.hit.limit,
+        beam = plan.beams and { name = Names.BEAM, position = d.position } or nil,
       })
+    end
+    if plan.slow then
+      Damage.slow({
+        surface = surface,
+        position = d.position,
+        radius = plan.slow.radius,
+        force = d.force,
+        limit = plan.slow.limit,
+      })
+    end
+    if plan.ignite then
+      ignite(surface, d, plan.ignite)
     end
     if plan.hazard then
       start_hazard(d, plan)
@@ -403,7 +503,7 @@ function Damage.run_hazards(tick)
 end
 
 -- One step of a monster's live effect: its look-alike at the monster
--- and one hit around it. The hit spares the monster's whole force, read
+-- and one hit, slow or arc around it. The hit spares the monster's whole force, read
 -- from the unit, so a pack never hurts itself while it lives.
 -- The hit applies even when another mod removed the look-alike's
 -- vanilla source.
@@ -412,16 +512,23 @@ function Damage.live(entry, force)
   if not live then
     return
   end
-  -- The kinds slow and arc come with a later change.
-  if live.kind ~= "hit" then
-    return
-  end
   local unit = entry.unit
   local surface, position = unit.surface, unit.position
   if live.lookalike and Damage.entity_exists(live.lookalike) then
     surface.create_entity({ name = live.lookalike, position = position, force = force })
   end
   local n = Balance.payload_damage[live.balance_key]
+  if live.kind == "slow" then
+    Damage.slow({
+      surface = surface,
+      position = position,
+      radius = n.radius,
+      force = force,
+      limit = n.max_targets,
+      spare_force = unit.force.name,
+    })
+    return
+  end
   Damage.hit({
     surface = surface,
     position = position,
@@ -432,6 +539,7 @@ function Damage.live(entry, force)
     cause = unit,
     limit = n.max_targets,
     spare_force = unit.force.name,
+    beam = live.kind == "arc" and { name = Names.BEAM, position = position, source = unit } or nil,
   })
 end
 

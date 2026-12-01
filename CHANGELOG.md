@@ -9,9 +9,10 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - Grenade and cluster grenade payloads, with the research MOAR PAYLOADS.
-- Slowdown capsule, flamethrower ammo and tesla ammo larvae. A death
-  effect and a live effect for them come in a later change. Until then a
-  slowdown or tesla monster deals nothing while it lives.
+- Slowdown capsule, flamethrower ammo and tesla ammo larvae. A slowdown
+  slows every mobile target around it and deals no damage. A flame burns
+  creatures, plants and buildings and sets trees alight. A tesla arcs at
+  creatures. Each has a live effect around its monster.
 
 ### Changed
 
@@ -20,6 +21,8 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   possible.
 - The target class of living things is now two classes, creatures and
   plants. No payload hurts anything new.
+- Acid pools now slow cars, tanks and spiders too. They slowed only
+  units and characters before.
 
 ## [1.0.2] - 2026-12-01
 

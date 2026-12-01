@@ -1,10 +1,12 @@
 local Balance = require("core.balance")
 local Damage = require("shell.damage")
 local FeralShell = require("shell.feral")
-local Hazards = require("core.hazards")
 local Names = require("core.names")
 local Setup = require("shell.setup")
 local Helpers = require("__abominable-ordnance__/tests/ingame/helpers")
+
+local without, HAZARD_FIELDS, add_hazard =
+  Helpers.without, Helpers.HAZARD_FIELDS, Helpers.add_hazard
 
 local surface = function()
   return game.surfaces[1]
@@ -370,24 +372,6 @@ test("a tamed monster's explosive death kills a nest and drops eggs", function()
   end)
 end)
 
--- Runs body with these storage fields taken out, and puts them back
--- before it re-raises an error of body.
-local function without(fields, body)
-  local saved = {}
-  for _, field in ipairs(fields) do
-    saved[field] = storage[field]
-    storage[field] = nil
-  end
-  local ok, result = pcall(body)
-  for _, field in ipairs(fields) do
-    storage[field] = saved[field]
-  end
-  if not ok then
-    error(result)
-  end
-  return result
-end
-
 test("a configuration change creates the queue", function()
   local created = without({ "detonations", "detonation_counter" }, function()
     Setup.on_configuration_changed()
@@ -573,8 +557,6 @@ test("a drained queue starts again as a fresh table", function()
   end)
 end)
 
-local HAZARD_FIELDS = { "hazards", "hazard_counter", "hazard_cursor" }
-
 -- The ids of the stored hazards of a payload within 1 tile of a spot.
 local function hazards_at(p, payload)
   local ids = {}
@@ -584,16 +566,6 @@ local function hazards_at(p, payload)
     end
   end
   return ids
-end
-
--- Adds a hazard to storage as a detonation would, and returns its id.
-local function add_hazard(spot, payload, ticks)
-  local d = Balance.payload_damage
-  storage.hazard_counter = storage.hazard_counter + 1
-  local id = storage.hazard_counter
-  storage.hazards[id] =
-    Hazards.new(surface().index, spot, payload, Names.TAMED, game.tick, ticks, d.hazard_interval)
-  return id
 end
 
 test("a poison death leaves a cloud that hurts a native for its time, then stops", function()
@@ -904,7 +876,7 @@ test("a poison cloud from an old save keeps its targets", function()
   assert(not hurts[4], "the cloud hurt the nest")
 end)
 
-test("an acid pool slows a native unit once per sticker and does not slow a car", function()
+test("an acid pool slows a native unit and a car once per sticker", function()
   local position = { 4960, 4000 }
   Helpers.arena(surface(), position)
   local native = still_native({ position[1] + 1.5, position[2] })
@@ -921,7 +893,7 @@ test("an acid pool slows a native unit once per sticker and does not slow a car"
   assert(ok, err)
   assert(native_stickers == 1, native_stickers .. " stickers on the native")
   assert(car_hurt, "the pool spared the car")
-  assert(car_stickers == 0, car_stickers .. " stickers on the car")
+  assert(car_stickers == 1, car_stickers .. " stickers on the car")
 end)
 
 test("an acid pool still hurts when another mod removed its sticker", function()

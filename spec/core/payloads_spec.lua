@@ -115,7 +115,8 @@ describe("the payload numbers", function()
     end
     assert.is_number(d.poison.ticks)
     assert.is_number(d.acid.ticks)
-    local keys = { "hazard_interval", "hazard_hits", "hazard_visits", "detonation_batch" }
+    local keys =
+      { "hazard_interval", "hazard_hits", "hazard_visits", "detonation_batch", "beam_ticks" }
     for _, key in ipairs(keys) do
       assert.is_number(d[key], key)
     end

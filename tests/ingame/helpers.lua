@@ -1,4 +1,6 @@
 -- Shared set-up for the in-game tests.
+local Balance = require("core.balance")
+local Hazards = require("core.hazards")
 local Names = require("core.names")
 local Payloads = require("core.payloads")
 local Species = require("core.species")
@@ -190,6 +192,43 @@ function Helpers.destroy_all(entities)
       entity.destroy()
     end
   end
+end
+
+-- Runs body with these storage fields taken out, and puts them back
+-- before it re-raises an error of body.
+function Helpers.without(fields, body)
+  local saved = {}
+  for _, field in ipairs(fields) do
+    saved[field] = storage[field]
+    storage[field] = nil
+  end
+  local ok, result = pcall(body)
+  for _, field in ipairs(fields) do
+    storage[field] = saved[field]
+  end
+  if not ok then
+    error(result)
+  end
+  return result
+end
+
+Helpers.HAZARD_FIELDS = { "hazards", "hazard_counter", "hazard_cursor" }
+
+-- Adds a hazard to storage as a detonation would, and returns its id.
+function Helpers.add_hazard(spot, payload, ticks)
+  local d = Balance.payload_damage
+  storage.hazard_counter = storage.hazard_counter + 1
+  local id = storage.hazard_counter
+  storage.hazards[id] = Hazards.new(
+    game.surfaces[1].index,
+    spot,
+    payload,
+    Names.TAMED,
+    game.tick,
+    ticks,
+    d.hazard_interval
+  )
+  return id
 end
 
 return Helpers

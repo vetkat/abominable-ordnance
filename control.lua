@@ -133,6 +133,16 @@ end
 -- count for it. With no launcher, the neutral force deals it.
 local function blast(surface, position, launcher, payload)
   local live = launcher and launcher.valid and launcher or nil
+  if Payloads.slows(payload.name) then
+    -- A slowdown deals no damage, so Damage.hit would do nothing.
+    Damage.slow({
+      surface = surface,
+      position = position,
+      radius = Balance.blast.radius,
+      force = live and live.force.name or "neutral",
+    })
+    return
+  end
   Damage.hit({
     surface = surface,
     position = position,

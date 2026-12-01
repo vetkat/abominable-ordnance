@@ -114,7 +114,9 @@ end
 
 -- Fires a rocket from a launcher at a row and checks which of the
 -- blast targets took damage against rule, a table of name = boolean.
-local function landing(y, projectile, rule)
+-- The optional check(to) runs first, in the tick the monster hatched,
+-- and asserts what stands at the spot.
+local function landing(y, projectile, rule, check)
   local from, to = { 1100, y }, { 1120, y }
   Helpers.arena(surface(), to)
   local launcher = surface().create_entity({
@@ -126,7 +128,9 @@ local function landing(y, projectile, rule)
   fire(from, to, projectile, launcher)
   -- The pre-placed tamed monster plus the hatched one.
   once_landed(to, 2, 300, function(hatched)
+    local ok, err = pcall(check or function() end, to)
     local hurt = settle_blast(to, targets, launcher)
+    assert(ok, err)
     assert(hatched, "the monster did not hatch within 300 ticks")
     for name, hit in pairs(rule) do
       assert(hurt[name] == hit, name .. (hit and " is untouched" or " is hurt"))
@@ -191,6 +195,81 @@ end)
 
 test("a cluster landing hurts every kind of target", function()
   landing(1380, "ao-larva-projectile-biter-cluster", ALL_HURT)
+end)
+
+test("a flame landing burns all but a rock and sets no tree alight", function()
+  landing(1420, "ao-larva-projectile-biter-flame", {
+    native = true,
+    tamed = true,
+    chest = true,
+    character = true,
+    tree = true,
+    rock = false,
+  }, function(to)
+    local fires = surface().find_entities_filtered({
+      name = Names.TREE_FIRE,
+      position = to,
+      radius = 6,
+    })
+    local count = #fires
+    for _, blaze in pairs(fires) do
+      blaze.destroy()
+    end
+    assert(count == 0, count .. " tree fires at the landing")
+  end)
+end)
+
+tags("space-age")
+test("a tesla landing hurts creatures only", function()
+  landing(1460, "ao-larva-projectile-biter-tesla", {
+    native = true,
+    tamed = true,
+    character = true,
+    tree = false,
+    chest = false,
+    rock = false,
+  })
+end)
+
+test("a slowdown landing slows and takes no health", function()
+  local from, to = { 1100, 1500 }, { 1120, 1500 }
+  Helpers.arena(surface(), to)
+  local native = surface().create_entity({
+    name = "medium-biter",
+    position = { to[1] + 1, to[2] },
+    force = "enemy",
+  })
+  native.disabled_by_script = true
+  local car =
+    surface().create_entity({ name = "car", position = { to[1] - 2, to[2] }, force = "player" })
+  -- The hatched monster's aura could slow the targets too. The test
+  -- empties the live step for its ticks and puts it back in the callback.
+  local live = Damage.live
+  ---@diagnostic disable-next-line: duplicate-set-field
+  Damage.live = function() end
+  local ok, err = pcall(fire, from, to, "ao-larva-projectile-biter-slowdown")
+  if not ok then
+    Damage.live = live
+    settle_blast(to, { native = native, car = car }, nil)
+    error(err)
+  end
+  once_landed(to, 1, 300, function(hatched)
+    Damage.live = live
+    local stickers = {
+      native = native.valid and #(native.stickers or {}) or -1,
+      car = car.valid and #(car.stickers or {}) or -1,
+    }
+    local whole = {
+      native = native.valid and native.health == native.max_health,
+      car = car.valid and car.health == car.max_health,
+    }
+    settle_blast(to, { native = native, car = car }, nil)
+    assert(hatched, "the monster did not hatch within 300 ticks")
+    assert(stickers.native == 1, stickers.native .. " stickers on the native")
+    assert(stickers.car == 1, stickers.car .. " stickers on the car")
+    assert(whole.native, "the native lost health")
+    assert(whole.car, "the car lost health")
+  end)
 end)
 
 test("the blast of a rocket without a launcher still follows the payload", function()
