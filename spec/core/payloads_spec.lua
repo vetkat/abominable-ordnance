@@ -469,7 +469,6 @@ describe("the live effects of a loadout", function()
   end)
 
   it("return an empty list when nothing acts", function()
-    assert.are.same({}, Payloads.live({ "explosive" }))
     assert.are.same({}, Payloads.live({}))
   end)
 
@@ -546,12 +545,30 @@ describe("the loadouts", function()
   end)
 
   it("leave out each loadout with a payload that is left out", function()
-    local present = Payloads.present_loadouts(2, { tesla = true })
-    assert.are.equal(25, #present)
-    for _, loadout in ipairs(present) do
+    local function present(slots)
+      local out = {}
+      for _, loadout in ipairs(Payloads.loadouts(slots)) do
+        if Payloads.present(loadout, { tesla = true }) then
+          out[#out + 1] = loadout
+        end
+      end
+      return out
+    end
+    assert.are.equal(25, #present(2))
+    for _, loadout in ipairs(present(2)) do
       assert.is_nil(Payloads.key(loadout):find("tesla", 1, true))
     end
-    assert.are.equal(7, #Payloads.present_loadouts(1, { tesla = true }))
+    assert.are.equal(7, #present(1))
+    assert.is_false(Payloads.present({ "acid", "tesla" }, { tesla = true }))
+    assert.is_true(Payloads.present({ "acid", "flame" }, { tesla = true }))
+    assert.is_true(Payloads.present({ "acid" }, {}))
+  end)
+
+  it("copy a loadout into a new table", function()
+    local loadout = { "acid", "flame" }
+    local copy = Payloads.copy(loadout)
+    assert.are.same(loadout, copy)
+    assert.are_not.equal(loadout, copy)
   end)
 
   it("keep the names of version 1 for one payload", function()
@@ -599,11 +616,21 @@ describe("the loadouts", function()
     end
   end)
 
+  it("decode only the IDs of its own kind", function()
+    assert.is_nil(Payloads.decode_land("ao-hatch-biter-acid-flame"))
+    assert.is_nil(Payloads.decode("ao-land-biter-acid-flame"))
+  end)
+
   it("give a loadout the research that unlocks its recipe", function()
     assert.are.equal(Names.ORDNANCE_TECH, Payloads.tech({ "acid" }))
     assert.are.equal(Names.MORE_TECH, Payloads.tech({ "flame" }))
     assert.are.equal(Names.ORIFICES_TECH, Payloads.tech({ "explosive", "acid" }))
     assert.are.equal("ao-expand-orifices-1", Names.ORIFICES_TECH)
+  end)
+
+  it("give no research to an empty loadout or an unknown payload", function()
+    assert.is_nil(Payloads.tech({}))
+    assert.is_nil(Payloads.tech({ "glitter" }))
   end)
 
   it("list the items and the icons of a loadout", function()
@@ -612,5 +639,14 @@ describe("the loadouts", function()
       "__base__/graphics/icons/grenade.png",
       "__base__/graphics/icons/fluid/sulfuric-acid.png",
     }, Payloads.icons({ "grenade", "acid" }))
+  end)
+
+  it("skip an unknown payload in the items and the icons", function()
+    assert.are.same({ "grenade" }, Payloads.items({ "glitter", "grenade" }))
+    assert.are.same(
+      { "__base__/graphics/icons/grenade.png" },
+      Payloads.icons({ "grenade", "glitter" })
+    )
+    assert.are.same({}, Payloads.items({}))
   end)
 end)

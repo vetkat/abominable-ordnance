@@ -7,7 +7,7 @@ describe("the species table", function()
     assert.are.same({ r = 0.45, g = 0.85, b = 0.20, a = 1 }, Species.ALL[2].tint)
   end)
 
-  it("gives each species one slot", function()
+  it("gives each species two slots", function()
     for _, species in ipairs(Species.ALL) do
       assert.are.equal(2, species.slots, species.name)
     end

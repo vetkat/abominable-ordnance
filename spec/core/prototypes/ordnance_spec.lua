@@ -575,9 +575,13 @@ describe("the blast payload prototypes", function()
 
   it("hide every loading recipe from the player's crafting screen", function()
     local by_name, loaded = built()
+    local species = {}
+    for _, s in ipairs(Species.ALL) do
+      species[s.name] = s
+    end
     for _, record in ipairs(loaded) do
       local recipe =
-        by_name["recipe/" .. Payloads.load_recipe({ name = record.species }, record.loadout)]
+        by_name["recipe/" .. Payloads.load_recipe(species[record.species], record.loadout)]
       assert.is_true(recipe.hide_from_player_crafting)
     end
     assert.is_nil(by_name["recipe/" .. Names.CASING].hide_from_player_crafting)
@@ -902,6 +906,9 @@ describe("the larvae with two payloads", function()
       by_name["technology/" .. Names.MORE_TECH].unit.ingredients,
       tech.unit.ingredients
     )
+    local more_icons = by_name["technology/" .. Names.MORE_TECH].icons
+    assert.are.same(more_icons, tech.icons)
+    assert.are_not.equal(more_icons, tech.icons)
   end)
 
   it("give each loading recipe to exactly one research", function()
@@ -953,15 +960,5 @@ describe("the larvae with two payloads", function()
     local by_name =
       built({ acid = true, poison = true, slowdown = true, flame = true, tesla = true })
     assert.is_nil(by_name["technology/" .. Names.ORIFICES_TECH])
-  end)
-
-  it("ward only the larvae with one payload", function()
-    local _, loaded = built()
-    local wardable = Ordnance.wardable(loaded)
-    assert.are.equal(16, #wardable)
-    for _, record in ipairs(wardable) do
-      assert.are.equal(1, #record.loadout)
-    end
-    assert.are.same(loaded[1], wardable[1])
   end)
 end)

@@ -21,6 +21,16 @@ Ordnance.VANILLA_TECHS = { "military-4", "flamethrower" }
 local PROJECTILE_LOOKS =
   { "picture", "shadow", "chart_picture", "map_color", "height_from_ground", "rotatable" }
 
+-- The science packs of the late loading research: More payloads and
+-- Expand Orifices I.
+local LATE_PACKS = {
+  "automation-science-pack",
+  "logistic-science-pack",
+  "military-science-pack",
+  "chemical-science-pack",
+  "utility-science-pack",
+}
+
 -- An item that spoils into one script effect per item, with the sounds
 -- of group. numbers has stack and spoil_ticks.
 local function spoiling(name, icons, numbers, effect_id, group)
@@ -43,17 +53,6 @@ local function fresh_recipe(name, category, time, ingredients, result)
   )
 end
 
--- The place of each loadout key for a larva with two slots, counted from
--- 1. It orders the loaded larvae of a row. A left-out payload leaves a gap
--- and moves no other place.
-local function places()
-  local out = {}
-  for n, loadout in ipairs(Payloads.loadouts(2)) do
-    out[Payloads.key(loadout)] = n
-  end
-  return out
-end
-
 -- The tab of the loaded larvae: the group, and one row for each species.
 local function tab()
   local out = {
@@ -67,7 +66,7 @@ local function tab()
   for i, species in ipairs(Species.ALL) do
     out[#out + 1] = {
       type = "item-subgroup",
-      name = Names.LOADED_ROW .. species.name,
+      name = Common.row_name("ao-", species.name),
       group = Names.LOADED_GROUP,
       order = Common.row_order(i, 0),
     }
@@ -87,7 +86,7 @@ local function rocket(species, loadout, order)
     "loaded-larva"
   )
   p.type = "ammo"
-  p.subgroup = Names.LOADED_ROW .. species.name
+  p.subgroup = Common.row_name("ao-", species.name)
   p.order = order
   p.localised_name = Labels.loadout("loaded", species.name, loadout, true)
   -- A larva with several payloads shows the page of the larva with only
@@ -121,7 +120,7 @@ local function projectile(species, loadout, looks)
   p.type = "artillery-projectile"
   p.hidden = true
   p.name = Payloads.projectile_name(species, loadout)
-  p.localised_name = Labels.PROJECTILE
+  p.localised_name = Labels.projectile()
   p.reveal_map = false
   p.map_color = p.map_color or { r = 1, g = 0.5, b = 0 }
   p.action = {
@@ -190,38 +189,26 @@ local function more_payloads(recipes, technologies)
     prerequisites = prerequisites,
     count = Balance.more_payloads_research.count,
     time = Balance.more_payloads_research.time,
-    packs = {
-      "automation-science-pack",
-      "logistic-science-pack",
-      "military-science-pack",
-      "chemical-science-pack",
-      "utility-science-pack",
-    },
+    packs = LATE_PACKS,
     unlocks = Common.names(recipes),
   })
 end
 
 -- Expand Orifices I unlocks the recipes of two payloads. It has the
--- icon, the packs and the form of More payloads, and needs it when more
--- exists, or Ordnance loading when it does not. It returns nil for an
--- empty recipe list.
-local function expand_orifices(recipes, more)
+-- icon and the packs of More payloads. It needs More payloads when
+-- has_more is true, or Ordnance loading when it is not. It returns nil
+-- for an empty recipe list.
+local function expand_orifices(recipes, has_more)
   if #recipes == 0 then
     return nil
   end
   return Common.technology({
     name = Names.ORIFICES_TECH,
-    icons = more and more.icons or Graphics.tech_icon("ordnance-loading.png"),
-    prerequisites = { more and Names.MORE_TECH or Names.ORDNANCE_TECH },
+    icons = Graphics.tech_icon("ordnance-loading.png"),
+    prerequisites = { has_more and Names.MORE_TECH or Names.ORDNANCE_TECH },
     count = Balance.orifices_research.count,
     time = Balance.orifices_research.time,
-    packs = {
-      "automation-science-pack",
-      "logistic-science-pack",
-      "military-science-pack",
-      "chemical-science-pack",
-      "utility-science-pack",
-    },
+    packs = LATE_PACKS,
     unlocks = Common.names(recipes),
   })
 end
@@ -282,7 +269,6 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
   local casing_item, casing_recipe = casing()
   out[#out + 1] = casing_item
   Common.append(out, tab())
-  local place = places()
   local recipes, loaded = { casing_recipe }, {}
   local by_tech = {
     [Names.ORDNANCE_TECH] = { casing_recipe },
@@ -290,35 +276,41 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
     [Names.ORIFICES_TECH] = {},
   }
   for _, species in ipairs(Species.ALL) do
-    for _, loadout in ipairs(Payloads.present_loadouts(species.slots, left_out)) do
-      local order = string.format("%03d", place[Payloads.key(loadout)])
-      out[#out + 1] = rocket(species, loadout, order)
-      out[#out + 1] = projectile(species, loadout, projectile_looks)
-      local ingredients = { { type = "item", name = species.larva, amount = 1 } }
-      for _, item in ipairs(Payloads.items(loadout)) do
-        ingredients[#ingredients + 1] = { type = "item", name = item, amount = 1 }
+    -- The place of a loadout in the list of its species orders the row.
+    -- Every list starts with each loadout of one payload, so a larva with
+    -- one payload has the same place with one slot or two. A left-out
+    -- payload leaves a gap that moves no other place.
+    for n, loadout in ipairs(Payloads.loadouts(species.slots)) do
+      if Payloads.present(loadout, left_out) then
+        local order = string.format("%03d", n)
+        out[#out + 1] = rocket(species, loadout, order)
+        out[#out + 1] = projectile(species, loadout, projectile_looks)
+        local ingredients = { { type = "item", name = species.larva, amount = 1 } }
+        for _, item in ipairs(Payloads.items(loadout)) do
+          ingredients[#ingredients + 1] = { type = "item", name = item, amount = 1 }
+        end
+        ingredients[#ingredients + 1] = { type = "item", name = Names.CASING, amount = 1 }
+        local recipe = fresh_recipe(
+          Payloads.load_recipe(species, loadout),
+          Names.LOADING,
+          Balance.load.time * #loadout,
+          ingredients,
+          Payloads.loaded_name(species, loadout)
+        )
+        -- A player loads a larva in the chamber, so no crafting screen
+        -- lists the recipe.
+        recipe.hide_from_player_crafting = true
+        recipe.order = order
+        recipe.localised_name = Labels.loadout("load", species.name, loadout, false)
+        recipes[#recipes + 1] = recipe
+        local group = by_tech[Payloads.tech(loadout)]
+        group[#group + 1] = recipe
+        loaded[#loaded + 1] = {
+          name = Payloads.loaded_name(species, loadout),
+          species = species.name,
+          loadout = loadout,
+        }
       end
-      ingredients[#ingredients + 1] = { type = "item", name = Names.CASING, amount = 1 }
-      local recipe = fresh_recipe(
-        Payloads.load_recipe(species, loadout),
-        Names.LOADING,
-        Balance.load.time * #loadout,
-        ingredients,
-        Payloads.loaded_name(species, loadout)
-      )
-      -- A player loads a larva in the chamber, so no crafting screen
-      -- lists the recipe.
-      recipe.hide_from_player_crafting = true
-      recipe.order = order
-      recipe.localised_name = Labels.loadout("load", species.name, loadout, false)
-      recipes[#recipes + 1] = recipe
-      local group = by_tech[Payloads.tech(loadout)]
-      group[#group + 1] = recipe
-      loaded[#loaded + 1] = {
-        name = Payloads.loaded_name(species, loadout),
-        species = species.name,
-        loadout = loadout,
-      }
     end
   end
   local r = Balance.chamber.recipe
@@ -350,20 +342,8 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
   out[#out + 1] = ordnance_loading(ordnance_recipes)
   local more = more_payloads(by_tech[Names.MORE_TECH], technologies)
   out[#out + 1] = more
-  out[#out + 1] = expand_orifices(by_tech[Names.ORIFICES_TECH], more)
+  out[#out + 1] = expand_orifices(by_tech[Names.ORIFICES_TECH], more ~= nil)
   return out, recipes, loaded
-end
-
--- The records of loaded that carry one payload, in the same order. Only
--- these get warded versions.
-function Ordnance.wardable(loaded)
-  local out = {}
-  for _, record in ipairs(loaded) do
-    if #record.loadout == 1 then
-      out[#out + 1] = record
-    end
-  end
-  return out
 end
 
 -- A look-alike copies a vanilla effect. It shows the same picture and

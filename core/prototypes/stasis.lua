@@ -170,10 +170,22 @@ function Stasis.kinds(facts)
   return kinds, missing
 end
 
--- The lifecycle items that a ward holds: the eggs, the larvae and the
--- loaded larvae in the list loaded of records { name, species, loadout }.
--- Ordnance.prototypes returns that list. It raises an error for a nil
--- list.
+-- The records of loaded that a ward holds: only a larva with one payload
+-- gets warded versions. The order stays.
+local function wardable(loaded)
+  local out = {}
+  for _, record in ipairs(loaded) do
+    if #record.loadout == 1 then
+      out[#out + 1] = record
+    end
+  end
+  return out
+end
+
+-- The lifecycle items that a ward holds: the eggs, the larvae and some
+-- loaded larvae. loaded is the list of records { name, species,
+-- loadout } that Ordnance.prototypes returns. A record with more than
+-- one payload stays out. It raises an error for a nil list.
 function Stasis.lifecycle_names(loaded)
   if not loaded then
     error("stasis: Stasis.lifecycle_names needs the list of loaded larvae")
@@ -183,7 +195,7 @@ function Stasis.lifecycle_names(loaded)
     names[#names + 1] = species.egg
     names[#names + 1] = species.larva
   end
-  for _, record in ipairs(loaded) do
+  for _, record in ipairs(wardable(loaded)) do
     names[#names + 1] = record.name
   end
   return names
@@ -255,7 +267,7 @@ end
 -- record changes nothing.
 local function in_row(p, kind, prefix, record)
   if record then
-    p.subgroup = kind.warded .. "loaded-" .. record.species
+    p.subgroup = Common.row_name(kind.warded, record.species)
     p.localised_name = Labels.loadout(pattern(prefix), record.species, record.loadout, false)
   end
   return p
@@ -336,7 +348,7 @@ local function rows(kind, index)
   for i, species in ipairs(Species.ALL) do
     out[#out + 1] = {
       type = "item-subgroup",
-      name = kind.warded .. "loaded-" .. species.name,
+      name = Common.row_name(kind.warded, species.name),
       group = Names.LOADED_GROUP,
       order = Common.row_order(i, index),
     }
@@ -400,8 +412,9 @@ end
 -- Returns the stasis prototypes of every kind in kinds, with the
 -- subgroup once. sources is a list of prototypes that holds the
 -- lifecycle items. Lifecycle.prototypes and Ordnance.prototypes
--- return such lists. loaded is the list of loaded larva records that
--- Ordnance.prototypes returns. A nil list raises an error.
+-- return such lists. loaded is the list of every loaded larva record
+-- that Ordnance.prototypes returns. Only the records with one payload
+-- get wards, as in Stasis.lifecycle_names. A nil list raises an error.
 function Stasis.prototypes(sources, kinds, loaded)
   if not kinds then
     error("stasis: Stasis.prototypes needs a list of kinds")
@@ -414,7 +427,7 @@ function Stasis.prototypes(sources, kinds, loaded)
   end
   local names = Stasis.lifecycle_names(loaded)
   local records = {}
-  for _, record in ipairs(loaded) do
+  for _, record in ipairs(wardable(loaded)) do
     records[record.name] = record
   end
   local out = { subgroup() }

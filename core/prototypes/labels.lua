@@ -3,8 +3,10 @@
 -- new line there. This module reads no game globals.
 local Labels = {}
 
--- The name of every larva rocket projectile.
-Labels.PROJECTILE = { "ao-name.projectile" }
+-- The name of every larva rocket projectile, as a fresh table.
+function Labels.projectile()
+  return { "ao-name.projectile" }
+end
 
 -- A localised string from a pattern of the locale section ao-name. The
 -- pattern is the name of a family, such as "loaded" or "ward". The key is

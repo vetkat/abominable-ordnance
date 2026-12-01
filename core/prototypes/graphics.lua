@@ -355,11 +355,13 @@ function Graphics.remnants(name)
   }
 end
 
--- The loaded larva: the rocket, its two bands and the larva in the
--- species' colour. Each icon path in badges adds a badge. The first sits
--- at the bottom right, the second at the bottom left.
+-- The shifts of the payload badges: the first at the bottom right, the
+-- second at the bottom left.
 local BADGE_SHIFTS = { { 8, 8 }, { -8, 8 } }
 
+-- The loaded larva: the rocket, its two bands and the larva in the
+-- species' colour. Each icon path in badges adds a badge. More badges
+-- than BADGE_SHIFTS holds raise an error.
 function Graphics.loaded_larva(species, badges)
   local function icon(file, tint)
     return { icon = Graphics.icon_path(file), icon_size = 64, tint = tint }
@@ -371,7 +373,11 @@ function Graphics.loaded_larva(species, badges)
     icon("larva-rocket-larva.png", species.tint),
   }
   for i, path in ipairs(badges) do
-    icons[#icons + 1] = Graphics.badge(path, BADGE_SHIFTS[i])
+    local s = BADGE_SHIFTS[i]
+    if not s then
+      error("graphics: a loaded larva shows at most " .. #BADGE_SHIFTS .. " badges")
+    end
+    icons[#icons + 1] = Graphics.badge(path, { s[1], s[2] })
   end
   return icons
 end

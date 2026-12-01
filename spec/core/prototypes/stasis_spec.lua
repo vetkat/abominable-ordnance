@@ -21,17 +21,6 @@ local function sources()
   return Stasis.weighted(raw_sources(), LIFT)
 end
 
--- The subgroup that a lifecycle item and its recipes sit in: the row of
--- its species for a loaded larva, the stasis row for the rest.
-local function row(kind, name)
-  for _, record in ipairs(Stubs.loaded()) do
-    if record.name == name then
-      return kind.warded .. "loaded-" .. record.species
-    end
-  end
-  return Stasis.SUBGROUP
-end
-
 local function build()
   local src = sources()
   return Stubs.by_name(Stasis.prototypes(src, { Stasis.BASE }, Stubs.loaded())), Stubs.by_name(src)
@@ -130,6 +119,7 @@ describe("the stasis ward", function()
 
   it("slows the spoil timer and keeps the item's spoil effect", function()
     local all, src = build()
+    local row = Stubs.row(Stasis.BASE)
     for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
       local source = src["item/" .. name] or src["ammo/" .. name]
       local warded = all["item/" .. Stasis.warded_name(Stasis.BASE, name)]
@@ -138,7 +128,7 @@ describe("the stasis ward", function()
       assert.are_not.equal(source.spoil_to_trigger_result, warded.spoil_to_trigger_result)
       assert.are.equal(source.stack_size, warded.stack_size)
       assert.is_false(warded.auto_recycle)
-      assert.are.equal(row(Stasis.BASE, name), warded.subgroup, name)
+      assert.are.equal(row(name), warded.subgroup, name)
     end
   end)
 
@@ -225,6 +215,7 @@ describe("the stasis ward", function()
 
   it("locks quality, productivity, loops and recycling on pack and unpack", function()
     local all = build()
+    local row = Stubs.row(Stasis.BASE)
     for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
       for _, recipe in ipairs({
         Stasis.pack_recipe(Stasis.BASE, name),
@@ -235,7 +226,7 @@ describe("the stasis ward", function()
           assert.is_false(r[flag], recipe .. " " .. flag)
         end
         assert.are.equal(0, r.maximum_productivity)
-        assert.are.equal(row(Stasis.BASE, name), r.subgroup, recipe)
+        assert.are.equal(row(name), r.subgroup, recipe)
         assert.is_false(r.enabled)
         for _, result in ipairs(r.results) do
           assert.is_nil(result.always_fresh)
@@ -513,12 +504,11 @@ describe("the rows of the loaded larvae", function()
   end)
 
   it("put a warded loaded larva and its recipes in its row", function()
-    local all = build()
+    local all, src = build()
     assert.are.equal("ao-warded-loaded-biter", all["item/ao-warded-biter-larva-acid"].subgroup)
     assert.are.equal("ao-warded-loaded-biter", all["recipe/ao-ward-biter-larva-acid"].subgroup)
     assert.are.equal("ao-warded-loaded-biter", all["recipe/ao-unward-biter-larva-acid"].subgroup)
     assert.are.equal("ao-warded-loaded-spitter", all["item/ao-warded-spitter-larva-tesla"].subgroup)
-    local _, src = build()
     assert.are.equal(
       src["ammo/ao-biter-larva-acid"].order,
       all["item/ao-warded-biter-larva-acid"].order
@@ -580,6 +570,19 @@ describe("the loaded larvae that Stasis gets", function()
     }, names)
   end)
 
+  it("wards only the larvae with one payload, in build order", function()
+    local loaded = Stubs.loaded()
+    local want = {}
+    for _, record in ipairs(loaded) do
+      if #record.loadout == 1 then
+        want[#want + 1] = record.name
+      end
+    end
+    assert.are.equal(16, #want)
+    assert.is_true(#loaded > #want)
+    assert.are.same(want, { table.unpack(Stasis.lifecycle_names(loaded), 5) })
+  end)
+
   it("raises an error for a nil list", function()
     assert.is_false((pcall(Stasis.lifecycle_names, nil)))
     assert.is_false((pcall(Stasis.prototypes, sources(), { Stasis.BASE }, nil)))
@@ -593,8 +596,7 @@ describe("the loaded larvae that Stasis gets", function()
     for _, p in ipairs(ordnance) do
       list[#list + 1] = p
     end
-    local by_name =
-      Stubs.by_name(Stasis.prototypes(list, { Stasis.BASE }, Ordnance.wardable(loaded)))
+    local by_name = Stubs.by_name(Stasis.prototypes(list, { Stasis.BASE }, loaded))
     assert.is_nil(by_name["item/ao-warded-biter-larva-grenade"])
     assert.is_table(by_name["item/ao-warded-biter-larva-cluster"])
     assert.is_nil(by_name["recipe/ao-ward-biter-larva-cluster"].hide_from_player_crafting)

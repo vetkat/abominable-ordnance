@@ -186,18 +186,6 @@ function Helpers.loaded()
   return records
 end
 
--- The records of Helpers.loaded() with one payload. Only these have
--- warded versions.
-function Helpers.wardable()
-  local records = {}
-  for _, record in ipairs(Helpers.loaded()) do
-    if #record.loadout == 1 then
-      records[#records + 1] = record
-    end
-  end
-  return records
-end
-
 -- The names of the larvae of Helpers.loaded().
 function Helpers.loaded_names()
   local names = {}
@@ -315,10 +303,10 @@ function Helpers.count_named(name, spot, radius)
   return #game.surfaces[1].find_entities_filtered({ name = name, position = spot, radius = radius })
 end
 
--- Runs one detonation of a list of payloads at a spot on a queue and a hazard
--- table of its own, with one hazard pass. Other tests leave entries in
--- the shared tables. Then read(spot) runs in the same tick, before the
--- fires of the flame go out. It returns what read returns.
+-- Runs one detonation of a list of payloads at a spot on a queue and a
+-- hazard table of its own, with one hazard pass. Other tests leave
+-- entries in the shared tables. Then read(spot) runs in the same tick,
+-- before the fires of the flame go out. It returns what read returns.
 function Helpers.detonate(spot, payloads, read)
   local fields = { "detonations", "detonation_counter" }
   for _, field in ipairs(Helpers.HAZARD_FIELDS) do

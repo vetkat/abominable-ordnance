@@ -1,7 +1,9 @@
--- A monster with two payloads. No larva has two payloads yet, so each
--- test writes the entry in storage.loaded by hand. Each test has a spot
--- of its own on the row y = 9000, from x = 4000.5 on, at least 100 tiles
--- from the next. A spot is at the middle of a tile.
+-- Larvae and monsters with two payloads: the live effects, the death
+-- effects, the feral radius, the landing, the spoil and the research.
+-- Some tests write the entry in storage.loaded by hand, others load a
+-- monster from a larva. Each test has a spot of its own on the row
+-- y = 9000, from x = 4000.5 on, at least 100 tiles from the next. A spot
+-- is at the middle of a tile.
 local Damage = require("shell.damage")
 local Feral = require("core.feral")
 local FeralShell = require("shell.feral")
@@ -11,6 +13,33 @@ local Setup = require("shell.setup")
 
 local surface = function()
   return game.surfaces[1]
+end
+
+-- The look-alikes that the effects of a test can leave at its spot.
+local LOOKALIKES = {
+  Names.PUDDLE,
+  Names.FLAME_TRAIL,
+  Names.PUFF,
+  Names.SLOW_PUFF,
+  Names.SLOW_BURST,
+  Names.BEAM,
+  Names.CLOUD,
+  Names.POOL,
+}
+
+-- Destroys the fires and the look-alikes near a spot. It skips a
+-- look-alike that the game lacks, such as the beam without Space Age.
+local function sweep(spot)
+  Helpers.put_out(spot)
+  local names = {}
+  for _, name in ipairs(LOOKALIKES) do
+    if prototypes.entity[name] then
+      names[#names + 1] = name
+    end
+  end
+  Helpers.destroy_all(
+    surface().find_entities_filtered({ name = names, position = spot, radius = 10 })
+  )
 end
 
 test("a monster with acid and flame leaves both trails", function()
@@ -27,7 +56,7 @@ test("a monster with acid and flame leaves both trails", function()
     pack = Helpers.hurt(pack),
   }
   Helpers.unload(biter)
-  Helpers.put_out(spot)
+  sweep(spot)
   Helpers.destroy_all({ biter, pack, native })
   assert(ok, err)
   assert(result.puddles == 1, result.puddles .. " acid puddles")
@@ -45,6 +74,7 @@ test("a monster with slowdown and tesla slows and arcs", function()
   local ok, err = pcall(Damage.live, entry, Names.TAMED)
   local stickers, hurt = Helpers.stickers_of(native), Helpers.hurt(native)
   Helpers.unload(biter)
+  sweep(spot)
   Helpers.destroy_all({ biter, native })
   assert(ok, err)
   assert(stickers >= 1, "the native has no slow sticker")
@@ -56,6 +86,7 @@ test("a monster that dies between two live effects raises no error", function()
   local spot = { 4200.5, 9000.5 }
   Helpers.arena(surface(), spot)
   local biter, entry = Helpers.loaded_biter(spot, { "acid", "flame" })
+  local id = biter.unit_number
   local hit = Damage.hit
   ---@diagnostic disable-next-line: duplicate-set-field
   Damage.hit = function()
@@ -64,8 +95,8 @@ test("a monster that dies between two live effects raises no error", function()
   local ok, err = pcall(Damage.live, entry, Names.TAMED)
   Damage.hit = hit
   local flames = Helpers.count_named(Names.FLAME_TRAIL, spot, 5)
-  Helpers.unload(biter)
-  Helpers.put_out(spot)
+  storage.loaded[id] = nil
+  sweep(spot)
   Helpers.destroy_all({ biter })
   assert(ok, err)
   assert(flames == 0, flames .. " flame trails")
@@ -84,6 +115,7 @@ test("a monster with two payloads dies with both death effects", function()
   local ok, result = pcall(Helpers.detonate, spot, { "explosive", "slowdown" }, function()
     return { chest = Helpers.hurt(chest), stickers = Helpers.stickers_of(car) }
   end)
+  sweep(spot)
   Helpers.destroy_all({ chest, car })
   assert(ok, result)
   assert(result.chest, "the chest kept its health")
@@ -172,6 +204,7 @@ test("a larva with two payloads lands with both landing blasts", function()
     end
     Helpers.destroy_all(units)
     Helpers.destroy_all({ rock, car })
+    sweep(to)
     assert(hatched, "the monster did not hatch within 300 ticks")
     assert(result.rock, "the rock kept its health")
     assert(result.stickers >= 1, "the car has no slow sticker")
@@ -213,10 +246,8 @@ test("a landing with no free spot sets off both payloads", function()
   after_ticks(120, function()
     Damage.queue = queue
     local units = Helpers.tamed_units(to)
-    local clouds =
-      surface().find_entities_filtered({ position = to, radius = 8, name = Names.CLOUD })
     Helpers.destroy_all(units)
-    Helpers.destroy_all(clouds)
+    sweep(to)
     assert(#units == 0, "a monster hatched in the water")
     assert(#calls == 1, #calls .. " detonations queued")
     assert(
@@ -233,10 +264,7 @@ local function clear(spot)
     Helpers.unload(unit)
     unit.destroy()
   end
-  Helpers.put_out(spot)
-  Helpers.destroy_all(
-    surface().find_entities_filtered({ name = Names.PUDDLE, position = spot, radius = 10 })
-  )
+  sweep(spot)
 end
 
 test("a larva with two payloads spoils into a monster with both", function()
@@ -281,13 +309,23 @@ end)
 
 test("Expand Orifices I unlocks the larvae with two payloads", function()
   local force = game.forces["ao-orifices"] or game.create_force("ao-orifices")
-  force.technologies[Names.ORDNANCE_TECH].researched = true
-  force.technologies[Names.MORE_TECH].researched = true
-  local before = force.recipes["ao-load-biter-explosive-acid"].enabled
-  local single = force.recipes["ao-load-biter-acid"].enabled
-  force.technologies[Names.ORIFICES_TECH].researched = true
-  local after = force.recipes["ao-load-biter-explosive-acid"].enabled
+  local ok, result = pcall(function()
+    force.technologies[Names.ORDNANCE_TECH].researched = true
+    force.technologies[Names.MORE_TECH].researched = true
+    local before = force.recipes["ao-load-biter-explosive-acid"].enabled
+    local single = force.recipes["ao-load-biter-acid"].enabled
+    force.technologies[Names.ORIFICES_TECH].researched = true
+    return {
+      before = before,
+      single = single,
+      after = force.recipes["ao-load-biter-explosive-acid"].enabled,
+    }
+  end)
   game.merge_forces(force, "player")
+  if not ok then
+    error(result)
+  end
+  local before, single, after = result.before, result.single, result.after
   assert(single, "the larva with one payload was locked")
   assert(not before, "the larva with two payloads was open before the research")
   assert(after, "Expand Orifices I did not unlock the larva with two payloads")

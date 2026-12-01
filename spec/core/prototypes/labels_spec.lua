@@ -18,6 +18,7 @@ describe("the built names", function()
   end)
 
   it("name every projectile the same", function()
-    assert.are.same({ "ao-name.projectile" }, Labels.PROJECTILE)
+    assert.are.same({ "ao-name.projectile" }, Labels.projectile())
+    assert.are_not.equal(Labels.projectile(), Labels.projectile())
   end)
 end)

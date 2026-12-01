@@ -51,21 +51,18 @@ end
 
 -- The section and key of each key that a localised string uses. The first
 -- element is a key. Each table element is a localised string of its own.
--- A string element after the first is plain text and gives no pair.
+-- A string element after the first is plain text and gives no pair. A
+-- plain string is text in the game, so it gives no pair either.
 function M.keys(localised)
   local out = {}
-  local function add(key)
-    local section, name = key:match("^([^.]+)%.(.+)$")
-    if section then
-      out[#out + 1] = { section, name }
-    end
-  end
-  if type(localised) == "string" then
-    add(localised)
+  if type(localised) ~= "table" then
     return out
   end
   if type(localised[1]) == "string" then
-    add(localised[1])
+    local section, name = localised[1]:match("^([^.]+)%.(.+)$")
+    if section then
+      out[#out + 1] = { section, name }
+    end
   end
   for i = 2, #localised do
     if type(localised[i]) == "table" then

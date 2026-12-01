@@ -59,6 +59,10 @@ describe("the locale checks", function()
     )
   end)
 
+  it("list no key for a plain string, which the game shows as text", function()
+    assert.are.same({}, L.keys("ao-name.projectile"))
+  end)
+
   it("read a value", function()
     assert.are.equal("v", L.value("[a]\nk=v\n", "a", "k"))
     assert.is_nil(L.value("[a]\nk=v\n", "b", "k"))
@@ -77,13 +81,13 @@ describe("locale/en/locale.cfg", function()
     for _, p in ipairs(LauncherPrototypes.prototypes(Stubs.launcher_opts({ 0, 1, 2, 3 }))) do
       all[#all + 1] = p
     end
-    Common.append(
-      all,
-      Stasis.prototypes(all, { Stasis.BASE, Stasis.CRYO }, Ordnance.wardable(loaded))
-    )
+    Common.append(all, Stasis.prototypes(all, { Stasis.BASE, Stasis.CRYO }, loaded))
     for _, p in ipairs(all) do
       local section = SECTION[p.type]
       if p.localised_name then
+        -- The game shows a plain string as it is, so it would hide a
+        -- missing key.
+        assert.are.equal("table", type(p.localised_name), p.name)
         for _, pair in ipairs(L.keys(p.localised_name)) do
           assert.truthy(L.value(text, pair[1], pair[2]), pair[1] .. "." .. pair[2])
         end

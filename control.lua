@@ -108,21 +108,12 @@ script.on_event(defines.events.on_entity_cloned, function(event)
   LauncherShell.on_built(event.destination)
 end, LAUNCHER_FILTER)
 
--- A copy of a loadout, for a table that the game keeps or changes.
-local function copy_loadout(loadout)
-  local out = {}
-  for i, name in ipairs(loadout) do
-    out[i] = name
-  end
-  return out
-end
-
 -- A loaded monster fights the natives. The engine must not destroy it
 -- when a command fails, or its payload would never go off.
 local function load_monster(monster, loadout)
   monster.ai_settings.allow_destroy_when_commands_fail = false
   monster.ai_settings.allow_try_return_to_spawner = false
-  local payloads = copy_loadout(loadout)
+  local payloads = Payloads.copy(loadout)
   storage.loaded[monster.unit_number] = { unit = monster, payloads = payloads }
   if Payloads.has_live(payloads) then
     storage.trails[monster.unit_number] = true
@@ -137,8 +128,8 @@ local function play_at(monster, path)
 end
 
 -- One landing blast. It follows a payload of the rocket: the payload's
--- targets and damage type, with the slice 3 amount and radius. The
--- launcher's force deals it and the launcher is the cause, so kills
+-- targets and damage type, with the amount and radius of Balance.blast.
+-- The launcher's force deals it and the launcher is the cause, so kills
 -- count for it. With no launcher, the neutral force deals it.
 local function blast(surface, position, launcher, payload)
   local live = launcher and launcher.valid and launcher or nil
@@ -200,9 +191,10 @@ local function land(event, species, loadout)
     play_at(monster, Names.LARVA_BURST)
     return
   end
-  -- No free spot, for example water: the payload goes off through the
-  -- queue, as the death effect of the monster that could not appear.
-  Damage.queue(surface, position, copy_loadout(loadout), Names.TAMED)
+  -- No free spot, for example water: the payloads go off through the
+  -- queue, as the death effect of the monster that could not appear. The
+  -- queue keeps only the payload names, so the loadout needs no copy.
+  Damage.queue(surface, position, loadout, Names.TAMED)
 end
 
 script.on_event(defines.events.on_player_used_capsule, function(event)

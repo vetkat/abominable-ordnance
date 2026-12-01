@@ -574,11 +574,18 @@ test("the larva launcher fires a larva with two payloads", function()
     Names.LAUNCHER,
     { name = "ao-biter-larva-acid-poison", count = 1 }
   )
+  local loaded = Helpers.ammo(launcher)
+  if loaded ~= 1 then
+    Helpers.destroy_all({ spawner, launcher })
+    error("the launcher took " .. loaded .. " larvae with two payloads, not 1")
+  end
   after_ticks(10 * 60, function()
     local fired = Helpers.ammo(launcher) == 0
     local hit = not spawner.valid or spawner.health < spawner.max_health
     local units = Helpers.tamed_units(target)
     local hatched = #units > 0
+    local entry = hatched and storage.loaded[units[1].unit_number]
+    local payloads = entry and { table.unpack(entry.payloads) }
     for _, unit in ipairs(units) do
       Helpers.unload(unit)
     end
@@ -592,5 +599,11 @@ test("the larva launcher fires a larva with two payloads", function()
     }))
     assert(fired, "the launcher did not fire")
     assert(hit or hatched, "the shot did not land at the spawner")
+    if hatched then
+      assert(
+        payloads and #payloads == 2 and payloads[1] == "acid" and payloads[2] == "poison",
+        "the monster has the wrong payloads"
+      )
+    end
   end)
 end)

@@ -128,6 +128,15 @@ Payloads.EFFECTS = {
   },
 }
 
+-- A fresh list with the names of the loadout.
+function Payloads.copy(loadout)
+  local out = {}
+  for i, name in ipairs(loadout) do
+    out[i] = name
+  end
+  return out
+end
+
 -- The loadouts of a larva with this many slots. A loadout is a list of
 -- payload names: one payload, or one payload and a gland payload that
 -- comes later in Payloads.ALL. The loadouts of one payload come first,
@@ -143,10 +152,7 @@ function Payloads.loadouts(slots)
       out[#out + 1] = entry[2]
       for j = entry[1] + 1, #Payloads.ALL do
         if Payloads.ALL[j].kind == "gland" then
-          local loadout = {}
-          for k, name in ipairs(entry[2]) do
-            loadout[k] = name
-          end
+          local loadout = Payloads.copy(entry[2])
           loadout[#loadout + 1] = Payloads.ALL[j].name
           next_level[#next_level + 1] = { j, loadout }
         end
@@ -157,20 +163,14 @@ function Payloads.loadouts(slots)
   return out
 end
 
--- The loadouts of Payloads.loadouts(slots) that hold no payload of the
--- set left_out, in the same order.
-function Payloads.present_loadouts(slots, left_out)
-  local out = {}
-  for _, loadout in ipairs(Payloads.loadouts(slots)) do
-    local kept = true
-    for _, name in ipairs(loadout) do
-      kept = kept and not left_out[name]
-    end
-    if kept then
-      out[#out + 1] = loadout
+-- True when no payload of the loadout is in the set left_out.
+function Payloads.present(loadout, left_out)
+  for _, name in ipairs(loadout) do
+    if left_out[name] then
+      return false
     end
   end
-  return out
+  return true
 end
 
 -- The key of a loadout: its payload names joined by a hyphen.
@@ -254,30 +254,37 @@ function Payloads.left_out(item_exists, mod_loaded)
 end
 
 -- The research that unlocks the recipe of a loadout: the research of its
--- payload for one payload, the orifice research for more.
+-- payload for one payload, the orifice research for more. It is nil for
+-- an empty loadout or an unknown payload.
 function Payloads.tech(loadout)
   if #loadout > 1 then
     return Names.ORIFICES_TECH
   end
-  return BY_NAME[loadout[1]].tech
+  local payload = BY_NAME[loadout[1]]
+  return payload and payload.tech
+end
+
+-- The field of each payload of a loadout, in its order. An unknown name
+-- gives nothing.
+local function field_of(loadout, field)
+  local out = {}
+  for _, name in ipairs(loadout) do
+    local payload = BY_NAME[name]
+    if payload then
+      out[#out + 1] = payload[field]
+    end
+  end
+  return out
 end
 
 -- The item of each payload of a loadout, in its order.
 function Payloads.items(loadout)
-  local out = {}
-  for _, name in ipairs(loadout) do
-    out[#out + 1] = BY_NAME[name].item
-  end
-  return out
+  return field_of(loadout, "item")
 end
 
 -- The icon path of each payload of a loadout, in its order.
 function Payloads.icons(loadout)
-  local out = {}
-  for _, name in ipairs(loadout) do
-    out[#out + 1] = BY_NAME[name].icon
-  end
-  return out
+  return field_of(loadout, "icon")
 end
 
 -- True when the payload hurts a target of this class. An unknown
