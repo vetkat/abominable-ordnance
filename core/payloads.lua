@@ -8,7 +8,7 @@ local Payloads = {}
 
 -- The target classes of a payload. shell/damage.lua reads the class of
 -- an entity from its prototype.
-Payloads.CLASSES = { "organic", "rock", "building" }
+Payloads.CLASSES = { "creature", "plant", "rock", "building" }
 
 Payloads.ALL = {
   {
@@ -16,7 +16,7 @@ Payloads.ALL = {
     tech = Names.ORDNANCE_TECH,
     item = "explosive-rocket",
     icon = "__base__/graphics/icons/explosive-rocket.png",
-    targets = { organic = true, rock = true, building = true },
+    targets = { creature = true, plant = true, rock = true, building = true },
     damage_type = "explosion",
     -- The explosion shows a picture. The script deals one hit.
     death = { entity = "big-explosion", hit = true },
@@ -26,7 +26,7 @@ Payloads.ALL = {
     tech = Names.MORE_TECH,
     item = "grenade",
     icon = "__base__/graphics/icons/grenade.png",
-    targets = { organic = true, rock = true, building = true },
+    targets = { creature = true, plant = true, rock = true, building = true },
     damage_type = "explosion",
     -- The look-alike shows the vanilla explosion. The script deals one hit.
     death = { entity = Names.GRENADE_BLAST, hit = true },
@@ -36,7 +36,7 @@ Payloads.ALL = {
     tech = Names.MORE_TECH,
     item = "cluster-grenade",
     icon = "__base__/graphics/icons/cluster-grenade.png",
-    targets = { organic = true, rock = true, building = true },
+    targets = { creature = true, plant = true, rock = true, building = true },
     damage_type = "explosion",
     -- The death scatters seven cluster_blast detonations.
     death = { scatter = "cluster_blast" },
@@ -49,7 +49,7 @@ Payloads.ALL = {
     late_item = true,
     item = "sulfuric-acid-barrel",
     icon = "__base__/graphics/icons/fluid/sulfuric-acid.png",
-    targets = { organic = true, building = true },
+    targets = { creature = true, plant = true, building = true },
     damage_type = "acid",
     -- One pool hurts only what stands in it, so the death spreads five
     -- look-alikes. One hazard covers them.
@@ -64,7 +64,7 @@ Payloads.ALL = {
     tech = Names.ORDNANCE_TECH,
     item = "poison-capsule",
     icon = "__base__/graphics/icons/poison-capsule.png",
-    targets = { organic = true },
+    targets = { creature = true, plant = true },
     damage_type = "poison",
     death = { entity = Names.CLOUD, hazard = true },
     -- Around a live poison monster: a puff look-alike and a hit.
@@ -77,7 +77,7 @@ Payloads.ALL = {
 Payloads.EFFECTS = {
   {
     name = "cluster_blast",
-    targets = { organic = true, rock = true, building = true },
+    targets = { creature = true, plant = true, rock = true, building = true },
     damage_type = "explosion",
     death = { entity = Names.GRENADE_BLAST, hit = true },
   },

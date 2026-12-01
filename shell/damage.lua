@@ -23,24 +23,41 @@ end
 -- cache never differs between clients.
 local classes
 
--- The organic names, the rock names and the sorted types of the
--- organic prototypes. A rock is a simple-entity with the rock flag of
--- the deconstruction filter. An organic breathes air.
+-- The creature names, the plant names, the rock names and the sorted
+-- types of the creatures and of the plants. A rock is a simple-entity
+-- with the rock flag of the deconstruction filter. A living entity
+-- breathes air. A plant has the type tree or plant. A creature has any
+-- other type.
 local function build_classes()
-  local organic, rock, types, seen = {}, {}, {}, {}
+  local creature, plant, rock = {}, {}, {}
+  local creature_types, plant_types, seen = {}, {}, {}
   for name, proto in pairs(prototypes.entity) do
     if proto.type == "simple-entity" and proto.count_as_rock_for_filtered_deconstruction then
       rock[name] = true
     elseif proto.has_flag("breaths-air") then
-      organic[name] = true
+      local is_plant = proto.type == "tree" or proto.type == "plant"
+      if is_plant then
+        plant[name] = true
+      else
+        creature[name] = true
+      end
       if not seen[proto.type] then
         seen[proto.type] = true
+        local types = is_plant and plant_types or creature_types
         types[#types + 1] = proto.type
       end
     end
   end
-  table.sort(types)
-  return { organic = organic, rock = rock, organic_types = types, search = {} }
+  table.sort(creature_types)
+  table.sort(plant_types)
+  return {
+    creature = creature,
+    plant = plant,
+    rock = rock,
+    creature_types = creature_types,
+    plant_types = plant_types,
+    search = {},
+  }
 end
 
 local function class_sets()
@@ -48,15 +65,18 @@ local function class_sets()
   return classes
 end
 
--- The target class of an entity: organic, rock or building.
+-- The target class of an entity: creature, plant, rock or building.
 ---@param entity LuaEntity
 function Damage.class_of(entity)
   local c = class_sets()
   if c.rock[entity.name] then
     return "rock"
   end
-  if c.organic[entity.name] then
-    return "organic"
+  if c.creature[entity.name] then
+    return "creature"
+  end
+  if c.plant[entity.name] then
+    return "plant"
   end
   return "building"
 end
@@ -69,8 +89,13 @@ local function build_search(payload, c)
     return false
   end
   local types = {}
-  if Payloads.hits(payload, "organic") then
-    for _, t in ipairs(c.organic_types) do
+  if Payloads.hits(payload, "creature") then
+    for _, t in ipairs(c.creature_types) do
+      types[#types + 1] = t
+    end
+  end
+  if Payloads.hits(payload, "plant") then
+    for _, t in ipairs(c.plant_types) do
       types[#types + 1] = t
     end
   end

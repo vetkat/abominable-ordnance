@@ -15,6 +15,8 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 - The loading recipes no longer show on the player's crafting screen.
   They still show in the loading chamber. Loading by hand was never
   possible.
+- The target class of living things is now two classes, creatures and
+  plants. No payload hurts anything new.
 
 ## [1.0.2] - 2026-12-01
 

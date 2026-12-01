@@ -10,12 +10,13 @@ local surface = function()
   return game.surfaces[1]
 end
 
-test("the class of a biter, a tree, a rock and a chest", function()
+test("the class of a biter, a tree, a rock, a nest and a chest", function()
   local position = { 4000, 4000 }
   Helpers.arena(surface(), position)
   local things = {
-    { "small-biter", "organic", "enemy" },
-    { "tree-01", "organic" },
+    { "small-biter", "creature", "enemy" },
+    { "tree-01", "plant" },
+    { "biter-spawner", "building", "enemy" },
     { "big-rock", "rock" },
     { "wooden-chest", "building", "player" },
   }
@@ -867,6 +868,41 @@ local function run_acid_hazard(position, hits)
     end
   end)
 end
+
+-- Runs a fresh hazard of a payload at a position by hand, on a table of
+-- its own, for one pass.
+local function run_hazard(position, payload)
+  local interval = Balance.payload_damage.hazard_interval
+  without(HAZARD_FIELDS, function()
+    storage.hazards, storage.hazard_counter = {}, 0
+    add_hazard({ x = position[1], y = position[2] }, payload, 4 * interval)
+    Damage.run_hazards(game.tick)
+  end)
+end
+
+test("a poison cloud from an old save keeps its targets", function()
+  local position = { 6200, 4000 }
+  Helpers.arena(surface(), position)
+  local biter = still_native({ position[1] + 1.5, position[2] })
+  local tree = surface().create_entity({
+    name = "tree-01",
+    position = { position[1], position[2] + 2 },
+  })
+  local chest = Helpers.chest(surface(), { position[1] - 1.5, position[2] })
+  local nest = surface().create_entity({
+    name = "biter-spawner",
+    position = { position[1], position[2] - 4 },
+    force = "enemy",
+  })
+  local ok, err = pcall(run_hazard, position, "poison")
+  local hurts = { hurt(biter), hurt(tree), hurt(chest), hurt(nest) }
+  destroy_all({ biter, tree, chest, nest })
+  assert(ok, err)
+  assert(hurts[1], "the cloud spared the biter")
+  assert(hurts[2], "the cloud spared the tree")
+  assert(not hurts[3], "the cloud hurt the chest")
+  assert(not hurts[4], "the cloud hurt the nest")
+end)
 
 test("an acid pool slows a native unit once per sticker and does not slow a car", function()
   local position = { 4960, 4000 }
