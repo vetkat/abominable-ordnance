@@ -8,6 +8,7 @@ The tests with the marker gates do not skip. make gates runs them after
 it builds the API folder, and CI's lua job runs make gates.
 """
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -148,3 +149,71 @@ def test_styluaignore_lists_every_luacheck_exclusion():
     excluded = {p[:-2] for p in re.findall(r'"([^"]+)"', block)}
     ignored = set((ROOT / ".styluaignore").read_text(encoding="utf-8").split())
     assert excluded == ignored
+
+
+# A hook exports GIT_DIR and GIT_INDEX_FILE, and they would point the git
+# calls below at the repository being committed.
+NO_GIT_ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+BAD_LUA = "stray_global = 1\nlocal t = {\n        1,\n}\nreturn t\n"
+
+
+def lua_checks(tmp_path, files, tracked, target="lua", count=2):
+    """Run the luacheck and StyLua commands of a Make target in a new
+    repository with these files, of which git tracks only some."""
+    work = tmp_path / "repo"
+    work.mkdir()
+    for name in ("Makefile", ".luacheckrc", "stylua.toml", ".styluaignore"):
+        shutil.copy(ROOT / name, work / name)
+    (work / ".factorio-version").write_text("2.1.24\n", encoding="utf-8")
+    (work / "package-lock.json").write_text("{}\n", encoding="utf-8")
+    (work / "node_modules").symlink_to(ROOT / "node_modules")
+    for name, text in files.items():
+        (work / name).parent.mkdir(parents=True, exist_ok=True)
+        (work / name).write_text(text, encoding="utf-8")
+    subprocess.run(["git", "init", "-q"], cwd=work, env=NO_GIT_ENV, check=True)
+    subprocess.run(["git", "add", "--", *tracked], cwd=work, env=NO_GIT_ENV, check=True)
+    planned = subprocess.run(["make", "-n", target], cwd=work, env=NO_GIT_ENV,
+                             capture_output=True, text=True, check=True).stdout
+    commands = [line for line in planned.splitlines()
+                if line.startswith(("luacheck ", "node_modules/.bin/stylua "))]
+    assert len(commands) == count, planned
+    return [subprocess.run(c, shell=True, cwd=work, env=NO_GIT_ENV,
+                           capture_output=True, text=True) for c in commands]
+
+
+@pytest.mark.gates
+def test_the_lua_checks_skip_a_file_that_git_does_not_track(tmp_path):
+    # A folder of scratch files in the working tree once blocked every
+    # commit, because luacheck read its Lua files.
+    files = {"core/good.lua": "return 1\n", "scratch/bad.lua": BAD_LUA}
+    for result in lua_checks(tmp_path, files, tracked=["core/good.lua"]):
+        assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.gates
+def test_the_lua_checks_still_fail_on_a_tracked_file(tmp_path):
+    files = {"core/good.lua": "return 1\n", "core/bad.lua": BAD_LUA}
+    luacheck, stylua = lua_checks(tmp_path, files, tracked=list(files))
+    assert luacheck.returncode != 0 and "stray_global" in luacheck.stdout
+    assert stylua.returncode != 0 and "core/bad.lua" in stylua.stdout + stylua.stderr
+
+
+@pytest.mark.gates
+def test_the_lua_checks_keep_the_exclusions_for_tracked_files(tmp_path):
+    # The fixtures are tracked and wrong on purpose. A file named on the
+    # command line must still obey .luacheckrc and .styluaignore.
+    files = {"core/good.lua": "return 1\n", "spec/fixtures/bad.lua": BAD_LUA}
+    for result in lua_checks(tmp_path, files, tracked=list(files)):
+        assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.gates
+def test_make_format_rewrites_only_tracked_files_outside_the_exclusions(tmp_path):
+    files = {"core/bad.lua": BAD_LUA, "scratch/bad.lua": BAD_LUA,
+             "spec/fixtures/bad.lua": BAD_LUA}
+    [stylua] = lua_checks(tmp_path, files, target="format", count=1,
+                          tracked=["core/bad.lua", "spec/fixtures/bad.lua"])
+    assert stylua.returncode == 0, stylua.stdout + stylua.stderr
+    after = {name: (tmp_path / "repo" / name).read_text(encoding="utf-8") for name in files}
+    assert after["core/bad.lua"] != BAD_LUA
+    assert after["scratch/bad.lua"] == after["spec/fixtures/bad.lua"] == BAD_LUA

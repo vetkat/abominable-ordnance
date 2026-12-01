@@ -35,6 +35,13 @@ ifneq ($(shell command -v luarocks 2>/dev/null),)
 endif
 
 MARKDOWN = $(shell git ls-files '*.md')
+# luacheck and StyLua read only the Lua files that git tracks, so a
+# scratch folder in the working tree cannot fail a commit. Stage a new
+# file before you check it, and stage a deletion too: a tracked file
+# that is gone fails the check. .luacheckrc and .styluaignore still
+# exclude the tracked files that are wrong on purpose. LuaLS takes no
+# file list, so it still reads every Lua file that git does not ignore.
+LUA_FILES = $(shell git ls-files '*.lua')
 
 .PHONY: setup fast check text lua tools gates format ingame stamp package api wiki
 
@@ -68,8 +75,8 @@ $(API)/stamp: .factorio-version package-lock.json
 
 lua: $(API)/stamp
 	mkdir -p build
-	luacheck .
-	$(STYLUA) --check .
+	luacheck -- $(LUA_FILES)
+	$(STYLUA) --check --respect-ignores -- $(LUA_FILES)
 	lua-language-server --check . --checklevel=Warning --logpath build/luals
 	$(RUN_BUSTED) --coverage
 	luacov
@@ -77,7 +84,7 @@ lua: $(API)/stamp
 
 ## rewrites the Lua files in the repository's format
 format:
-	$(STYLUA) .
+	$(STYLUA) --respect-ignores -- $(LUA_FILES)
 
 tools:
 	python3 -m pytest -m "not gates"
