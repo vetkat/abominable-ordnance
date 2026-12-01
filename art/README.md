@@ -273,6 +273,15 @@ The scripts write working names. These became the committed files:
 | `abom.py`: `c2-whos-that-ingame-1920x1080.png` | `art/portal/whos-that-abomination-1920x1080.png` |
 | `abom.py`: `c2-whos-that-ingame-square-1080.png` | `art/portal/whos-that-abomination-square-1080.png` |
 
+The wiki shows smaller copies of two of these pictures. For
+`launch-day` and for `whos-that-abomination`, this command makes the
+copy:
+
+```bash
+magick art/portal/launch-day-1920x1080.png -resize 1280x720 -strip \
+  -quality 85 wiki/images/launch-day.jpg
+```
+
 The scripts also make earlier takes (`a-`, `b-`, `b3-`, `c-`) that the
 maintainer did not choose.
 

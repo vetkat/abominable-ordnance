@@ -22,3 +22,8 @@ Edit the pages here, not in the browser: the next publish overwrites a
 change made in the browser. This file stays out of the wiki.
 
 Pages link to each other without `.md`, as the GitHub wiki expects.
+
+The wiki repository gets only the pages and `images/`, so a page can
+show only a picture from `images/`. The two pictures there are smaller
+JPEG copies of the pictures in `art/portal/`. `art/README.md` has the
+command that makes them.
