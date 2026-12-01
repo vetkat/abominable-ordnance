@@ -17,7 +17,25 @@ src=${2:?usage: tools/wiki.sh <wiki repository URL> <source folder>}
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 
-git clone -q "$url" "$tmp/wiki"
+# A connection to the wiki repository can fail to open, or open and then
+# go quiet. Without a limit, git waits for minutes and prints nothing. So
+# ssh gives up after about 30 seconds without an answer, and an HTTPS
+# transfer after 30 seconds under 1000 bytes a second. The limits are
+# those of ssh and git themselves: a timeout command around git would
+# take the terminal away from a passphrase question and from Ctrl+C.
+# The HTTPS limit also counts the time that the server takes to answer a
+# push. If it stops a push that did reach the wiki, the next run prints
+# "wiki: no change". GIT_SSH names a program that may not take ssh's
+# options. So when git would use it, the script leaves ssh alone.
+ssh=${GIT_SSH_COMMAND:-$(git config core.sshCommand || true)}
+if [ -n "$ssh" ] || [ -z "${GIT_SSH:-}" ]; then
+  export GIT_SSH_COMMAND="${ssh:-ssh} -o ConnectTimeout=30 -o ServerAliveInterval=10 -o ServerAliveCountMax=3"
+fi
+remote() {
+  git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 "$@"
+}
+
+remote clone -q "$url" "$tmp/wiki"
 rm -f "$tmp/wiki/"*.md
 cp "$src"/*.md "$tmp/wiki/"
 rm -f "$tmp/wiki/README.md"
@@ -32,5 +50,5 @@ if git diff --cached --quiet; then
   exit 0
 fi
 git commit -q -m "Update the wiki from wiki/"
-git push -q
+remote push -q
 echo "wiki: published"

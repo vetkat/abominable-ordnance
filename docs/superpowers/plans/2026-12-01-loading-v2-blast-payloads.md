@@ -119,6 +119,27 @@ Each
 check writes one line `probe <n> <label>: PASS` or `FAIL` to the log,
 with the numbers it read. Delete the copy at the end.
 
+The probe ran on 2026-12-01, on Factorio 2.1.25 headless with the CPU
+`AMD Ryzen 9 5900X`. The table has its results. The facts 2 and 3 failed. Both
+matter only for the atomic payload of PR 4.
+
+What the probe showed beside the facts, for the plans of PR 2 to PR 4:
+
+- A test of the tree fire needs at least 12 pairs of trees and 900
+  ticks, and must accept that not every pair burns.
+- `LuaEntity.damage` raises an error on an entity without health.
+- A search with no `type` filter returns sticker entities, and a new
+  sticker makes the old one invalid. Filter a search by type.
+- `create_entity` with a sticker raises an error when its target is a
+  tree. It does not return nil.
+- factorio-test stops a test after 3600 ticks. A longer test needs
+  `async` with a higher limit.
+- The effects of ten atomic blasts last 278 ticks. The probe measured
+  the mean, not the highest cost of one tick.
+
+The maintainer named the technology of this PR `MOAR PAYLOADS` on
+2026-12-01. The prototype keeps the name `ao-more-payloads`.
+
 - [ ] **Step 1: Write the probe test and its prototypes**
 
 One check for each row. The prototypes that a check needs are in the
@@ -126,18 +147,18 @@ row.
 
 | # | The check | Result |
 | --- | --- | --- |
-| 1 | Create `fire-flame-on-tree` on a tree by script, for the force `ao-tamed`. After 600 ticks a second tree 3 tiles away burns or is dead | |
-| 2 | Create the projectile `atomic-rocket` by script at a position, with that position as target and speed 1, once for `ao-tamed` and once for `ao-feral`. A native biter, a player chest, a tamed biter and a rock within 5 tiles lose health or die. Run it again with friendly fire off for the force | |
-| 3 | Ten `atomic-rocket` blasts on ten ticks in a row. A `helpers.create_profiler` around the ticks until the last blast's effects end gives the mean update time. The fact holds at 5 ms or less | |
-| 4 | A sticker `ao-probe-slow` (a copy of `slowdown-sticker` with `vehicle_speed_modifier = 0.25` and `vehicle_friction_modifier` as `acid-sticker-big` has it) on a `car`, a `tank`, a `spidertron` and, with Space Age, a `small-strafer-pentapod`. Each moves a shorter distance in 120 ticks than one without it | |
-| 5 | A second `ao-probe-slow` on a unit that has one. The unit then has one sticker in `LuaEntity.stickers`, and it ends later than the first would | |
-| 6 | A sticker `ao-probe-long` with `duration_in_ticks = 4294967295`, no picture and `target_movement_modifier = 0.6` loads. A biter with it moves a shorter distance in 120 ticks, and shows no sprite | |
-| 7 | `rendering.draw_light` with a biter as target. The object is valid while the biter moves, and not valid one tick after the biter dies | |
-| 8 | A beam `ao-probe-beam` (a copy of `chain-tesla-gun-beam-start` with no `action`, Space Age only) between two biters by script. Neither loses health | |
-| 9 | An `ammo` item with the subgroup `ao-probe-rows` in a new item group loads into the larva launcher by `LuaEntity.insert` and by an inserter | |
-| 10 | 300 tamed biters, half at a nest and half in a forest. Each visit does two `find_entities_filtered` searches of 3 and 4 tiles with a limit of 8, one `damage` call for each of 3 targets and one sticker for each of 8. With 5 visits in a tick, the profiler gives the mean cost of a tick. The fact holds at 1 ms or less | |
-| 11 | A `fire` copy with no damage and no pollution (`puddle()` on `fire-flame`, with `emissions_per_second` cleared). 300 of them for 600 ticks add no measurable mean update time | |
-| 12 | An item with `factoriopedia_alternative` set to another item loads. `prototypes.item[name].factoriopedia_alternative` returns that item | |
+| 1 | Create `fire-flame-on-tree` on a tree by script, for the force `ao-tamed`. After 600 ticks a second tree 3 tiles away burns or is dead | PASS. The spread is random: of 12 pairs, about half spread by tick 600 and 8 to 11 by tick 900 |
+| 2 | Create the projectile `atomic-rocket` by script at a position, with that position as target and speed 1, once for `ao-tamed` and once for `ao-feral`. A native biter, a player chest, a tamed biter and a rock within 5 tiles lose health or die. Run it again with friendly fire off for the force | FAIL with friendly fire off: the force's own monsters take no damage. With friendly fire on, all five targets die for both forces. The mod never turns friendly fire off. The plan of PR 4 decides between the fallback and a note in Risks |
+| 3 | Ten `atomic-rocket` blasts on ten ticks in a row. A `helpers.create_profiler` around the ticks until the last blast's effects end gives the mean update time. The fact holds at 5 ms or less | FAIL. The mean is 5.6 to 6.0 ms in the base game and 6.3 to 6.6 ms with Space Age, over 278 ticks. Fallback: a larger `atomic.gap` |
+| 4 | A sticker `ao-probe-slow` (a copy of `slowdown-sticker` with `vehicle_speed_modifier = 0.25` and `vehicle_friction_modifier` as `acid-sticker-big` has it) on a `car`, a `tank`, a `spidertron` and, with Space Age, a `small-strafer-pentapod`. Each moves a shorter distance in 120 ticks than one without it | PASS. In 120 ticks: car 13.2 tiles against 26.9, tank 6.1 against 12.5, `spidertron` 4.6 against 24.8, pentapod 3.5 against 27.3. `acid-sticker-big` has no `vehicle_friction_modifier`, so the probe sticker had none |
+| 5 | A second `ao-probe-slow` on a unit that has one. The unit then has one sticker in `LuaEntity.stickers`, and it ends later than the first would | PASS. The new sticker replaces the old entity. The unit keeps one sticker with the full duration |
+| 6 | A sticker `ao-probe-long` with `duration_in_ticks = 4294967295`, no picture and `target_movement_modifier = 0.6` loads. A biter with it moves a shorter distance in 120 ticks, and shows no sprite | PASS. The biter moves 10.7 tiles against 25.9. The prototype has no picture. A headless server cannot show that none appears |
+| 7 | `rendering.draw_light` with a biter as target. The object is valid while the biter moves, and not valid one tick after the biter dies | PASS. The light is not valid at once after `die()` and after `destroy()` |
+| 8 | A beam `ao-probe-beam` (a copy of `chain-tesla-gun-beam-start` with no `action`, Space Age only) between two biters by script. Neither loses health | PASS with Space Age. A control copy that keeps its action kills a biter |
+| 9 | An `ammo` item with the subgroup `ao-probe-rows` in a new item group loads into the larva launcher by `LuaEntity.insert` and by an inserter | PASS, by hand and by inserter |
+| 10 | 300 tamed biters, half at a nest and half in a forest. Each visit does two `find_entities_filtered` searches of 3 and 4 tiles with a limit of 8, one `damage` call for each of 3 targets and one sticker for each of 8. With 5 visits in a tick, the profiler gives the mean cost of a tick. The fact holds at 1 ms or less | PASS. 0.12 to 0.30 ms in the base game, 0.15 to 0.32 ms with Space Age |
+| 11 | A `fire` copy with no damage and no pollution (`puddle()` on `fire-flame`, with `emissions_per_second` cleared). 300 of them for 600 ticks add no measurable mean update time | PASS. 0.267 ms against 0.262 to 0.277 ms without the fires |
+| 12 | An item with `factoriopedia_alternative` set to another item loads. `prototypes.item[name].factoriopedia_alternative` returns that item | PASS. The field returns the other item. A headless server cannot show that the item has no page of its own |
 
 - [ ] **Step 2: Run it in both modes**
 

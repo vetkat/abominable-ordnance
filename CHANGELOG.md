@@ -8,8 +8,6 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- The Ordnance loading research has a Geneva checklist in its
-  description.
 - Grenade and cluster grenade payloads, with the research MOAR PAYLOADS.
 
 ### Changed
@@ -17,6 +15,13 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 - The loading recipes no longer show on the player's crafting screen.
   They still show in the loading chamber. Loading by hand was never
   possible.
+
+## [1.0.2] - 2026-12-01
+
+### Added
+
+- The Ordnance loading research has a Geneva checklist in its
+  description.
 
 ## [1.0.1] - 2026-11-30
 

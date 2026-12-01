@@ -42,7 +42,7 @@ def project(tmp_path, version="2.1.24\n", fmtk=True):
 
 def build(work, docs):
     return subprocess.run(
-        ["make", "--no-print-directory", "DOCS=file://" + str(docs),
+        ["make", "--no-print-directory", "DOCS=file://" + str(docs), "RETRY=",
          ".factorio-api/stamp"],
         cwd=work, capture_output=True, text=True)
 
@@ -109,3 +109,14 @@ def test_current_stamp_needs_no_download(tmp_path):
     built(work, docs)
     shutil.rmtree(docs)
     built(work, docs)
+
+
+def test_each_api_download_tries_again(tmp_path):
+    # GitHub's release downloads failed twice in CI with an error that a
+    # rerun cured. The API site gets the same guard.
+    work, docs = project(tmp_path)
+    planned = subprocess.run(["make", "-n", "DOCS=file://" + str(docs), ".factorio-api/stamp"],
+                             cwd=work, capture_output=True, text=True, check=True).stdout
+    curls = [line for line in planned.splitlines() if line.startswith("curl ")]
+    assert len(curls) == 2
+    assert all("--retry 5 --retry-all-errors" in line and " -o " in line for line in curls)
