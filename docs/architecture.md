@@ -107,13 +107,16 @@ projectile.
 
 `Payloads.live(names)` returns a list with one entry for each payload
 that acts while the monster lives. `Damage.live` in `shell/damage.lua`
-runs every entry, so a monster with two payloads runs two live effects.
+runs every entry, so each live effect of the monster's payloads runs. A
+payload with no live effect, such as explosive, gives no entry.
 
 `core/prototypes/labels.lua` builds the localised names of the loaded
 larvae from the loadout. The locale file holds a pattern for each number
 of payloads, so a new loadout needs no new locale line. The loaded larvae
 and their ward recipes sit in the tab `ao-loaded-larvae`. Only a larva
-with one payload gets warded versions.
+with one payload gets warded versions. `Stasis.lifecycle_names` in
+`core/prototypes/stasis.lua` leaves out every larva with more than one
+payload, and `Stasis.prototypes` builds the wards from that list.
 
 ## Determinism
 

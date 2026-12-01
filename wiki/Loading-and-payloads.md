@@ -6,9 +6,11 @@ The Ordnance loading research unlocks the loading chamber, a 4×4
 building that uses 250 kW. It costs 10 steel plates, 5 advanced circuits
 and 10 iron gear wheels.
 
-Each species and payload has its own recipe. A load takes 5 seconds and
-needs 1 larva, 1 payload and 1 larva rocket casing. The result is a
-larva rocket, the ammo of the [larva launcher](Larva-launcher).
+Each species and payload has its own recipe. A load with one payload
+takes 5 seconds and needs 1 larva, 1 payload and 1 larva rocket casing.
+The result is a larva rocket, the ammo of the
+[larva launcher](Larva-launcher). The section Two payloads below covers
+a load with two payloads.
 
 The loaded larvae and their recipes have a tab of their own, named
 Loaded larvae.
@@ -78,8 +80,10 @@ A recipe for two payloads needs 1 larva, 1 item for each payload and 1
 larva rocket casing. It takes 5 seconds for each payload, so 10 seconds
 for two.
 
-With two payloads, the monster does both. When it dies, both death
-effects fire. While it lives, both live effects run. Each species has 33
+With two payloads, the monster does what each payload does. When it
+dies, both death effects fire. While it lives, the live effect of each
+payload runs. Explosive, grenade and cluster have no live effect, so a
+pair with one of them has one live effect. Each species has 33 loaded
 larvae with Space Age and 25 without it.
 
 A monster with two payloads goes feral sooner: see
