@@ -201,6 +201,31 @@ local function more_payloads(recipes, technologies)
   })
 end
 
+-- Expand Orifices I unlocks the recipes of two payloads. It has the
+-- icon, the packs and the form of More payloads, and needs it when more
+-- exists, or Ordnance loading when it does not. It returns nil for an
+-- empty recipe list.
+local function expand_orifices(recipes, more)
+  if #recipes == 0 then
+    return nil
+  end
+  return Common.technology({
+    name = Names.ORIFICES_TECH,
+    icons = more and more.icons or Graphics.tech_icon("ordnance-loading.png"),
+    prerequisites = { more and Names.MORE_TECH or Names.ORDNANCE_TECH },
+    count = Balance.orifices_research.count,
+    time = Balance.orifices_research.time,
+    packs = {
+      "automation-science-pack",
+      "logistic-science-pack",
+      "military-science-pack",
+      "chemical-science-pack",
+      "utility-science-pack",
+    },
+    unlocks = Common.names(recipes),
+  })
+end
+
 -- Larvae, the incubator, its remnants and their recipes. Returns the
 -- prototypes and the recipes.
 local function incubation(space_travel)
@@ -259,7 +284,11 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
   Common.append(out, tab())
   local place = places()
   local recipes, loaded = { casing_recipe }, {}
-  local by_tech = { [Names.ORDNANCE_TECH] = { casing_recipe }, [Names.MORE_TECH] = {} }
+  local by_tech = {
+    [Names.ORDNANCE_TECH] = { casing_recipe },
+    [Names.MORE_TECH] = {},
+    [Names.ORIFICES_TECH] = {},
+  }
   for _, species in ipairs(Species.ALL) do
     for _, loadout in ipairs(Payloads.present_loadouts(species.slots, left_out)) do
       local order = string.format("%03d", place[Payloads.key(loadout)])
@@ -319,8 +348,22 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
   out[#out + 1] = machine
   out[#out + 1] = remnants
   out[#out + 1] = ordnance_loading(ordnance_recipes)
-  out[#out + 1] = more_payloads(by_tech[Names.MORE_TECH], technologies)
+  local more = more_payloads(by_tech[Names.MORE_TECH], technologies)
+  out[#out + 1] = more
+  out[#out + 1] = expand_orifices(by_tech[Names.ORIFICES_TECH], more)
   return out, recipes, loaded
+end
+
+-- The records of loaded that carry one payload, in the same order. Only
+-- these get warded versions.
+function Ordnance.wardable(loaded)
+  local out = {}
+  for _, record in ipairs(loaded) do
+    if #record.loadout == 1 then
+      out[#out + 1] = record
+    end
+  end
+  return out
 end
 
 -- A look-alike copies a vanilla effect. It shows the same picture and

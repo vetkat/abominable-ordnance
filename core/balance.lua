@@ -50,6 +50,7 @@ return {
   },
   ordnance_research = { count = 250, time = 30 },
   more_payloads_research = { count = 500, time = 30 },
+  orifices_research = { count = 750, time = 30 },
   acid_spread = 1.5,
   -- The trail pass runs every live effect, not only acid. The name
   -- stays for old saves.

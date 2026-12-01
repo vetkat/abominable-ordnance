@@ -93,7 +93,7 @@ local kinds, missing = Stasis.kinds({ space_age = space_age, has = has, pressure
 for _, key in ipairs(missing) do
   log("Abominable Ordnance: no cryo ward, because " .. key .. " is missing")
 end
-data:extend(Stasis.prototypes(sources, kinds, loaded))
+data:extend(Stasis.prototypes(sources, kinds, Ordnance.wardable(loaded)))
 
 data:extend(Sounds.prototypes())
 

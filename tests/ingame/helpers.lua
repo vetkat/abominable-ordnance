@@ -186,6 +186,18 @@ function Helpers.loaded()
   return records
 end
 
+-- The records of Helpers.loaded() with one payload. Only these have
+-- warded versions.
+function Helpers.wardable()
+  local records = {}
+  for _, record in ipairs(Helpers.loaded()) do
+    if #record.loadout == 1 then
+      records[#records + 1] = record
+    end
+  end
+  return records
+end
+
 -- The names of the larvae of Helpers.loaded().
 function Helpers.loaded_names()
   local names = {}
@@ -323,6 +335,37 @@ function Helpers.detonate(spot, payloads, read)
   Helpers.put_out(spot)
   assert(ok, err)
   return result
+end
+
+-- Fires one larva rocket from a spot to a target by hand. With a
+-- launcher, the rocket's source is that launcher, as in a real shot.
+function Helpers.fire(from, to, projectile, launcher)
+  game.surfaces[1].create_entity({
+    name = projectile,
+    position = from,
+    target = to,
+    force = "player",
+    speed = 1,
+    source = launcher,
+  })
+end
+
+function Helpers.tamed_units(position)
+  return Helpers.find_units(game.surfaces[1], position, { force = Names.TAMED })
+end
+
+-- Polls each tick, up to limit ticks, until at least count tamed
+-- units stand near a spot. Then it calls finish(hatched). The monster
+-- hatches in the tick of the landing. Its own bites and its payload
+-- come later, so at that tick only the blast hurt the targets.
+function Helpers.once_landed(to, count, limit, finish)
+  if #Helpers.tamed_units(to) >= count or limit <= 0 then
+    finish(#Helpers.tamed_units(to) >= count)
+    return
+  end
+  after_ticks(1, function()
+    Helpers.once_landed(to, count, limit - 1, finish)
+  end)
 end
 
 return Helpers

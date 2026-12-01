@@ -70,13 +70,17 @@ describe("locale/en/locale.cfg", function()
 
   it("names every prototype", function()
     local all = Lifecycle.prototypes(Stubs.lifecycle_opts(true))
-    for _, p in ipairs((Ordnance.prototypes(Stubs.ordnance_opts()))) do
+    local ordnance, _, loaded = Ordnance.prototypes(Stubs.ordnance_opts())
+    for _, p in ipairs(ordnance) do
       all[#all + 1] = p
     end
     for _, p in ipairs(LauncherPrototypes.prototypes(Stubs.launcher_opts({ 0, 1, 2, 3 }))) do
       all[#all + 1] = p
     end
-    Common.append(all, Stasis.prototypes(all, { Stasis.BASE, Stasis.CRYO }, Stubs.loaded()))
+    Common.append(
+      all,
+      Stasis.prototypes(all, { Stasis.BASE, Stasis.CRYO }, Ordnance.wardable(loaded))
+    )
     for _, p in ipairs(all) do
       local section = SECTION[p.type]
       if p.localised_name then
@@ -91,12 +95,6 @@ describe("locale/en/locale.cfg", function()
         assert.truthy(L.value(text, section, key), section .. "." .. key)
       end
     end
-  end)
-
-  -- Until a larva carries two payloads, no prototype uses these patterns.
-  it("names the patterns for two payloads", function()
-    assert.truthy(L.value(text, "ao-name", "loaded-2"))
-    assert.truthy(L.value(text, "ao-name", "load-2"))
   end)
 
   it("has no problems", function()

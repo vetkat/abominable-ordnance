@@ -593,9 +593,17 @@ describe("the loaded larvae that Stasis gets", function()
     for _, p in ipairs(ordnance) do
       list[#list + 1] = p
     end
-    local by_name = Stubs.by_name(Stasis.prototypes(list, { Stasis.BASE }, loaded))
+    local by_name =
+      Stubs.by_name(Stasis.prototypes(list, { Stasis.BASE }, Ordnance.wardable(loaded)))
     assert.is_nil(by_name["item/ao-warded-biter-larva-grenade"])
     assert.is_table(by_name["item/ao-warded-biter-larva-cluster"])
     assert.is_nil(by_name["recipe/ao-ward-biter-larva-cluster"].hide_from_player_crafting)
+  end)
+
+  it("makes no prototype for a larva with two payloads", function()
+    local out = Stasis.prototypes(sources(), { Stasis.BASE }, Stubs.loaded())
+    for _, p in ipairs(out) do
+      assert.is_nil(p.name:find("explosive-acid", 1, true), p.name)
+    end
   end)
 end)

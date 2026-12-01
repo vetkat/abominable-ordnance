@@ -9,7 +9,7 @@ describe("the species table", function()
 
   it("gives each species one slot", function()
     for _, species in ipairs(Species.ALL) do
-      assert.are.equal(1, species.slots, species.name)
+      assert.are.equal(2, species.slots, species.name)
     end
   end)
 

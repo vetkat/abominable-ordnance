@@ -17,6 +17,11 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   lives. When it dies, a patch of fire burns and sets trees alight, and
   the fire can spread. A tesla monster arcs at nearby creatures while it
   lives, and hits more creatures when it dies.
+- The research Expand Orifices I.
+- Larvae with two payloads. The second payload is sulfuric acid, a poison
+  capsule, a slowdown capsule, flamethrower ammo or, with Space Age,
+  tesla ammo. No payload goes in twice. A ward holds only a larva with
+  one payload.
 
 ### Changed
 

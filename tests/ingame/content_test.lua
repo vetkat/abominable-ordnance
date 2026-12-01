@@ -22,7 +22,7 @@ test("the items, pod, recipes and research exist", function()
   assert(prototypes.technology[Names.TECH], Names.TECH)
 end)
 
-test("the loaded larvae exist, one for each species and payload", function()
+test("the loaded larvae exist, one for each species and loadout", function()
   local names = Helpers.loaded_names()
   for _, species in ipairs(Species.ALL) do
     local payloads = { "explosive", "grenade", "cluster", "acid", "poison", "slowdown", "flame" }
@@ -30,6 +30,8 @@ test("the loaded larvae exist, one for each species and payload", function()
       local name = "ao-" .. species.name .. "-larva-" .. payload
       assert(prototypes.item[name], name)
     end
+    local pair = "ao-" .. species.name .. "-larva-acid-flame"
+    assert(prototypes.item[pair], pair)
     -- Tesla ammo comes with Space Age. Without it, the tesla larvae are left out.
     local tesla = "ao-" .. species.name .. "-larva-tesla"
     if script.active_mods["space-age"] then
@@ -38,8 +40,19 @@ test("the loaded larvae exist, one for each species and payload", function()
       assert(prototypes.item[tesla] == nil, tesla .. " exists without Space Age")
     end
   end
-  local expected = script.active_mods["space-age"] and 16 or 14
+  assert(prototypes.item["ao-biter-larva-explosive-acid"], "ao-biter-larva-explosive-acid")
+  if script.active_mods["space-age"] then
+    assert(prototypes.item["ao-biter-larva-flame-tesla"], "ao-biter-larva-flame-tesla")
+  end
+  local expected = script.active_mods["space-age"] and 66 or 50
   assert(#names == expected, #names .. " loaded names, expected " .. expected)
+end)
+
+test("no larva with two payloads has a warded version", function()
+  assert(
+    prototypes.item["ao-warded-biter-larva-explosive-acid"] == nil,
+    "a warded larva with two payloads exists"
+  )
 end)
 
 test("a breeding pod makes 2 eggs from 1 egg and 5 chow", function()

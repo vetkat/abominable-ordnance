@@ -20,12 +20,12 @@ function Stubs.ordnance_opts()
   }
 end
 
--- The records of the loaded larvae that Ordnance.prototypes builds with
--- the stub options, in build order.
+-- The records of the loaded larvae that a ward can hold, from the
+-- Ordnance.prototypes build with the stub options, in build order.
 function Stubs.loaded()
   local Ordnance = require("core.prototypes.ordnance")
   local _, _, loaded = Ordnance.prototypes(Stubs.ordnance_opts())
-  return loaded
+  return Ordnance.wardable(loaded)
 end
 
 -- Stand-ins for the vanilla poison cloud and the big and small acid

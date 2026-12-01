@@ -7,23 +7,6 @@ local surface = function()
   return game.surfaces[1]
 end
 
--- Fires one larva rocket from a spot to a target by hand. With a
--- launcher, the rocket's source is that launcher, as in a real shot.
-local function fire(from, to, projectile, launcher)
-  surface().create_entity({
-    name = projectile,
-    position = from,
-    target = to,
-    force = "player",
-    speed = 1,
-    source = launcher,
-  })
-end
-
-local function tamed_units(position)
-  return Helpers.find_units(surface(), position, { force = Names.TAMED })
-end
-
 -- A chest of a third force. It is at war with the player and at peace
 -- with the natives, so only a blast that follows the launcher's force
 -- can hurt it.
@@ -40,9 +23,9 @@ end
 test("a larva rocket lands as its loaded monster at full health", function()
   local from, to = { 1100, 700 }, { 1120, 700 }
   Helpers.arena(surface(), to)
-  fire(from, to, "ao-larva-projectile-biter-acid")
+  Helpers.fire(from, to, "ao-larva-projectile-biter-acid")
   after_ticks(120, function()
-    local units = tamed_units(to)
+    local units = Helpers.tamed_units(to)
     assert(#units == 1, #units .. " tamed units")
     local unit = units[1]
     assert(unit.health == unit.max_health, "the monster is hurt")
@@ -50,20 +33,6 @@ test("a larva rocket lands as its loaded monster at full health", function()
     assert(entry and entry.payloads[1] == "acid", "no loaded entry")
   end)
 end)
-
--- Polls each tick, up to limit ticks, until at least count tamed
--- units stand near a spot. Then it calls finish(hatched). The monster
--- hatches in the tick of the landing. Its own bites and its payload
--- come later, so at that tick only the blast hurt the targets.
-local function once_landed(to, count, limit, finish)
-  if #tamed_units(to) >= count or limit <= 0 then
-    finish(#tamed_units(to) >= count)
-    return
-  end
-  after_ticks(1, function()
-    once_landed(to, count, limit - 1, finish)
-  end)
-end
 
 -- The targets of a landing blast around a spot, by name. Each one is
 -- within 3.5 tiles of the spot.
@@ -103,7 +72,7 @@ local function settle_blast(to, targets, launcher)
       entity.destroy()
     end
   end
-  for _, unit in ipairs(tamed_units(to)) do
+  for _, unit in ipairs(Helpers.tamed_units(to)) do
     unit.destroy()
   end
   if launcher and launcher.valid then
@@ -125,9 +94,9 @@ local function landing(y, projectile, rule, check)
     force = "player",
   })
   local targets = blast_targets(to)
-  fire(from, to, projectile, launcher)
+  Helpers.fire(from, to, projectile, launcher)
   -- The pre-placed tamed monster plus the hatched one.
-  once_landed(to, 2, 300, function(hatched)
+  Helpers.once_landed(to, 2, 300, function(hatched)
     local ok, err = pcall(check or function() end, to)
     local hurt = settle_blast(to, targets, launcher)
     assert(ok, err)
@@ -248,13 +217,13 @@ test("a slowdown landing slows and takes no health", function()
   local live = Damage.live
   ---@diagnostic disable-next-line: duplicate-set-field
   Damage.live = function() end
-  local ok, err = pcall(fire, from, to, "ao-larva-projectile-biter-slowdown")
+  local ok, err = pcall(Helpers.fire, from, to, "ao-larva-projectile-biter-slowdown")
   if not ok then
     Damage.live = live
     settle_blast(to, { native = native, car = car }, nil)
     error(err)
   end
-  local landed_ok, landed_err = pcall(once_landed, to, 1, 300, function(hatched)
+  local landed_ok, landed_err = pcall(Helpers.once_landed, to, 1, 300, function(hatched)
     Damage.live = live
     local stickers = {
       native = native.valid and #(native.stickers or {}) or -1,
@@ -294,8 +263,8 @@ test("the blast of a rocket without a launcher still follows the payload", funct
     rival = rival_chest({ to[1] - 1.5, to[2] + 1.5 }),
   }
   targets.native.disabled_by_script = true
-  fire(from, to, "ao-larva-projectile-spitter-acid")
-  once_landed(to, 1, 300, function(hatched)
+  Helpers.fire(from, to, "ao-larva-projectile-spitter-acid")
+  Helpers.once_landed(to, 1, 300, function(hatched)
     local hurt = settle_blast(to, targets, nil)
     assert(hatched, "the monster did not hatch within 300 ticks")
     assert(hurt.native, "the native is untouched")
@@ -325,13 +294,13 @@ test(
     plain.damage(10, "player", "explosion")
     local plain_whole = plain.health == plain.max_health
     plain.destroy()
-    local ok, err = pcall(fire, from, to, "ao-larva-projectile-biter-explosive", launcher)
+    local ok, err = pcall(Helpers.fire, from, to, "ao-larva-projectile-biter-explosive", launcher)
     if not ok then
       player.friendly_fire = old
       settle_blast(to, { chest = chest }, launcher)
       error(err)
     end
-    once_landed(to, 1, 300, function(hatched)
+    Helpers.once_landed(to, 1, 300, function(hatched)
       player.friendly_fire = old
       local hurt = settle_blast(to, { chest = chest }, launcher)
       assert(plain_whole, "control: a plain hit hurt the chest, so the engine does not swallow it")
@@ -361,7 +330,7 @@ test("a larva rocket that lands in water sets off its payload through the queue"
     end
     return queue(on, position, payloads, force)
   end
-  local ok, err = pcall(fire, from, to, "ao-larva-projectile-biter-poison")
+  local ok, err = pcall(Helpers.fire, from, to, "ao-larva-projectile-biter-poison")
   if not ok then
     Damage.queue = queue
     error(err)
@@ -377,7 +346,7 @@ test("a larva rocket that lands in water sets off its payload through the queue"
     for _, cloud in pairs(clouds) do
       cloud.destroy()
     end
-    assert(#tamed_units(to) == 0, "a monster hatched in the water")
+    assert(#Helpers.tamed_units(to) == 0, "a monster hatched in the water")
     assert(queued == 1, queued .. " detonations queued")
     assert(force == Names.TAMED, "the cloud belongs to " .. tostring(force))
   end)
@@ -403,7 +372,7 @@ test("a launcher fires on its own at a spawner in range", function()
     local fired = Helpers.ammo(launcher) == 0
     -- The shot landed if the spawner took damage or a tamed unit hatched.
     local hit = not spawner.valid or spawner.health < spawner.max_health
-    local hatched = #tamed_units(target) > 0
+    local hatched = #Helpers.tamed_units(target) > 0
     -- Vanilla artillery in later tests reaches this far, so nothing stays.
     if spawner.valid then
       spawner.destroy()
@@ -531,7 +500,7 @@ test("a rocket that spoils in the launcher hatches its monster beside it", funct
   Helpers.spoil(launcher.get_inventory(defines.inventory.artillery_turret_ammo)[1])
   after_ticks(2, function()
     assert(Helpers.ammo(launcher) == 0, "the rocket is still in the launcher")
-    local units = tamed_units(position)
+    local units = Helpers.tamed_units(position)
     assert(#units == 1, #units .. " tamed units")
     local entry = storage.loaded[units[1].unit_number]
     assert(entry and entry.payloads[1] == "acid", "no loaded entry")
@@ -587,4 +556,35 @@ test("another capsule makes no click", function()
   LauncherShell.click("grenade", player)
   LauncherShell.click("artillery-targeting-remote", player)
   assert(#calls == 0, "a click for another capsule")
+end)
+
+test("the larva launcher fires a larva with two payloads", function()
+  local position = { 1100, 1020 }
+  local target = { position[1] + 30, position[2] }
+  Helpers.arena(surface(), position, 96)
+  local spawner = surface().create_entity({
+    name = "biter-spawner",
+    position = target,
+    force = "enemy",
+  })
+  spawner.disabled_by_script = true
+  local launcher = Helpers.launcher(
+    surface(),
+    position,
+    Names.LAUNCHER,
+    { name = "ao-biter-larva-acid-poison", count = 1 }
+  )
+  after_ticks(10 * 60, function()
+    local fired = Helpers.ammo(launcher) == 0
+    local hit = not spawner.valid or spawner.health < spawner.max_health
+    local units = Helpers.tamed_units(target)
+    local hatched = #units > 0
+    for _, unit in ipairs(units) do
+      Helpers.unload(unit)
+    end
+    Helpers.destroy_all(units)
+    Helpers.destroy_all({ spawner, launcher })
+    assert(fired, "the launcher did not fire")
+    assert(hit or hatched, "the shot did not land at the spawner")
+  end)
 end)

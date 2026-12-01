@@ -136,3 +136,159 @@ test("the rebuild of the live list reads every payload", function()
   assert(trails.acid, "the acid monster is missing from the live list")
   assert(trails.mixed, "the grenade and poison monster is missing from the live list")
 end)
+
+test("a larva with two payloads lands with both landing blasts", function()
+  local to = { 4600.5, 9000.5 }
+  local from = { to[1] - 20, to[2] }
+  Helpers.arena(surface(), to)
+  local rock = surface().create_entity({ name = "big-rock", position = { to[1], to[2] - 2 } })
+  local car = surface().create_entity({
+    name = "car",
+    position = { to[1] - 2, to[2] },
+    force = "player",
+  })
+  -- The live effects of the new monster would act in the ticks after it
+  -- hatches. The test empties them and puts them back in the callback.
+  local live = Damage.live
+  ---@diagnostic disable-next-line: duplicate-set-field
+  Damage.live = function() end
+  local ok, err = pcall(Helpers.fire, from, to, "ao-larva-projectile-biter-explosive-slowdown")
+  if not ok then
+    Damage.live = live
+    Helpers.destroy_all({ rock, car })
+    error(err)
+  end
+  local landed_ok, landed_err = pcall(Helpers.once_landed, to, 1, 300, function(hatched)
+    Damage.live = live
+    local units = Helpers.tamed_units(to)
+    local entry = units[1] and storage.loaded[units[1].unit_number]
+    local payloads = entry and { table.unpack(entry.payloads) }
+    local result = {
+      rock = Helpers.hurt(rock),
+      stickers = Helpers.stickers_of(car),
+    }
+    for _, unit in ipairs(units) do
+      Helpers.unload(unit)
+    end
+    Helpers.destroy_all(units)
+    Helpers.destroy_all({ rock, car })
+    assert(hatched, "the monster did not hatch within 300 ticks")
+    assert(result.rock, "the rock kept its health")
+    assert(result.stickers >= 1, "the car has no slow sticker")
+    assert(
+      payloads and payloads[1] == "explosive" and payloads[2] == "slowdown" and #payloads == 2,
+      "the new monster has the wrong payloads"
+    )
+  end)
+  if not landed_ok then
+    Damage.live = live
+    error(landed_err)
+  end
+end)
+
+test("a landing with no free spot sets off both payloads", function()
+  local to = { 4700.5, 9000.5 }
+  local from = { to[1] - 30, to[2] }
+  Helpers.arena(surface(), to)
+  local tiles = {}
+  for x = -10, 10 do
+    for y = -10, 10 do
+      tiles[#tiles + 1] = { name = "deepwater", position = { to[1] + x, to[2] + y } }
+    end
+  end
+  surface().set_tiles(tiles)
+  local queue, calls = Damage.queue, {}
+  ---@diagnostic disable-next-line: duplicate-set-field
+  Damage.queue = function(on, position, payloads, force)
+    if math.abs(position.x - to[1]) < 1 and math.abs(position.y - to[2]) < 1 then
+      calls[#calls + 1] = { table.unpack(payloads) }
+    end
+    return queue(on, position, payloads, force)
+  end
+  local ok, err = pcall(Helpers.fire, from, to, "ao-larva-projectile-biter-explosive-slowdown")
+  if not ok then
+    Damage.queue = queue
+    error(err)
+  end
+  after_ticks(120, function()
+    Damage.queue = queue
+    local units = Helpers.tamed_units(to)
+    local clouds =
+      surface().find_entities_filtered({ position = to, radius = 8, name = Names.CLOUD })
+    Helpers.destroy_all(units)
+    Helpers.destroy_all(clouds)
+    assert(#units == 0, "a monster hatched in the water")
+    assert(#calls == 1, #calls .. " detonations queued")
+    assert(
+      #calls[1] == 2 and calls[1][1] == "explosive" and calls[1][2] == "slowdown",
+      "wrong payloads"
+    )
+  end)
+end)
+
+-- Destroys the monsters near a spot, with their entries, and what their
+-- live effects left there.
+local function clear(spot)
+  for _, unit in ipairs(Helpers.tamed_units(spot)) do
+    Helpers.unload(unit)
+    unit.destroy()
+  end
+  Helpers.put_out(spot)
+  Helpers.destroy_all(
+    surface().find_entities_filtered({ name = Names.PUDDLE, position = spot, radius = 10 })
+  )
+end
+
+test("a larva with two payloads spoils into a monster with both", function()
+  local spot = { 4800.5, 9000.5 }
+  Helpers.arena(surface(), spot)
+  Helpers.spoil(Helpers.spill(surface(), spot, "ao-biter-larva-acid-flame", 1))
+  after_ticks(1, function()
+    local units = Helpers.tamed_units(spot)
+    local entry = units[1] and storage.loaded[units[1].unit_number]
+    local result = {
+      count = #units,
+      force = units[1] and units[1].force.name,
+      payloads = entry and { table.unpack(entry.payloads) },
+      trail = units[1] and storage.trails[units[1].unit_number] ~= nil,
+    }
+    clear(spot)
+    assert(result.count == 1, result.count .. " tamed units")
+    assert(result.force == Names.TAMED, "the monster belongs to " .. tostring(result.force))
+    assert(
+      result.payloads and result.payloads[1] == "acid" and result.payloads[2] == "flame",
+      "the monster has the wrong payloads"
+    )
+    assert(result.trail, "the monster is not in the live list")
+  end)
+end)
+
+test("the monster does not share its loadout table with another", function()
+  local first, second = { 4900.5, 9000.5 }, { 4900.5, 9020.5 }
+  Helpers.arena(surface(), first, 40)
+  Helpers.spoil(Helpers.spill(surface(), first, "ao-biter-larva-acid-flame", 1))
+  Helpers.spoil(Helpers.spill(surface(), second, "ao-biter-larva-acid-flame", 1))
+  after_ticks(1, function()
+    local a = storage.loaded[(Helpers.tamed_units(first)[1] or {}).unit_number]
+    local b = storage.loaded[(Helpers.tamed_units(second)[1] or {}).unit_number]
+    local shared = a and b and a.payloads == b.payloads
+    clear(first)
+    clear(second)
+    assert(a and b, "a monster is missing")
+    assert(shared == false, "the monsters share one payload table")
+  end)
+end)
+
+test("Expand Orifices I unlocks the larvae with two payloads", function()
+  local force = game.forces["ao-orifices"] or game.create_force("ao-orifices")
+  force.technologies[Names.ORDNANCE_TECH].researched = true
+  force.technologies[Names.MORE_TECH].researched = true
+  local before = force.recipes["ao-load-biter-explosive-acid"].enabled
+  local single = force.recipes["ao-load-biter-acid"].enabled
+  force.technologies[Names.ORIFICES_TECH].researched = true
+  local after = force.recipes["ao-load-biter-explosive-acid"].enabled
+  game.merge_forces(force, "player")
+  assert(single, "the larva with one payload was locked")
+  assert(not before, "the larva with two payloads was open before the research")
+  assert(after, "Expand Orifices I did not unlock the larva with two payloads")
+end)
