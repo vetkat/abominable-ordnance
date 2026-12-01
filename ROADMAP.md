@@ -25,7 +25,8 @@ because each major release now ships with its own graphics. Release
   poison capsule ([design][ordnance-loading])
 - [x] Generated items for each species and payload. Loaded monsters are
   vanilla units ([design][technical])
-- [x] Death effects for the three payloads, and the acid trail while alive
+- [x] Death effects for the three payloads, and the acid trail and the
+  poison aura while alive
   ([design][ordnance-loading])
 - [x] Larva rockets and the larva launcher, in both modes
   ([design][logistics-and-delivery])
