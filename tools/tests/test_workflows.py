@@ -259,3 +259,43 @@ def test_the_description_is_sent_once_there_is_a_key(tmp_path):
     done = run_send_step(tmp_path, "a-key")
     assert done.returncode != 0
     assert "portal_details.sh" in done.stderr
+
+
+def download_steps():
+    """Each workflow step that runs curl, as (workflow, step name, script)."""
+    found = []
+    for path in sorted((ROOT / ".github/workflows").glob("*.yml")):
+        jobs = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"]
+        for job in jobs.values():
+            for step in job.get("steps", []):
+                if "curl " in step.get("run", ""):
+                    found.append((path.name, step.get("name"), step["run"]))
+    return found
+
+
+def test_each_curl_in_a_workflow_step_tries_again_and_checks_the_file():
+    # GitHub's release downloads failed twice in two days with HTTP 618,
+    # and each time a rerun passed. curl now tries again by itself, five
+    # times in about 30 seconds. It writes a file and never a pipe: a
+    # second try into a pipe would send the start of the file twice. The
+    # checksum catches a wrong file.
+    steps = download_steps()
+    assert {(w, n) for w, n, _ in steps} == {
+        ("check.yml", "Install lychee"), ("check.yml", "Install lua-language-server"),
+        ("weekly.yml", "Install lychee")}
+    for workflow, name, script in steps:
+        lines = [line.strip() for line in script.splitlines()]
+        curls = [i for i, line in enumerate(lines) if "curl " in line]
+        assert len(curls) == 1, (workflow, name)
+        curl = lines[curls[0]]
+        assert "--retry 5 --retry-all-errors" in curl, (workflow, name)
+        assert " -o " in curl and "|" not in curl and not curl.endswith("\\"), (workflow, name)
+        # The check comes straight after the download, before any use.
+        assert re.fullmatch(r'echo "[0-9a-f]{64}  \S+" \| sha256sum -c',
+                            lines[curls[0] + 1]), (workflow, name)
+
+
+def test_both_workflows_install_the_same_lychee():
+    [check] = [s for w, n, s in download_steps() if (w, n) == ("check.yml", "Install lychee")]
+    [weekly] = [s for w, n, s in download_steps() if (w, n) == ("weekly.yml", "Install lychee")]
+    assert check == weekly
