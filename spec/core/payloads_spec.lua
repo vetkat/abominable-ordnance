@@ -203,24 +203,27 @@ describe("the death plans", function()
   end)
 
   it("give acid a live trail", function()
-    local live, name = Payloads.live({ "acid" })
-    assert.are.same({ kind = "hit", lookalike = "ao-acid-puddle", balance_key = "trail" }, live)
-    assert.are.equal("acid", name)
+    local live = Payloads.live({ "acid" })
+    assert.are.same({
+      { payload = "acid", kind = "hit", lookalike = "ao-acid-puddle", balance_key = "trail" },
+    }, live)
   end)
 
   it("give poison a live aura", function()
-    local live, name = Payloads.live({ "poison" })
-    assert.are.same({ kind = "hit", lookalike = "ao-poison-puff", balance_key = "aura" }, live)
-    assert.are.equal("poison", name)
+    local live = Payloads.live({ "poison" })
+    assert.are.same({
+      { payload = "poison", kind = "hit", lookalike = "ao-poison-puff", balance_key = "aura" },
+    }, live)
   end)
 
-  it("take the live effect of the first payload that has one", function()
-    assert.are.equal("poison", select(2, Payloads.live({ "explosive", "poison", "acid" })))
+  it("list the live effects in the order of the payloads", function()
+    local live = Payloads.live({ "explosive", "poison", "acid" })
+    assert.are.same({ "poison", "acid" }, { live[1].payload, live[2].payload })
   end)
 
   it("give no live effect to explosive or an unknown payload", function()
-    assert.are.same({}, { Payloads.live({ "explosive" }) })
-    assert.are.same({}, { Payloads.live({ "glitter" }) })
+    assert.are.same({}, Payloads.live({ "explosive" }))
+    assert.are.same({}, Payloads.live({ "glitter" }))
   end)
 
   it("give the aura 3 damage in radius 3, at most 8 targets", function()
@@ -304,7 +307,7 @@ describe("the blast payloads", function()
   end)
 
   it("give grenade and cluster no live effect and no sticker", function()
-    assert.is_nil(Payloads.live({ "grenade", "cluster" }))
+    assert.are.same({}, Payloads.live({ "grenade", "cluster" }))
     assert.is_nil(Payloads.sticker("grenade"))
     assert.is_nil(Payloads.sticker("cluster_blast"))
   end)
@@ -430,9 +433,9 @@ describe("the gland payloads", function()
   it("give each live effect its kind", function()
     local kinds = {}
     for _, name in ipairs({ "acid", "poison", "slowdown", "flame", "tesla" }) do
-      local live, payload = Payloads.live({ name })
-      assert.are.equal(name, payload)
-      kinds[name] = live.kind
+      local live = Payloads.live({ name })
+      assert.are.equal(name, live[1].payload)
+      kinds[name] = live[1].kind
     end
     assert.are.same(
       { acid = "hit", poison = "hit", slowdown = "slow", flame = "hit", tesla = "arc" },
@@ -441,9 +444,9 @@ describe("the gland payloads", function()
   end)
 
   it("give the flame trail and the slowdown aura a look-alike, and the arc none", function()
-    assert.are.equal(Names.FLAME_TRAIL, (Payloads.live({ "flame" })).lookalike)
-    assert.are.equal(Names.SLOW_PUFF, (Payloads.live({ "slowdown" })).lookalike)
-    assert.is_nil((Payloads.live({ "tesla" })).lookalike)
+    assert.are.equal(Names.FLAME_TRAIL, Payloads.live({ "flame" })[1].lookalike)
+    assert.are.equal(Names.SLOW_PUFF, Payloads.live({ "slowdown" })[1].lookalike)
+    assert.is_nil(Payloads.live({ "tesla" })[1].lookalike)
   end)
 
   it("slow in 9 tiles, at most 50 targets, when a slowdown monster dies", function()
@@ -492,5 +495,43 @@ describe("the gland payloads", function()
     assert.are.equal("acid-sticker-big", Payloads.sticker("acid"))
     assert.is_nil(Payloads.sticker("slowdown"))
     assert.is_nil(Payloads.sticker("flame"))
+  end)
+end)
+
+describe("the live effects of a loadout", function()
+  it("return every live effect, in the order of the payloads", function()
+    assert.are.same({
+      { payload = "acid", kind = "hit", lookalike = Names.PUDDLE, balance_key = "trail" },
+      {
+        payload = "flame",
+        kind = "hit",
+        lookalike = Names.FLAME_TRAIL,
+        balance_key = "fire_trail",
+      },
+    }, Payloads.live({ "acid", "flame" }))
+  end)
+
+  it("skip a payload with no live effect and an unknown one", function()
+    local live = Payloads.live({ "explosive", "glitter", "tesla" })
+    assert.are.equal(1, #live)
+    assert.are.same({ payload = "tesla", kind = "arc", balance_key = "arc" }, live[1])
+  end)
+
+  it("return an empty list when nothing acts", function()
+    assert.are.same({}, Payloads.live({ "explosive" }))
+    assert.are.same({}, Payloads.live({}))
+  end)
+
+  it("say if a monster joins the live pass", function()
+    assert.is_true(Payloads.has_live({ "grenade", "poison" }))
+    assert.is_false(Payloads.has_live({ "grenade" }))
+    assert.is_false(Payloads.has_live({ "glitter" }))
+    assert.is_false(Payloads.has_live({}))
+  end)
+
+  it("return a list that the caller can change safely", function()
+    local first = Payloads.live({ "acid" })
+    first[1].kind = "changed"
+    assert.are.equal("hit", Payloads.live({ "acid" })[1].kind)
   end)
 end)

@@ -511,7 +511,7 @@ function Damage.run_hazards(tick)
 end
 
 -- Shows the look-alike of a live effect, then runs its slow or its hit.
-local function run_live(live, payload, unit, force)
+local function run_live(live, unit, force)
   local surface, position = unit.surface, unit.position
   if live.lookalike and Damage.entity_exists(live.lookalike) then
     surface.create_entity({ name = live.lookalike, position = position, force = force })
@@ -531,7 +531,7 @@ local function run_live(live, payload, unit, force)
       surface = surface,
       position = position,
       radius = n.radius,
-      payload = payload,
+      payload = live.payload,
       damage = n.damage,
       force = force,
       cause = unit,
@@ -543,16 +543,20 @@ local function run_live(live, payload, unit, force)
   end
 end
 
--- One step of a monster's live effect: its look-alike at the monster
--- and one hit, slow or arc around it. The hit spares the monster's
--- whole force, read from the unit, so a pack never hurts itself while
--- it lives.
+-- One step of a monster's live effects. Each payload with a live effect
+-- gets its look-alike at the monster and one hit, slow or arc around it,
+-- in the order of the payloads. Each hit spares the monster's whole
+-- force, read from the unit, so a pack never hurts itself while it
+-- lives. An earlier effect can kill the monster, so each step checks the
+-- unit first.
 -- The hit applies even when another mod removed the look-alike's
 -- vanilla source.
 function Damage.live(entry, force)
-  local live, payload = Payloads.live(entry.payloads)
-  if live then
-    run_live(live, payload, entry.unit, force)
+  for _, live in ipairs(Payloads.live(entry.payloads)) do
+    if not entry.unit.valid then
+      return
+    end
+    run_live(live, entry.unit, force)
   end
 end
 

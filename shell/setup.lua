@@ -23,7 +23,7 @@ end
 local function rebuild_trails()
   for id, entry in pairs(storage.loaded) do
     entry.trail = nil
-    if Payloads.live(entry.payloads) then
+    if Payloads.has_live(entry.payloads) then
       storage.trails[id] = true
     end
   end

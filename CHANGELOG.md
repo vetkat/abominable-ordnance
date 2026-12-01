@@ -25,6 +25,9 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   possible.
 - Acid pools now also slow cars, tanks, spidertrons and pentapods. They
   slowed only biters, spitters and characters before.
+- The code now runs every live effect of a monster that carries more
+  than one payload, and a monster with two payloads goes feral 2 tiles
+  further out. No larva carries two payloads yet.
 
 ## [1.0.2] - 2026-12-01
 

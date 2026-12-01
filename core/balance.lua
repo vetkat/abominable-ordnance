@@ -123,7 +123,7 @@ return {
     radius = 5,
     per_payload = 2,
     per_size = 1,
-    max_payloads = 1,
+    max_payloads = 2,
     scan_ticks = 30,
     idle_ticks = 5 * MINUTE,
     pass_ticks = 600,

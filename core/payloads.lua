@@ -311,16 +311,31 @@ function Payloads.on_death(names, position, exists)
   return out
 end
 
--- The live effect of the first payload that has one, and that
--- payload's name. Nil when no payload acts while its monster lives.
+-- The live effects of a monster's payloads, one entry for each payload
+-- that has one, in the order of names: { payload, kind, lookalike,
+-- balance_key }. A payload with no live effect and an unknown name give
+-- no entry. The list is empty when nothing acts while the monster lives.
+-- Each entry is a fresh table, so a caller can change it.
 function Payloads.live(names)
+  local out = {}
   for _, name in ipairs(names) do
     local payload = BY_NAME[name]
     if payload and payload.live then
-      return payload.live, name
+      local live = payload.live
+      out[#out + 1] = {
+        payload = name,
+        kind = live.kind,
+        lookalike = live.lookalike,
+        balance_key = live.balance_key,
+      }
     end
   end
-  return nil
+  return out
+end
+
+-- True if any of the payloads has a live effect.
+function Payloads.has_live(names)
+  return #Payloads.live(names) > 0
 end
 
 -- The sticker that a payload's hazard puts on mobile targets, or nil.

@@ -1,5 +1,6 @@
 -- Shared set-up for the in-game tests.
 local Balance = require("core.balance")
+local Damage = require("shell.damage")
 local Hazards = require("core.hazards")
 local Names = require("core.names")
 local Payloads = require("core.payloads")
@@ -229,6 +230,90 @@ function Helpers.add_hazard(spot, payload, ticks)
     d.hazard_interval
   )
   return id
+end
+
+function Helpers.at(spot)
+  return { x = spot[1], y = spot[2] }
+end
+
+function Helpers.hurt(entity)
+  return not entity.valid or entity.health < entity.max_health
+end
+
+-- The number of slow stickers on an entity, or -1 when the entity no
+-- longer exists.
+function Helpers.stickers_of(entity)
+  if not entity.valid then
+    return -1
+  end
+  local count = 0
+  for _, sticker in pairs(entity.stickers or {}) do
+    if sticker.name == Names.SLOW_STICKER then
+      count = count + 1
+    end
+  end
+  return count
+end
+
+-- A native or tamed monster that stands still.
+function Helpers.still(name, position, force)
+  local biter = game.surfaces[1].create_entity({ name = name, position = position, force = force })
+  biter.disabled_by_script = true
+  return biter
+end
+
+-- A tamed monster with a loaded entry, as a live effect reads it.
+-- payloads is a list. unit_name defaults to a medium biter.
+function Helpers.loaded_biter(spot, payloads, unit_name)
+  local biter = Helpers.still(unit_name or "medium-biter", spot, Names.TAMED)
+  local entry = { unit = biter, payloads = payloads, test = true }
+  storage.loaded[biter.unit_number] = entry
+  return biter, entry
+end
+
+function Helpers.unload(biter)
+  if biter.valid then
+    storage.loaded[biter.unit_number] = nil
+  end
+end
+
+-- Destroys each fire and look-alike flame within 6 tiles of a spot.
+function Helpers.put_out(spot)
+  for _, fire in
+    pairs(game.surfaces[1].find_entities_filtered({
+      name = { Names.TREE_FIRE, Names.FLAME, Names.FLAME_TRAIL },
+      position = spot,
+      radius = 6,
+    }))
+  do
+    fire.destroy()
+  end
+end
+
+function Helpers.count_named(name, spot, radius)
+  return #game.surfaces[1].find_entities_filtered({ name = name, position = spot, radius = radius })
+end
+
+-- Runs one detonation of a list of payloads at a spot on a queue and a hazard
+-- table of its own, with one hazard pass. Other tests leave entries in
+-- the shared tables. Then read(spot) runs in the same tick, before the
+-- fires of the flame go out. It returns what read returns.
+function Helpers.detonate(spot, payloads, read)
+  local fields = { "detonations", "detonation_counter" }
+  for _, field in ipairs(Helpers.HAZARD_FIELDS) do
+    fields[#fields + 1] = field
+  end
+  local result
+  local ok, err = pcall(Helpers.without, fields, function()
+    storage.hazards, storage.hazard_counter = {}, 0
+    Damage.queue(game.surfaces[1], Helpers.at(spot), payloads, Names.TAMED)
+    Damage.run_detonations()
+    Damage.run_hazards(game.tick)
+    result = read and read(spot)
+  end)
+  Helpers.put_out(spot)
+  assert(ok, err)
+  return result
 end
 
 return Helpers

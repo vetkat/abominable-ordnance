@@ -115,7 +115,7 @@ local function load_monster(monster, payload)
   monster.ai_settings.allow_try_return_to_spawner = false
   local payloads = { payload.name }
   storage.loaded[monster.unit_number] = { unit = monster, payloads = payloads }
-  if Payloads.live(payloads) then
+  if Payloads.has_live(payloads) then
     storage.trails[monster.unit_number] = true
   end
   script.register_on_object_destroyed(monster)
@@ -375,5 +375,6 @@ if script.active_mods["factorio-test"] then
     "tests/ingame/damage_test",
     "tests/ingame/blast_test",
     "tests/ingame/gland_test",
+    "tests/ingame/loadout_test",
   })
 end
