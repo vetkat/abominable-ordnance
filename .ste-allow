@@ -176,3 +176,8 @@ spelling | ROADMAP.md | StarCraft | the game that the planned art style names
 # The game's name for the spider vehicle.
 spelling | CHANGELOG.md | spidertrons | the game's name for the spider vehicle
 spelling | wiki/*.md | spidertrons | the game's name for the spider vehicle
+
+# The loadout plan for version 2 uses the mod's word for a set of
+# payloads and the maintainer's name for the More payloads technology.
+spelling | docs/superpowers/plans/*-loading-v2-loadouts.md | loadouts | the mod's word for the sets of payloads in loaded larvae
+spelling | docs/superpowers/plans/*-loading-v2-loadouts.md | MOAR | the maintainer's name for the technology More payloads
