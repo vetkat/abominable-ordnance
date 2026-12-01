@@ -2,7 +2,11 @@
 
 ## Space Age
 
-The mod runs with and without Space Age.
+You must own the Space Age expansion. The mod uses spoilage, and the
+game has spoilage only for players who own the expansion. You do not
+have to enable Space Age: the mod runs with Space Age on and off.
+
+With Space Age on:
 
 - **Where to build.** The breeding pod, the incubator, the loading
   chamber and the larva launcher need a pressure of at least 400 hPa. So

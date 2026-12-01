@@ -410,7 +410,8 @@ It proves the core loop before adding planets. Ticked items are in the mod.
 - [x] Spoil outcomes: eggs hatch wild, loaded larvae become loaded monsters
 - [x] Stasis ward that slows the spoil timer 20 times
 - [x] First four research techs (all four are in the mod)
-- [x] Runs on vanilla Factorio 2.1 and with Space Age
+- [x] Runs in Factorio 2.1 with Space Age off and on. The player must
+  own the expansion, because the mod uses spoilage
 
 ### Version 2
 
@@ -453,9 +454,11 @@ hard parts are prototype count, demolishers and the player transformation.
   hatchlings need their own unit prototypes.
 - **Spoiling and hatching.** Use the 2.1 spoilage system (`spoil_ticks`
   plus a spoil trigger). The trigger runs a `script` effect, and a core
-  module picks the unit from the enemy evolution. Without Space Age, the
+  module picks the unit from the enemy evolution. With Space Age off, the
   mod enables spoilage itself with `"spoiling_required": true` in its
-  info.json.
+  info.json. That flag needs a player who owns the Space Age expansion,
+  so the mod portal labels the mod "Space Age Mod". "Without Space Age"
+  in this document means that the Space Age mod is off.
 - **Launching.** Larva rockets and artillery shells whose projectile runs
   the loaded larva's `script` effect on impact. The script spawns the
   loaded unit at the landing spot and records its payload, which a

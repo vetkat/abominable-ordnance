@@ -43,7 +43,8 @@ because each major release now ships with its own graphics. Release
 - [x] Cryo ward (Space Age): made on Aquilo, slows the spoil timer 100
   times ([design][logistics-and-delivery])
 - [x] The first four research techs ([design][research-tree])
-- [x] Runs on vanilla Factorio 2.1 and with Space Age
+- [x] Runs in Factorio 2.1 with Space Age off and on. The player must
+  own the expansion, because the mod uses spoilage
   ([design][version-1-feature-list])
 - [x] Graphics from openly licensed mods for the breeding pod,
   incubator, loading chamber and larva launcher ([spec][v1-graphics])

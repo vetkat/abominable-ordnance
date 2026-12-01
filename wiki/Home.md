@@ -10,8 +10,9 @@ explosive rocket blows up on death.
 
 ## Install
 
-Release 1.0.0 runs in Factorio 2.1, with and without Space Age. Install
-it from the mod portal in the game. You can also put the zip from the
+The mod runs in Factorio 2.1. You must own the Space Age expansion, but
+you do not have to enable it: see [Compatibility](Compatibility). Install
+the mod from the mod portal in the game. You can also put the zip from the
 [GitHub releases](https://github.com/vetkat/abominable-ordnance/releases)
 in your `mods` folder.
 
