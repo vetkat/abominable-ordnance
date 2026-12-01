@@ -13,6 +13,7 @@ Payloads.CLASSES = { "creature", "plant", "rock", "building" }
 Payloads.ALL = {
   {
     name = "explosive",
+    kind = "blast",
     tech = Names.ORDNANCE_TECH,
     item = "explosive-rocket",
     icon = "__base__/graphics/icons/explosive-rocket.png",
@@ -23,6 +24,7 @@ Payloads.ALL = {
   },
   {
     name = "grenade",
+    kind = "blast",
     tech = Names.MORE_TECH,
     item = "grenade",
     icon = "__base__/graphics/icons/grenade.png",
@@ -33,6 +35,7 @@ Payloads.ALL = {
   },
   {
     name = "cluster",
+    kind = "blast",
     tech = Names.MORE_TECH,
     item = "cluster-grenade",
     icon = "__base__/graphics/icons/cluster-grenade.png",
@@ -43,6 +46,7 @@ Payloads.ALL = {
   },
   {
     name = "acid",
+    kind = "gland",
     tech = Names.ORDNANCE_TECH,
     -- Another mod can add this item late, so the data stage never
     -- leaves the payload out.
@@ -61,6 +65,7 @@ Payloads.ALL = {
   },
   {
     name = "poison",
+    kind = "gland",
     tech = Names.ORDNANCE_TECH,
     item = "poison-capsule",
     icon = "__base__/graphics/icons/poison-capsule.png",
@@ -72,6 +77,7 @@ Payloads.ALL = {
   },
   {
     name = "slowdown",
+    kind = "gland",
     tech = Names.MORE_TECH,
     item = "slowdown-capsule",
     icon = "__base__/graphics/icons/slowdown-capsule.png",
@@ -83,6 +89,7 @@ Payloads.ALL = {
   },
   {
     name = "flame",
+    kind = "gland",
     tech = Names.MORE_TECH,
     item = "flamethrower-ammo",
     icon = "__base__/graphics/icons/flamethrower-ammo.png",
@@ -95,6 +102,7 @@ Payloads.ALL = {
   },
   {
     name = "tesla",
+    kind = "gland",
     tech = Names.MORE_TECH,
     item = "tesla-ammo",
     icon = "__space-age__/graphics/icons/tesla-ammo.png",
@@ -120,63 +128,106 @@ Payloads.EFFECTS = {
   },
 }
 
-function Payloads.loaded_name(species, payload)
-  return "ao-" .. species.name .. "-larva-" .. payload.name
+-- The loadouts of a larva with this many slots. A loadout is a list of
+-- payload names: one payload, or one payload and a gland payload that
+-- comes later in Payloads.ALL. The loadouts of one payload come first,
+-- then those of two, and so on. Each call returns fresh tables.
+function Payloads.loadouts(slots)
+  local out, last = {}, {}
+  for i, payload in ipairs(Payloads.ALL) do
+    last[#last + 1] = { i, { payload.name } }
+  end
+  for _ = 1, slots do
+    local next_level = {}
+    for _, entry in ipairs(last) do
+      out[#out + 1] = entry[2]
+      for j = entry[1] + 1, #Payloads.ALL do
+        if Payloads.ALL[j].kind == "gland" then
+          local loadout = {}
+          for k, name in ipairs(entry[2]) do
+            loadout[k] = name
+          end
+          loadout[#loadout + 1] = Payloads.ALL[j].name
+          next_level[#next_level + 1] = { j, loadout }
+        end
+      end
+    end
+    last = next_level
+  end
+  return out
 end
 
-function Payloads.load_recipe(species, payload)
-  return "ao-load-" .. species.name .. "-" .. payload.name
+-- The loadouts of Payloads.loadouts(slots) that hold no payload of the
+-- set left_out, in the same order.
+function Payloads.present_loadouts(slots, left_out)
+  local out = {}
+  for _, loadout in ipairs(Payloads.loadouts(slots)) do
+    local kept = true
+    for _, name in ipairs(loadout) do
+      kept = kept and not left_out[name]
+    end
+    if kept then
+      out[#out + 1] = loadout
+    end
+  end
+  return out
+end
+
+-- The key of a loadout: its payload names joined by a hyphen.
+function Payloads.key(loadout)
+  return table.concat(loadout, "-")
+end
+
+function Payloads.loaded_name(species, loadout)
+  return "ao-" .. species.name .. "-larva-" .. Payloads.key(loadout)
+end
+
+function Payloads.load_recipe(species, loadout)
+  return "ao-load-" .. species.name .. "-" .. Payloads.key(loadout)
 end
 
 -- The spoil effect of a loaded larva. Like the egg's ao-hatch-<species>,
 -- it names what hatches.
-function Payloads.effect_id(species, payload)
-  return "ao-hatch-" .. species.name .. "-" .. payload.name
-end
-
--- Every loaded effect ID, built once, to its species and payload.
-local BY_EFFECT = {}
-for _, species in ipairs(Species.ALL) do
-  for _, payload in ipairs(Payloads.ALL) do
-    BY_EFFECT[Payloads.effect_id(species, payload)] = { species = species, payload = payload }
-  end
-end
-
--- The species and payload of a loaded larva's spoil effect, or nil.
-function Payloads.decode(effect_id)
-  local entry = BY_EFFECT[effect_id]
-  if not entry then
-    return nil
-  end
-  return entry.species, entry.payload
+function Payloads.effect_id(species, loadout)
+  return "ao-hatch-" .. species.name .. "-" .. Payloads.key(loadout)
 end
 
 -- The effect that a larva rocket runs where it lands.
-function Payloads.land_id(species, payload)
-  return "ao-land-" .. species.name .. "-" .. payload.name
+function Payloads.land_id(species, loadout)
+  return "ao-land-" .. species.name .. "-" .. Payloads.key(loadout)
 end
 
 -- The hidden projectile that carries a larva rocket.
-function Payloads.projectile_name(species, payload)
-  return "ao-larva-projectile-" .. species.name .. "-" .. payload.name
+function Payloads.projectile_name(species, loadout)
+  return "ao-larva-projectile-" .. species.name .. "-" .. Payloads.key(loadout)
 end
 
--- Every landing effect ID, built once, to its species and payload.
-local BY_LAND = {}
-for _, species in ipairs(Species.ALL) do
-  for _, payload in ipairs(Payloads.ALL) do
-    BY_LAND[Payloads.land_id(species, payload)] = { species = species, payload = payload }
+-- Every ID that id_of builds, for every species and every loadout of two
+-- slots, to its species and loadout. The tables do not depend on the
+-- slots of a species.
+local function decoder(id_of)
+  local by_id = {}
+  for _, species in ipairs(Species.ALL) do
+    for _, loadout in ipairs(Payloads.loadouts(2)) do
+      by_id[id_of(species, loadout)] = { species = species, loadout = loadout }
+    end
+  end
+  return function(effect_id)
+    local entry = by_id[effect_id]
+    if not entry then
+      return nil
+    end
+    return entry.species, entry.loadout
   end
 end
 
--- The species and payload of a landing effect, or nil.
-function Payloads.decode_land(effect_id)
-  local entry = BY_LAND[effect_id]
-  if not entry then
-    return nil
-  end
-  return entry.species, entry.payload
-end
+-- The species and loadout of a loaded larva's spoil effect, or nil. The
+-- caller must not change the loadout.
+Payloads.decode = decoder(Payloads.effect_id)
+
+-- The species and loadout of a landing effect, or nil. The caller must
+-- not change the loadout.
+Payloads.decode_land = decoder(Payloads.land_id)
 
 local BY_NAME = {}
 for _, payload in ipairs(Payloads.ALL) do
@@ -202,14 +253,29 @@ function Payloads.left_out(item_exists, mod_loaded)
   return out
 end
 
--- The payloads that a larva can carry and that are not left out, in the
--- order of Payloads.ALL.
-function Payloads.present(left_out)
+-- The research that unlocks the recipe of a loadout: the research of its
+-- payload for one payload, the orifice research for more.
+function Payloads.tech(loadout)
+  if #loadout > 1 then
+    return Names.ORIFICES_TECH
+  end
+  return BY_NAME[loadout[1]].tech
+end
+
+-- The item of each payload of a loadout, in its order.
+function Payloads.items(loadout)
   local out = {}
-  for _, payload in ipairs(Payloads.ALL) do
-    if not left_out[payload.name] then
-      out[#out + 1] = payload
-    end
+  for _, name in ipairs(loadout) do
+    out[#out + 1] = BY_NAME[name].item
+  end
+  return out
+end
+
+-- The icon path of each payload of a loadout, in its order.
+function Payloads.icons(loadout)
+  local out = {}
+  for _, name in ipairs(loadout) do
+    out[#out + 1] = BY_NAME[name].icon
   end
   return out
 end

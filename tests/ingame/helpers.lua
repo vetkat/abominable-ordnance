@@ -170,18 +170,27 @@ function Helpers.loaded_entry(surface, position, item, after)
   end)
 end
 
--- The names of the loaded larvae that the game has, one for each species
--- and each payload. Ordnance.prototypes gives the same list at the data
--- stage.
-function Helpers.loaded_names()
-  local names = {}
+-- The records { name, species, loadout } of the loaded larvae that the
+-- game has, one for each species and each loadout of its slots.
+-- Ordnance.prototypes gives the same list at the data stage.
+function Helpers.loaded()
+  local records = {}
   for _, species in ipairs(Species.ALL) do
-    for _, payload in ipairs(Payloads.ALL) do
-      local name = Payloads.loaded_name(species, payload)
+    for _, loadout in ipairs(Payloads.loadouts(species.slots)) do
+      local name = Payloads.loaded_name(species, loadout)
       if prototypes.item[name] then
-        names[#names + 1] = name
+        records[#records + 1] = { name = name, species = species.name, loadout = loadout }
       end
     end
+  end
+  return records
+end
+
+-- The names of the larvae of Helpers.loaded().
+function Helpers.loaded_names()
+  local names = {}
+  for _, record in ipairs(Helpers.loaded()) do
+    names[#names + 1] = record.name
   end
   return names
 end

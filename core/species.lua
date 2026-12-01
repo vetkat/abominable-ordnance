@@ -15,6 +15,8 @@ Species.ALL = {
     -- without one plays only the shared warning.
     feral_voice = "feral-biter",
     larva = "ao-biter-larva",
+    -- How many payloads a loaded larva of the species carries.
+    slots = 1,
     tint = { r = 1.00, g = 0.52, b = 0.10, a = 1 },
     -- With Space Age, the adopt recipe turns this vanilla item into the egg.
     adopts = "biter-egg",
@@ -33,6 +35,7 @@ Species.ALL = {
     effect_id = "ao-hatch-spitter",
     feral_voice = "feral-spitter",
     larva = "ao-spitter-larva",
+    slots = 1,
     tint = { r = 0.45, g = 0.85, b = 0.20, a = 1 },
     units = {
       { "small-spitter", { { 0.25, 0.0 }, { 0.5, 0.3 }, { 0.7, 0.0 } } },

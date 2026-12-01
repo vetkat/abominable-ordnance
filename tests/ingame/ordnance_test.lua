@@ -272,7 +272,7 @@ end)
 test("every payload effect entity exists", function()
   for _, payload in ipairs(Payloads.ALL) do
     -- A payload whose item is missing has no larva and no look-alike.
-    if prototypes.item[Payloads.loaded_name(BITER, payload)] then
+    if prototypes.item[Payloads.loaded_name(BITER, { payload.name })] then
       if payload.death.entity then
         assert(prototypes.entity[payload.death.entity], payload.death.entity)
       end

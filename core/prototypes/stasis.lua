@@ -170,8 +170,9 @@ function Stasis.kinds(facts)
 end
 
 -- The lifecycle items that a ward holds: the eggs, the larvae and the
--- loaded larvae in the list loaded. Ordnance.prototypes returns that
--- list. It raises an error for a nil list.
+-- loaded larvae in the list loaded of records { name, species, loadout }.
+-- Ordnance.prototypes returns that list. It raises an error for a nil
+-- list.
 function Stasis.lifecycle_names(loaded)
   if not loaded then
     error("stasis: Stasis.lifecycle_names needs the list of loaded larvae")
@@ -181,8 +182,8 @@ function Stasis.lifecycle_names(loaded)
     names[#names + 1] = species.egg
     names[#names + 1] = species.larva
   end
-  for _, name in ipairs(loaded) do
-    names[#names + 1] = name
+  for _, record in ipairs(loaded) do
+    names[#names + 1] = record.name
   end
   return names
 end
@@ -355,7 +356,7 @@ end
 -- Returns the stasis prototypes of every kind in kinds, with the
 -- subgroup once. sources is a list of prototypes that holds the
 -- lifecycle items. Lifecycle.prototypes and Ordnance.prototypes
--- return such lists. loaded is the list of loaded larva names that
+-- return such lists. loaded is the list of loaded larva records that
 -- Ordnance.prototypes returns. A nil list raises an error.
 function Stasis.prototypes(sources, kinds, loaded)
   if not kinds then

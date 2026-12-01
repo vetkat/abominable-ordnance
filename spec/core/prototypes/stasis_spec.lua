@@ -441,7 +441,7 @@ describe("the stasis ward", function()
     it("shows the payload badge and the ward badge apart on a loaded larva", function()
       for _, k in ipairs({ Stasis.BASE, kind }) do
         for _, payload in ipairs(Payloads.ALL) do
-          local loaded = Payloads.loaded_name(Species.ALL[1], payload)
+          local loaded = Payloads.loaded_name(Species.ALL[1], { payload.name })
           for _, key in ipairs({
             "item/" .. Stasis.warded_name(k, loaded),
             "recipe/" .. Stasis.unpack_recipe(k, loaded),
@@ -489,7 +489,9 @@ end)
 
 describe("the loaded larvae that Stasis gets", function()
   it("wards exactly the eggs, the larvae and the list it gets", function()
-    local names = Stasis.lifecycle_names({ "ao-biter-larva-grenade" })
+    local names = Stasis.lifecycle_names({
+      { name = "ao-biter-larva-grenade", species = "biter", loadout = { "grenade" } },
+    })
     assert.are.same({
       "ao-biter-egg",
       "ao-biter-larva",

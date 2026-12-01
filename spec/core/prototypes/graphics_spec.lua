@@ -233,9 +233,17 @@ describe("the graphics module", function()
     end
   end)
 
+  it("put the second payload badge at the bottom left", function()
+    local biter = Species.ALL[1]
+    local icons = Graphics.loaded_larva(biter, { "a.png", "b.png" })
+    assert.are.equal(6, #icons)
+    assert.are.same({ icon = "a.png", icon_size = 64, scale = 0.25, shift = { 8, 8 } }, icons[5])
+    assert.are.same({ icon = "b.png", icon_size = 64, scale = 0.25, shift = { -8, 8 } }, icons[6])
+  end)
+
   it("tints only the band and larva layers", function()
     local biter, explosive = Species.ALL[1], Payloads.ALL[1]
-    local icons = Graphics.loaded_larva(biter, explosive)
+    local icons = Graphics.loaded_larva(biter, { explosive.icon })
     assert.are.equal(5, #icons)
     assert.are.equal(Graphics.icon_path("larva-rocket-base.png"), icons[1].icon)
     assert.is_nil(icons[1].tint)

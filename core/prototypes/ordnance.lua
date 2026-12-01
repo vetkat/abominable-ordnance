@@ -44,12 +44,12 @@ end
 
 -- A larva rocket: the loaded larva as ammo for the larva launcher. It
 -- still spoils into its loaded monster.
-local function rocket(species, payload)
+local function rocket(species, loadout)
   local p = spoiling(
-    Payloads.loaded_name(species, payload),
-    Graphics.loaded_larva(species, payload),
+    Payloads.loaded_name(species, loadout),
+    Graphics.loaded_larva(species, Payloads.icons(loadout)),
     Balance.loaded,
-    Payloads.effect_id(species, payload),
+    Payloads.effect_id(species, loadout),
     "loaded-larva"
   )
   p.type = "ammo"
@@ -61,7 +61,7 @@ local function rocket(species, payload)
       type = "direct",
       action_delivery = {
         type = "artillery",
-        projectile = Payloads.projectile_name(species, payload),
+        projectile = Payloads.projectile_name(species, loadout),
         starting_speed = 1,
         direction_deviation = 0,
         range_deviation = 0,
@@ -75,11 +75,11 @@ end
 -- explosion Names.LANDING and runs the script effect Payloads.land_id.
 -- The script deals the blast damage, because an area trigger with force
 -- "enemy" also hurts the tamed force (probe, fact 6).
-local function projectile(species, payload, looks)
+local function projectile(species, loadout, looks)
   local p = Common.pick(looks, PROJECTILE_LOOKS)
   p.type = "artillery-projectile"
   p.hidden = true
-  p.name = Payloads.projectile_name(species, payload)
+  p.name = Payloads.projectile_name(species, loadout)
   p.reveal_map = false
   p.map_color = p.map_color or { r = 1, g = 0.5, b = 0 }
   p.action = {
@@ -88,7 +88,7 @@ local function projectile(species, payload, looks)
       type = "instant",
       target_effects = {
         { type = "create-entity", entity_name = Names.LANDING },
-        { type = "script", effect_id = Payloads.land_id(species, payload) },
+        { type = "script", effect_id = Payloads.land_id(species, loadout) },
       },
     },
   }
@@ -203,9 +203,10 @@ local function incubation(space_travel)
 end
 
 -- Larva rockets, their projectiles, the casing, the chamber with its
--- remnants, their recipes and their technologies. Payloads in left_out
--- get nothing. Returns the prototypes, the recipes and the names of the
--- loaded larvae in build order.
+-- remnants, their recipes and their technologies. A loadout with a
+-- payload in left_out gets nothing. Returns the prototypes, the recipes
+-- and a record { name, species, loadout } of each loaded larva in build
+-- order.
 local function loading(projectile_looks, space_travel, left_out, technologies)
   local out = {
     { type = "recipe-category", name = Names.LOADING },
@@ -215,24 +216,33 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
   out[#out + 1] = casing_item
   local recipes, loaded = { casing_recipe }, {}
   local by_tech = { [Names.ORDNANCE_TECH] = { casing_recipe }, [Names.MORE_TECH] = {} }
-  local present = Payloads.present(left_out)
   for _, species in ipairs(Species.ALL) do
-    for _, payload in ipairs(present) do
-      out[#out + 1] = rocket(species, payload)
-      out[#out + 1] = projectile(species, payload, projectile_looks)
-      local recipe =
-        fresh_recipe(Payloads.load_recipe(species, payload), Names.LOADING, Balance.load.time, {
-          { type = "item", name = species.larva, amount = 1 },
-          { type = "item", name = payload.item, amount = 1 },
-          { type = "item", name = Names.CASING, amount = 1 },
-        }, Payloads.loaded_name(species, payload))
+    for _, loadout in ipairs(Payloads.present_loadouts(species.slots, left_out)) do
+      out[#out + 1] = rocket(species, loadout)
+      out[#out + 1] = projectile(species, loadout, projectile_looks)
+      local ingredients = { { type = "item", name = species.larva, amount = 1 } }
+      for _, item in ipairs(Payloads.items(loadout)) do
+        ingredients[#ingredients + 1] = { type = "item", name = item, amount = 1 }
+      end
+      ingredients[#ingredients + 1] = { type = "item", name = Names.CASING, amount = 1 }
+      local recipe = fresh_recipe(
+        Payloads.load_recipe(species, loadout),
+        Names.LOADING,
+        Balance.load.time * #loadout,
+        ingredients,
+        Payloads.loaded_name(species, loadout)
+      )
       -- A player loads a larva in the chamber, so no crafting screen
       -- lists the recipe.
       recipe.hide_from_player_crafting = true
       recipes[#recipes + 1] = recipe
-      local group = by_tech[payload.tech]
+      local group = by_tech[Payloads.tech(loadout)]
       group[#group + 1] = recipe
-      loaded[#loaded + 1] = Payloads.loaded_name(species, payload)
+      loaded[#loaded + 1] = {
+        name = Payloads.loaded_name(species, loadout),
+        species = species.name,
+        loadout = loadout,
+      }
     end
   end
   local r = Balance.chamber.recipe
@@ -509,8 +519,10 @@ function Ordnance.lookalikes(opts)
 end
 
 -- Returns three values. The first is the prototypes. The second is the
--- names of the recipes that Monster husbandry unlocks. The third is the
--- names of the loaded larvae that it built, in build order.
+-- names of the recipes that Monster husbandry unlocks. The third is a
+-- record { name, species, loadout } for each loaded larva, in build
+-- order. The species is its name.
+--
 -- opts.left_out is the set of payloads to leave out. A missing set
 -- leaves out none. opts.technologies is the set of the vanilla
 -- technologies that exist.

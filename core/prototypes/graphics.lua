@@ -356,18 +356,24 @@ function Graphics.remnants(name)
 end
 
 -- The loaded larva: the rocket, its two bands and the larva in the
--- species' colour, and the payload badge in the bottom right corner.
-function Graphics.loaded_larva(species, payload)
+-- species' colour. Each icon path in badges adds a badge. The first sits
+-- at the bottom right, the second at the bottom left.
+local BADGE_SHIFTS = { { 8, 8 }, { -8, 8 } }
+
+function Graphics.loaded_larva(species, badges)
   local function icon(file, tint)
     return { icon = Graphics.icon_path(file), icon_size = 64, tint = tint }
   end
-  return {
+  local icons = {
     icon("larva-rocket-base.png"),
     icon("larva-rocket-band-rear.png", species.tint),
     icon("larva-rocket-band-front.png", species.tint),
     icon("larva-rocket-larva.png", species.tint),
-    Graphics.badge(payload.icon, { 8, 8 }),
   }
+  for i, path in ipairs(badges) do
+    icons[#icons + 1] = Graphics.badge(path, BADGE_SHIFTS[i])
+  end
+  return icons
 end
 
 return Graphics

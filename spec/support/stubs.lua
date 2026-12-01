@@ -20,7 +20,7 @@ function Stubs.ordnance_opts()
   }
 end
 
--- The names of the loaded larvae that Ordnance.prototypes builds with
+-- The records of the loaded larvae that Ordnance.prototypes builds with
 -- the stub options, in build order.
 function Stubs.loaded()
   local Ordnance = require("core.prototypes.ordnance")

@@ -47,13 +47,23 @@ describe("the ordnance prototypes", function()
     assert.are.same(Graphics.remnants("incubator"), all["corpse/ao-incubator-remnants"])
   end)
 
+  it("return a record for each loaded larva, in build order", function()
+    local _, _, loaded = Ordnance.prototypes(Stubs.ordnance_opts())
+    assert.are.equal(16, #loaded)
+    assert.are.same(
+      { name = "ao-biter-larva-explosive", species = "biter", loadout = { "explosive" } },
+      loaded[1]
+    )
+    assert.are.equal("ao-spitter-larva-tesla", loaded[16].name)
+  end)
+
   it("give every larva and loaded larva the sounds of its group, and the casing none", function()
     local all = build()
     local check = Stubs.assert_item_sounds
     for _, species in ipairs(Species.ALL) do
       check(all["item/" .. species.larva], "larva")
       for _, payload in ipairs(Payloads.ALL) do
-        check(all["ammo/" .. Payloads.loaded_name(species, payload)], "loaded-larva")
+        check(all["ammo/" .. Payloads.loaded_name(species, { payload.name })], "loaded-larva")
       end
     end
     assert.is_nil(all["item/" .. Names.CASING].pick_sound)
@@ -106,8 +116,8 @@ describe("the ordnance prototypes", function()
     local all = build()
     for _, species in ipairs(Species.ALL) do
       for _, payload in ipairs(Payloads.ALL) do
-        local item = all["ammo/" .. Payloads.loaded_name(species, payload)]
-        assert.are.same(Graphics.loaded_larva(species, payload), item.icons)
+        local item = all["ammo/" .. Payloads.loaded_name(species, { payload.name })]
+        assert.are.same(Graphics.loaded_larva(species, { payload.icon }), item.icons)
       end
     end
   end)
@@ -550,7 +560,7 @@ describe("the blast payload prototypes", function()
       end
     end
     assert.are.equal(16, #loaded)
-    assert.are.equal("ao-biter-larva-explosive", loaded[1])
+    assert.are.equal("ao-biter-larva-explosive", loaded[1].name)
   end)
 
   it("load a grenade larva from a larva, a grenade and a casing", function()
@@ -565,8 +575,9 @@ describe("the blast payload prototypes", function()
 
   it("hide every loading recipe from the player's crafting screen", function()
     local by_name, loaded = built()
-    for _, name in ipairs(loaded) do
-      local recipe = by_name["recipe/" .. (name:gsub("%-larva%-", "-"):gsub("^ao%-", "ao-load-"))]
+    for _, record in ipairs(loaded) do
+      local recipe =
+        by_name["recipe/" .. Payloads.load_recipe({ name = record.species }, record.loadout)]
       assert.is_true(recipe.hide_from_player_crafting)
     end
     assert.is_nil(by_name["recipe/" .. Names.CASING].hide_from_player_crafting)

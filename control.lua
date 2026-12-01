@@ -108,12 +108,21 @@ script.on_event(defines.events.on_entity_cloned, function(event)
   LauncherShell.on_built(event.destination)
 end, LAUNCHER_FILTER)
 
+-- A copy of a loadout, for a table that the game keeps or changes.
+local function copy_loadout(loadout)
+  local out = {}
+  for i, name in ipairs(loadout) do
+    out[i] = name
+  end
+  return out
+end
+
 -- A loaded monster fights the natives. The engine must not destroy it
 -- when a command fails, or its payload would never go off.
-local function load_monster(monster, payload)
+local function load_monster(monster, loadout)
   monster.ai_settings.allow_destroy_when_commands_fail = false
   monster.ai_settings.allow_try_return_to_spawner = false
-  local payloads = { payload.name }
+  local payloads = copy_loadout(loadout)
   storage.loaded[monster.unit_number] = { unit = monster, payloads = payloads }
   if Payloads.has_live(payloads) then
     storage.trails[monster.unit_number] = true
@@ -127,13 +136,13 @@ local function play_at(monster, path)
   monster.surface.play_sound({ path = path, position = monster.position })
 end
 
--- The landing blast. It follows the rocket's payload: the payload's
+-- One landing blast. It follows a payload of the rocket: the payload's
 -- targets and damage type, with the slice 3 amount and radius. The
 -- launcher's force deals it and the launcher is the cause, so kills
 -- count for it. With no launcher, the neutral force deals it.
 local function blast(surface, position, launcher, payload)
   local live = launcher and launcher.valid and launcher or nil
-  if Payloads.slows(payload.name) then
+  if Payloads.slows(payload) then
     -- A slowdown deals no damage, so Damage.hit would do nothing.
     Damage.slow({
       surface = surface,
@@ -147,7 +156,7 @@ local function blast(surface, position, launcher, payload)
     surface = surface,
     position = position,
     radius = Balance.blast.radius,
-    payload = payload.name,
+    payload = payload,
     damage = Balance.blast.damage,
     force = live and live.force.name or "neutral",
     cause = live,
@@ -170,28 +179,30 @@ local function put_out(surface, position)
   end
 end
 
--- A larva rocket lands. The blast goes first, then the loaded monster
--- takes the nearest free spot, so the blast can't hurt it. With no free
--- spot, for example in water, the payload goes off where the rocket
--- landed. A projectile's source is the launcher, so the landing reads
--- the target position.
-local function land(event, species, payload)
+-- A larva rocket lands. One blast for each payload goes first, then the
+-- loaded monster takes the nearest free spot, so the blasts can't hurt
+-- it. With no free spot, for example in water, the payloads go off where
+-- the rocket landed. A projectile's source is the launcher, so this code
+-- reads the target position.
+local function land(event, species, loadout)
   local surface = game.get_surface(event.surface_index)
   local position = event.target_position
   if not surface or not position or surface.platform then
     return
   end
   put_out(surface, position)
-  blast(surface, position, event.source_entity, payload)
+  for _, payload in ipairs(loadout) do
+    blast(surface, position, event.source_entity, payload)
+  end
   local monster = spawn(surface, position, species.units, Names.TAMED)
   if monster then
-    load_monster(monster, payload)
+    load_monster(monster, loadout)
     play_at(monster, Names.LARVA_BURST)
     return
   end
   -- No free spot, for example water: the payload goes off through the
   -- queue, as the death effect of the monster that could not appear.
-  Damage.queue(surface, position, { payload.name }, Names.TAMED)
+  Damage.queue(surface, position, copy_loadout(loadout), Names.TAMED)
 end
 
 script.on_event(defines.events.on_player_used_capsule, function(event)
@@ -199,12 +210,12 @@ script.on_event(defines.events.on_player_used_capsule, function(event)
 end)
 
 script.on_event(defines.events.on_script_trigger_effect, function(event)
-  local landed, landed_payload = Payloads.decode_land(event.effect_id)
+  local landed, landed_loadout = Payloads.decode_land(event.effect_id)
   if landed then
-    land(event, landed, landed_payload)
+    land(event, landed, landed_loadout)
     return
   end
-  local loaded, payload = Payloads.decode(event.effect_id)
+  local loaded, loadout = Payloads.decode(event.effect_id)
   local species = loaded or Species.by_effect_id(event.effect_id)
   -- Other mods' triggers reach this handler too.
   if not species then
@@ -220,7 +231,7 @@ script.on_event(defines.events.on_script_trigger_effect, function(event)
     return
   end
   if loaded then
-    load_monster(monster, payload)
+    load_monster(monster, loadout)
     play_at(monster, Names.LARVA_BURST)
   else
     play_at(monster, Names.EGG_HATCH)

@@ -12,6 +12,7 @@ return {
   LOADING = "ao-loading",
   ORDNANCE_TECH = "ao-ordnance-loading",
   MORE_TECH = "ao-more-payloads",
+  ORIFICES_TECH = "ao-expand-orifices-1",
   TAMED = "ao-tamed",
   LAUNCHER = "ao-larva-launcher",
   AMMO = "ao-larva-rocket",
