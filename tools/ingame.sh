@@ -29,8 +29,12 @@ if [ ! -x "$binary" ]; then
   echo "ingame: downloading the Factorio $version headless server"
   mkdir -p "$cache"
   tmp=$(mktemp -d "$cache/download.XXXXXX")
-  curl -fsSL "https://www.factorio.com/get-download/$version/headless/linux64" \
-    | tar -xJ -C "$tmp"
+  # curl tries again after an error that passes by itself. It writes a
+  # file: a second try into a pipe would send the start twice.
+  curl -fsSL --retry 5 --retry-all-errors -o "$tmp/server.tar.xz" \
+    "https://www.factorio.com/get-download/$version/headless/linux64"
+  tar -xJf "$tmp/server.tar.xz" -C "$tmp"
+  rm "$tmp/server.tar.xz"
   mv "$tmp/factorio" "$server"
   rmdir "$tmp"
 fi
