@@ -275,6 +275,13 @@ function Damage.detonate(d)
     if plan.hazard then
       start_hazard(d, plan)
     end
+    if plan.scatter then
+      -- The queue runs each blast later, so a blast never runs inside
+      -- another detonation.
+      for _, position in ipairs(plan.scatter.positions) do
+        Damage.queue(surface, position, { plan.scatter.payload }, d.force)
+      end
+    end
   end
 end
 

@@ -1,5 +1,7 @@
 -- Shared set-up for the in-game tests.
 local Names = require("core.names")
+local Payloads = require("core.payloads")
+local Species = require("core.species")
 
 local Helpers = {}
 
@@ -163,6 +165,22 @@ function Helpers.loaded_entry(surface, position, item, after)
     entry.unit.disabled_by_script = true
     after(entry)
   end)
+end
+
+-- The names of the loaded larvae that the game has, one for each species
+-- and each payload. Ordnance.prototypes gives the same list at the data
+-- stage.
+function Helpers.loaded_names()
+  local names = {}
+  for _, species in ipairs(Species.ALL) do
+    for _, payload in ipairs(Payloads.ALL) do
+      local name = Payloads.loaded_name(species, payload)
+      if prototypes.item[name] then
+        names[#names + 1] = name
+      end
+    end
+  end
+  return names
 end
 
 -- Destroys each entity of a list that is still valid.

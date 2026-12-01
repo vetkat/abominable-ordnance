@@ -23,7 +23,7 @@ end
 
 local function build()
   local src = sources()
-  return Stubs.by_name(Stasis.prototypes(src, { Stasis.BASE })), Stubs.by_name(src)
+  return Stubs.by_name(Stasis.prototypes(src, { Stasis.BASE }, Stubs.loaded())), Stubs.by_name(src)
 end
 
 -- A kind that shares no value with the base kind, so a test can tell
@@ -65,16 +65,16 @@ local PACK_FLAGS = {
 }
 
 describe("the stasis ward", function()
-  it("lists the 10 version 1 lifecycle items", function()
-    local names = Stasis.lifecycle_names()
-    assert.are.equal(10, #names)
+  it("lists the 14 lifecycle items", function()
+    local names = Stasis.lifecycle_names(Stubs.loaded())
+    assert.are.equal(14, #names)
     assert.are.equal("ao-biter-egg", names[1])
     assert.are.equal("ao-biter-larva", names[2])
   end)
 
   it("gives every lifecycle item one warded item, one pack and one unpack", function()
     local all = build()
-    for _, name in ipairs(Stasis.lifecycle_names()) do
+    for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
       assert.truthy(all["item/" .. Stasis.warded_name(Stasis.BASE, name)], name)
       assert.truthy(all["recipe/" .. Stasis.pack_recipe(Stasis.BASE, name)], name)
       assert.truthy(all["recipe/" .. Stasis.unpack_recipe(Stasis.BASE, name)], name)
@@ -92,7 +92,7 @@ describe("the stasis ward", function()
         warded = warded + 1
       end
     end
-    assert.are.equal(10, warded)
+    assert.are.equal(14, warded)
   end)
 
   it(
@@ -100,10 +100,10 @@ describe("the stasis ward", function()
     function()
       local src = sources()
       local kinds = { Stasis.BASE, Stasis.CRYO }
-      local all = Stubs.by_name(Stasis.prototypes(src, kinds))
+      local all = Stubs.by_name(Stasis.prototypes(src, kinds, Stubs.loaded()))
       src = Stubs.by_name(src)
       for _, kind in ipairs(kinds) do
-        for _, name in ipairs(Stasis.lifecycle_names()) do
+        for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
           local source = src["item/" .. name] or src["ammo/" .. name]
           local warded = all["item/" .. Stasis.warded_name(kind, name)]
           assert.is_table(source.pick_sound, name)
@@ -119,7 +119,7 @@ describe("the stasis ward", function()
 
   it("slows the spoil timer and keeps the item's spoil effect", function()
     local all, src = build()
-    for _, name in ipairs(Stasis.lifecycle_names()) do
+    for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
       local source = src["item/" .. name] or src["ammo/" .. name]
       local warded = all["item/" .. Stasis.warded_name(Stasis.BASE, name)]
       assert.are.equal(source.spoil_ticks * Balance.stasis.factor, warded.spoil_ticks, name)
@@ -133,7 +133,7 @@ describe("the stasis ward", function()
 
   it("gives every lifecycle item a default weight of the lift weight over its stack", function()
     local _, src = build()
-    for _, name in ipairs(Stasis.lifecycle_names()) do
+    for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
       local source = src["item/" .. name] or src["ammo/" .. name]
       assert.are.equal(LIFT / source.stack_size, source.weight, name)
     end
@@ -170,7 +170,7 @@ describe("the stasis ward", function()
 
   it("gives every warded item the weight of its source item", function()
     local all, src = build()
-    for _, name in ipairs(Stasis.lifecycle_names()) do
+    for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
       local source = src["item/" .. name] or src["ammo/" .. name]
       assert.are.equal(
         source.weight,
@@ -214,7 +214,7 @@ describe("the stasis ward", function()
 
   it("locks quality, productivity, loops and recycling on pack and unpack", function()
     local all = build()
-    for _, name in ipairs(Stasis.lifecycle_names()) do
+    for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
       for _, recipe in ipairs({
         Stasis.pack_recipe(Stasis.BASE, name),
         Stasis.unpack_recipe(Stasis.BASE, name),
@@ -259,7 +259,7 @@ describe("the stasis ward", function()
     assert.are.same({ "ao-ordnance-loading" }, tech.prerequisites)
     assert.are.equal(Balance.stasis.research.count, tech.unit.count)
     assert.are.equal(Balance.stasis.research.time, tech.unit.time)
-    assert.are.equal(21, #tech.effects)
+    assert.are.equal(29, #tech.effects)
     assert.are.same({ type = "unlock-recipe", recipe = Names.WARD }, tech.effects[1])
   end)
 
@@ -270,7 +270,7 @@ describe("the stasis ward", function()
         src[#src + 1] = p
       end
     end
-    local ok, err = pcall(Stasis.prototypes, src, { Stasis.BASE })
+    local ok, err = pcall(Stasis.prototypes, src, { Stasis.BASE }, Stubs.loaded())
     assert.is_false(ok)
     assert.truthy(tostring(err):find("ao-spitter-egg", 1, true))
     assert.truthy(tostring(err):find("lifecycle", 1, true))
@@ -279,7 +279,7 @@ describe("the stasis ward", function()
   it("orders the recipes like the items", function()
     local out = build()
     assert.are.equal(out["item/" .. Names.WARD].order, out["recipe/" .. Names.WARD].order)
-    for _, name in ipairs(Stasis.lifecycle_names()) do
+    for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
       local w = out["item/" .. Stasis.warded_name(Stasis.BASE, name)]
       local pack = out["recipe/" .. Stasis.pack_recipe(Stasis.BASE, name)].order
       local unpack = out["recipe/" .. Stasis.unpack_recipe(Stasis.BASE, name)].order
@@ -300,17 +300,17 @@ describe("the stasis ward", function()
     assert.are.same({}, k.needs)
   end)
 
-  it("builds 34 prototypes for the base kind alone, and no cryo prototype", function()
-    local out = Stasis.prototypes(sources(), { Stasis.BASE })
-    assert.are.equal(34, #out)
+  it("builds 46 prototypes for the base kind alone, and no cryo prototype", function()
+    local out = Stasis.prototypes(sources(), { Stasis.BASE }, Stubs.loaded())
+    assert.are.equal(46, #out)
     for _, p in ipairs(out) do
       assert.is_nil(p.name:find("cryo", 1, true), p.name)
     end
   end)
 
   it("builds the subgroup once for two distinct kinds", function()
-    local base = Stasis.prototypes(sources(), { Stasis.BASE })
-    local out = Stasis.prototypes(sources(), { Stasis.BASE, other_kind() })
+    local base = Stasis.prototypes(sources(), { Stasis.BASE }, Stubs.loaded())
+    local out = Stasis.prototypes(sources(), { Stasis.BASE, other_kind() }, Stubs.loaded())
     local count = 0
     for _, p in ipairs(out) do
       if p.type == "item-subgroup" then
@@ -324,7 +324,7 @@ describe("the stasis ward", function()
   it("does not change the kinds it builds from", function()
     local kinds = { Stasis.BASE, other_kind() }
     local before = Common.copy(kinds)
-    local out = Stasis.prototypes(sources(), kinds)
+    local out = Stasis.prototypes(sources(), kinds, Stubs.loaded())
     assert.are.same(before, kinds)
     local owned = {}
     for _, kind in ipairs(kinds) do
@@ -349,7 +349,7 @@ describe("the stasis ward", function()
   end)
 
   it("raises a clear error when no kinds are given", function()
-    local ok, err = pcall(Stasis.prototypes, sources())
+    local ok, err = pcall(Stasis.prototypes, sources(), nil, Stubs.loaded())
     assert.is_false(ok)
     assert.truthy(tostring(err):find("kinds", 1, true))
   end)
@@ -361,7 +361,7 @@ describe("the stasis ward", function()
       kind = other_kind()
       local list = sources()
       src = Stubs.by_name(list)
-      out = Stubs.by_name(Stasis.prototypes(list, { Stasis.BASE, kind }))
+      out = Stubs.by_name(Stasis.prototypes(list, { Stasis.BASE, kind }, Stubs.loaded()))
     end)
 
     local function assert_kind_badge(icons)
@@ -386,7 +386,7 @@ describe("the stasis ward", function()
     end)
 
     it("takes the names from the kind", function()
-      for _, name in ipairs(Stasis.lifecycle_names()) do
+      for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
         local suffix = (name:gsub("^ao%-", ""))
         assert.truthy(out["item/" .. kind.warded .. suffix], name)
         assert.truthy(out["recipe/" .. kind.pack .. suffix], name)
@@ -398,7 +398,7 @@ describe("the stasis ward", function()
     end)
 
     it("multiplies the spoil time by the kind's factor", function()
-      for _, name in ipairs(Stasis.lifecycle_names()) do
+      for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
         local source = src["item/" .. name] or src["ammo/" .. name]
         local w = out["item/" .. Stasis.warded_name(kind, name)]
         assert.are.equal(source.spoil_ticks * kind.factor, w.spoil_ticks, name)
@@ -408,7 +408,7 @@ describe("the stasis ward", function()
     end)
 
     it("packs and unpacks with the kind's ward and time", function()
-      for _, name in ipairs(Stasis.lifecycle_names()) do
+      for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
         local w = Stasis.warded_name(kind, name)
         local pack = out["recipe/" .. Stasis.pack_recipe(kind, name)]
         local unpack = out["recipe/" .. Stasis.unpack_recipe(kind, name)]
@@ -428,7 +428,7 @@ describe("the stasis ward", function()
     end)
 
     it("uses the kind's icon everywhere", function()
-      for _, name in ipairs(Stasis.lifecycle_names()) do
+      for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
         assert_kind_badge(out["item/" .. Stasis.warded_name(kind, name)].icons)
         assert_kind_badge(out["recipe/" .. Stasis.unpack_recipe(kind, name)].icons)
       end
@@ -469,20 +469,52 @@ describe("the stasis ward", function()
       assert.are.equal(kind.research.count, tech.unit.count)
       assert.are.equal(kind.research.time, tech.unit.time)
       assert.are.same({ { "automation-science-pack", 1 } }, tech.unit.ingredients)
-      assert.are.equal(1 + 2 * #Stasis.lifecycle_names(), #tech.effects)
+      assert.are.equal(1 + 2 * #Stasis.lifecycle_names(Stubs.loaded()), #tech.effects)
       assert.are.equal(kind.name, tech.effects[1].recipe)
     end)
 
     it("keeps the names of the two kinds apart", function()
       local seen = {}
-      for _, p in ipairs(Stasis.prototypes(sources(), { Stasis.BASE })) do
+      for _, p in ipairs(Stasis.prototypes(sources(), { Stasis.BASE }, Stubs.loaded())) do
         seen[p.type .. "/" .. p.name] = true
       end
-      for _, p in ipairs(Stasis.prototypes(sources(), { kind })) do
+      for _, p in ipairs(Stasis.prototypes(sources(), { kind }, Stubs.loaded())) do
         if p.type ~= "item-subgroup" then
           assert.is_nil(seen[p.type .. "/" .. p.name], p.name)
         end
       end
     end)
+  end)
+end)
+
+describe("the loaded larvae that Stasis gets", function()
+  it("wards exactly the eggs, the larvae and the list it gets", function()
+    local names = Stasis.lifecycle_names({ "ao-biter-larva-grenade" })
+    assert.are.same({
+      "ao-biter-egg",
+      "ao-biter-larva",
+      "ao-spitter-egg",
+      "ao-spitter-larva",
+      "ao-biter-larva-grenade",
+    }, names)
+  end)
+
+  it("raises an error for a nil list", function()
+    assert.is_false((pcall(Stasis.lifecycle_names, nil)))
+    assert.is_false((pcall(Stasis.prototypes, sources(), { Stasis.BASE }, nil)))
+  end)
+
+  it("makes no ward item for a payload that is left out", function()
+    local opts = Stubs.ordnance_opts()
+    opts.left_out = { grenade = true }
+    local ordnance, _, loaded = Ordnance.prototypes(opts)
+    local list = Lifecycle.prototypes(Stubs.lifecycle_opts())
+    for _, p in ipairs(ordnance) do
+      list[#list + 1] = p
+    end
+    local by_name = Stubs.by_name(Stasis.prototypes(list, { Stasis.BASE }, loaded))
+    assert.is_nil(by_name["item/ao-warded-biter-larva-grenade"])
+    assert.is_table(by_name["item/ao-warded-biter-larva-cluster"])
+    assert.is_nil(by_name["recipe/ao-ward-biter-larva-cluster"].hide_from_player_crafting)
   end)
 end)

@@ -65,6 +65,9 @@ for _, plan in ipairs(Payloads.on_death({ d.payload }, d.position, entity_exists
 end
 ```
 
+A plan can also scatter more detonations. The shell puts them in the
+queue, and each one runs as a detonation of its own.
+
 ## The data stage
 
 `data.lua` is the shell of the data stage. It reads `mods`,

@@ -271,13 +271,18 @@ end)
 
 test("every payload effect entity exists", function()
   for _, payload in ipairs(Payloads.ALL) do
-    assert(prototypes.entity[payload.death.entity], payload.death.entity)
+    if payload.death.entity then
+      assert(prototypes.entity[payload.death.entity], payload.death.entity)
+    end
     if payload.live then
       assert(prototypes.entity[payload.live.lookalike], payload.live.lookalike)
     end
     if payload.sticker then
       assert(prototypes.entity[payload.sticker], payload.sticker)
     end
+  end
+  for _, effect in ipairs(Payloads.EFFECTS) do
+    assert(prototypes.entity[effect.death.entity], effect.death.entity)
   end
 end)
 

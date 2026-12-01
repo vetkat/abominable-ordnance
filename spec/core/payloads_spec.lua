@@ -1,21 +1,35 @@
 local Balance = require("core.balance")
+local Names = require("core.names")
 local Payloads = require("core.payloads")
 local Species = require("core.species")
 
 local BITER, SPITTER = Species.ALL[1], Species.ALL[2]
 
-describe("the payload table", function()
-  it("lists explosive, acid and poison, with their items", function()
-    local names, items = {}, {}
-    for i, p in ipairs(Payloads.ALL) do
-      names[i], items[i] = p.name, p.item
+local function acid_payload()
+  for _, p in ipairs(Payloads.ALL) do
+    if p.name == "acid" then
+      return p
     end
-    assert.are.same({ "explosive", "acid", "poison" }, names)
-    assert.are.same({ "explosive-rocket", "sulfuric-acid-barrel", "poison-capsule" }, items)
+  end
+end
+
+describe("the payload table", function()
+  it("lists the five payloads, with their items", function()
+    local items = {}
+    for _, p in ipairs(Payloads.ALL) do
+      items[p.name] = p.item
+    end
+    assert.are.same({
+      explosive = "explosive-rocket",
+      grenade = "grenade",
+      cluster = "cluster-grenade",
+      acid = "sulfuric-acid-barrel",
+      poison = "poison-capsule",
+    }, items)
   end)
 
   it("names a loaded larva and its effect", function()
-    local acid = Payloads.ALL[2]
+    local acid = acid_payload()
     assert.are.equal("ao-spitter-larva-acid", Payloads.loaded_name(SPITTER, acid))
     assert.are.equal("ao-hatch-spitter-acid", Payloads.effect_id(SPITTER, acid))
     assert.are.equal("ao-load-spitter-acid", Payloads.load_recipe(SPITTER, acid))
@@ -30,7 +44,7 @@ describe("the payload table", function()
   end)
 
   it("names a larva rocket's landing effect and projectile", function()
-    local acid = Payloads.ALL[2]
+    local acid = acid_payload()
     assert.are.equal("ao-land-spitter-acid", Payloads.land_id(SPITTER, acid))
     assert.are.equal("ao-larva-projectile-spitter-acid", Payloads.projectile_name(SPITTER, acid))
   end)
@@ -201,5 +215,128 @@ describe("the death plans", function()
     assert.are.equal("acid-sticker-big", Payloads.sticker("acid"))
     assert.is_nil(Payloads.sticker("poison"))
     assert.is_nil(Payloads.sticker("glitter"))
+  end)
+end)
+
+describe("the blast payloads", function()
+  local exists = function()
+    return true
+  end
+
+  it("list five payloads in the order of the spec", function()
+    local names = {}
+    for _, p in ipairs(Payloads.ALL) do
+      names[#names + 1] = p.name
+    end
+    assert.are.same({ "explosive", "grenade", "cluster", "acid", "poison" }, names)
+  end)
+
+  it("let grenade, cluster and cluster_blast hurt every class", function()
+    for _, name in ipairs({ "grenade", "cluster", "cluster_blast" }) do
+      for _, class in ipairs(Payloads.CLASSES) do
+        assert.is_true(Payloads.hits(name, class))
+      end
+      assert.are.equal("explosion", Payloads.damage_type(name))
+    end
+  end)
+
+  it("keep cluster_blast out of the payloads a larva carries", function()
+    for _, p in ipairs(Payloads.ALL) do
+      assert.are_not.equal("cluster_blast", p.name)
+    end
+    assert.is_nil(Payloads.decode("ao-hatch-biter-cluster_blast"))
+  end)
+
+  it("give the numbers of the spec", function()
+    assert.are.same({ damage = 60, radius = 6.5 }, Payloads.numbers("grenade"))
+    assert.are.same({ ring = 4 }, Payloads.numbers("cluster"))
+    assert.are.same({ damage = 35, radius = 6.5 }, Payloads.numbers("cluster_blast"))
+  end)
+
+  it("show the grenade look-alike and deal one hit for a grenade", function()
+    local plan = Payloads.on_death({ "grenade" }, { x = 10, y = 20 }, exists)[1]
+    assert.are.same(
+      { { name = Names.GRENADE_BLAST, position = { x = 10, y = 20 } } },
+      plan.entities
+    )
+    assert.are.same({ damage = 60, radius = 6.5 }, plan.hit)
+    assert.is_nil(plan.scatter)
+  end)
+
+  it("scatter seven cluster_blast detonations for a cluster", function()
+    local plan = Payloads.on_death({ "cluster" }, { x = 10, y = 20 }, exists)[1]
+    assert.are.same({}, plan.entities)
+    assert.is_nil(plan.hit)
+    assert.are.equal("cluster_blast", plan.scatter.payload)
+    local h = 4 * 0.8660254
+    assert.are.same({
+      { x = 10, y = 20 },
+      { x = 14, y = 20 },
+      { x = 12, y = 20 + h },
+      { x = 8, y = 20 + h },
+      { x = 6, y = 20 },
+      { x = 8, y = 20 - h },
+      { x = 12, y = 20 - h },
+    }, plan.scatter.positions)
+  end)
+
+  it("give a cluster_blast one hit and no scatter", function()
+    local plan = Payloads.on_death({ "cluster_blast" }, { x = 0, y = 0 }, exists)[1]
+    assert.are.same({ damage = 35, radius = 6.5 }, plan.hit)
+    assert.is_nil(plan.scatter)
+  end)
+
+  it("keep the grenade hit when the look-alike is missing", function()
+    local none = function()
+      return false
+    end
+    local plan = Payloads.on_death({ "grenade" }, { x = 0, y = 0 }, none)[1]
+    assert.are.same({}, plan.entities)
+    assert.are.same({ damage = 60, radius = 6.5 }, plan.hit)
+  end)
+
+  it("give grenade and cluster no live effect and no sticker", function()
+    assert.is_nil(Payloads.live({ "grenade", "cluster" }))
+    assert.is_nil(Payloads.sticker("grenade"))
+    assert.is_nil(Payloads.sticker("cluster_blast"))
+  end)
+
+  it("name the technology of each payload", function()
+    local tech = {}
+    for _, p in ipairs(Payloads.ALL) do
+      tech[p.name] = p.tech
+    end
+    assert.are.same({
+      explosive = Names.ORDNANCE_TECH,
+      acid = Names.ORDNANCE_TECH,
+      poison = Names.ORDNANCE_TECH,
+      grenade = Names.MORE_TECH,
+      cluster = Names.MORE_TECH,
+    }, tech)
+  end)
+end)
+
+describe("the payloads to leave out", function()
+  it("leave out a payload whose item does not exist", function()
+    local left = Payloads.left_out(function(name)
+      return name ~= "grenade"
+    end)
+    assert.are.same({ grenade = true }, left)
+  end)
+
+  it("never leave out the acid barrel", function()
+    local left = Payloads.left_out(function()
+      return false
+    end)
+    assert.is_nil(left.acid)
+    assert.is_true(left.explosive)
+  end)
+
+  it("list the payloads that are present, in order", function()
+    local names = {}
+    for _, p in ipairs(Payloads.present({ grenade = true })) do
+      names[#names + 1] = p.name
+    end
+    assert.are.same({ "explosive", "cluster", "acid", "poison" }, names)
   end)
 end)

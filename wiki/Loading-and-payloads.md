@@ -18,16 +18,27 @@ happens then.
 
 ## The payloads
 
+The Ordnance loading research gives the explosive, acid and poison
+loads. The MOAR PAYLOADS research gives the grenade and the cluster
+load. It needs Ordnance loading, Military 4 and Flamethrower. It costs
+500 units of 30 seconds, with automation, logistic, military, chemical
+and utility science packs.
+
 | Payload | Loaded with | Hurts | When the monster dies | While it lives |
 | --- | --- | --- | --- | --- |
 | Explosive | Explosive rocket | Everything, rocks included | One blast of 150 explosion damage within 4 tiles | Nothing |
 | Acid | Sulfuric acid barrel | Everything except rocks | Acid pools for 15 s: 10 acid damage every 0.5 s within 3 tiles. They slow the units and characters they hit | A trail: 5 acid damage within 1 tile, once a second |
+| Grenade | Grenade | Everything, rocks included | One blast of 60 explosion damage within 6.5 tiles | Nothing |
+| Cluster | Cluster grenade | Everything, rocks included | Seven blasts of 35 explosion damage within 6.5 tiles each: one where it dies and six on a ring of 4 tiles around it | Nothing |
 | Poison | Poison capsule | Living things only: units, characters, trees and more. Not nests or worms | A poison cloud for 20 s: 8 poison damage every 0.5 s within 11 tiles | An aura: 3 poison damage within 3 tiles, once a second, to at most 8 targets |
 
-A payload hurts your side too. An explosive death next to your wall
-damages the wall. The acid trail and the poison aura spare only the
-other tamed monsters: the trail hurts your buildings, and the aura hurts
-your character.
+A payload hurts your side too. An explosive, grenade or cluster death
+next to your wall damages the wall. The acid trail and the poison aura
+spare only the other tamed monsters: the trail hurts your buildings, and
+the aura hurts your character.
+
+The ward recipes of the grenade and cluster larvae come with the Stasis
+ward and Cryo ward researches, as for the other larvae.
 
 With very many acid or poison monsters, each one's trail or aura hits
 less often.

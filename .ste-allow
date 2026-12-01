@@ -165,3 +165,8 @@ spelling | THIRD_PARTY.md | Patric | Patric King, who designed Big Shoulders
 ing-form | docs/superpowers/specs/*-loading-v2-design.md | | names of game parts and events (Loading chamber, Casing, Landing blast, Crawling worm, slowing, spoiling)
 spelling | docs/superpowers/specs/*-loading-v2-design.md | loadouts | the mod's word for the sets of payloads in loaded larvae
 spelling | docs/superpowers/specs/*-loading-v2-design.md | decoratives | the game's word for small ground decorations
+
+# The maintainer chose this display name for the More payloads technology.
+spelling | locale/en/locale.cfg | MOAR | the maintainer's name for the technology More payloads
+spelling | CHANGELOG.md | MOAR | the maintainer's name for the technology More payloads
+spelling | wiki/*.md | MOAR | the maintainer's name for the technology More payloads
