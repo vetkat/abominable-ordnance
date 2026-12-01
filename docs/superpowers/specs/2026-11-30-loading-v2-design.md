@@ -9,7 +9,7 @@ report is [here](../reviews/2026-11-30-loading-v2-review-report.md).
 
 "Answers" lists the maintainer's decisions. "Proposals" lists the agent's
 own calls. "Calls for the maintainer" lists the calls that change how the
-game feels, each with the default that the build uses.
+game feels, each with the maintainer's decision.
 
 ## Purpose
 
@@ -170,6 +170,7 @@ fallback:
 | An `ammo` item in a subgroup of the mod's own tab still loads into the larva launcher by inserter and by hand | Keep the subgroup `ammo` and give the larvae an `order` that groups them |
 | With 300 monsters that each carry two gland payloads, the live pass costs at most 1 ms a tick. The probe measures poison with tesla at a nest, and flame with slowdown in a forest | Lower `max_targets` of the auras, then lengthen the pass period |
 | A `fire` look-alike with no damage and no pollution costs no time in each tick | Draw the flame with `rendering.draw_animation` |
+| An item with `factoriopedia_alternative` shows the page of the item that the field names, and has no page of its own | Give the item `hidden_in_factoriopedia` |
 
 ## Answers
 
@@ -193,8 +194,8 @@ The maintainer decided these on 2026-11-30:
 | Tesla ammo | Creatures only: natives, players, tamed monsters | `electric` |
 | Atomic bomb | Everything, rocks included. Its fallout lingers for a few minutes and hurts living things only | `explosion`, then the fallout's own type |
 
-"Natives" and "living things" in this table do not include nests, unless
-the maintainer decides otherwise in call 2.
+"Natives" and "living things" in this table do not include nests. The
+maintainer decided that in call 2.
 
 The rule "one atomic bomb per monster" from `docs/design.md` needs no
 code: a blast payload goes only in the first slot.
@@ -396,55 +397,75 @@ The agent made these calls:
 
 ## Calls for the maintainer
 
-Each call has a default that the build uses until the maintainer says
-otherwise.
+The maintainer decided each call on 2026-12-01, in a talk with the
+agent. Each decision is the default that the agent proposed. Call 1 also
+got the two rules that hide the larvae.
 
-1. **Wards for larvae with two payloads.** Default: none. Only larvae
+1. **Wards for larvae with two payloads.** Decided: none. Only larvae
    with one payload get warded versions, as in 1.0. To move a larva
    with two payloads far, the player ships warded plain larvae and the
    payloads, and loads them near the launcher.
 
-   This default changes two
+   This decision changes two
    sentences in `docs/design.md`: "Each lifecycle item has a warded
    version" and "A stasis ward can hold any item in this table". The
    items for one species:
 
    | Option | With Space Age | Without |
    | --- | --- | --- |
-   | Wards for larvae with one payload only (default) | 39 loaded + 18 warded = 57 | 30 loaded + 8 warded = 38 |
+   | Wards for larvae with one payload only (decided) | 39 loaded + 18 warded = 57 | 30 loaded + 8 warded = 38 |
    | Wards for every loaded larva | 39 loaded + 78 warded = 117 | 30 loaded + 30 warded = 60 |
 
    With Space Age, a species has two ward kinds. Without it, one.
-2. **Nests do not count as living things.** Default: tesla and fallout do not
+
+   The maintainer also wants the larvae out of the way in the lists:
+
+   - Each loading recipe has `hide_from_player_crafting`. The player's
+     crafting screen then does not show it. A player cannot load by hand
+     in version 1 either, because only the loading chamber has the
+     recipe category.
+   - In Factoriopedia, a larva with two payloads shows the page of the
+     larva with its first payload, and a warded larva shows the page of
+     its larva. The field is `factoriopedia_alternative`. Which page a
+     larva points to is the agent's call.
+   - The ward recipes stay on the crafting screen. Version 1 lets a
+     player pack and unpack by hand, and the wiki says so. To hide them
+     would take that away. This is the agent's call.
+
+   The maintainer parked one more idea for the ward slice: a chest or a
+   wagon that stops spoiling, so that no larva needs a warded version.
+2. **Nests do not count as living things.** Decided: tesla and fallout do not
    hurt a nest, as poison does not in 1.0. The game gives a nest no
    `breaths-air` flag. The other choice counts every nest as a creature.
    Then poison hurts nests too, which changes 1.0.
-3. **Acid slows vehicles and pentapods.** Default: yes. Acid pools and
+3. **Acid slows vehicles and pentapods.** Decided: yes. Acid pools and
    slowdown then slow the same mobile targets. In 1.0 an acid pool slows
    only units and characters.
-4. **Acid keeps hurting plants.** Default: yes, as in 1.0.
-5. **Live effects reach the player.** Default: a tamed monster's
+4. **Acid keeps hurting plants.** Decided: yes, as in 1.0.
+5. **Live effects reach the player.** Decided: a tamed monster's
    slowdown aura and tesla arc reach a player who comes within their
    radius, as the poison aura does in 1.0. Both radii are below the feral
    radius, so a monster mostly goes feral before a player on foot is in
    reach. The feral scan runs every 30 ticks and counts only a player
    with a character. So a tame monster can slow a parked car inside its
    radius and stay tame.
-6. **The fire burst sets trees alight.** Default: at most `flame.trees`
+6. **The fire burst sets trees alight.** Decided: at most `flame.trees`
    (10) trees for each burst. The vanilla tree fire then spreads by its
    own rules, so one burst in a forest can burn a large area.
-7. **Fallout.** Default: 3 minutes, in 12 tiles, and it kills trees. A
+7. **Fallout.** Decided: 3 minutes, in 12 tiles, and it kills trees. A
    feral atomic monster near a base then leaves a dead zone for that
    time.
-8. **The atomic blast changes the ground.** Default: yes, as the vanilla
+8. **The atomic blast changes the ground.** Decided: yes, as the vanilla
    bomb does. It destroys cliffs and leaves scorched tiles.
-9. **The landing of a larva with two payloads.** Default: two landing
+9. **The landing of a larva with two payloads.** Decided: two landing
    blasts, one for each payload, each with the version 1 amount.
 10. **Names.** The item, recipe and technology names in this slice are
     plain placeholders, such as "Biter larva rocket (explosive, acid)".
     The maintainer writes the final names and the descriptions. The
     description of Ordnance loading, which lists the three version 1
-    payloads, stays as the maintainer wrote it.
+    payloads, stays as the maintainer wrote it. Decided: the build
+    uses the placeholders, and the maintainer replaces them before the
+    release PR.
 
 ## Game content
 
@@ -715,6 +736,10 @@ The core modules stay pure. The shell runs each plan.
 - For a payload that is left out, the builders make no larva, recipe or
   ward item, and the technologies name no missing prerequisite.
 - Only larvae with one payload get warded versions.
+- Each loading recipe has `hide_from_player_crafting`, and no ward
+  recipe has it.
+- A larva with two payloads names the larva with its first payload in
+  `factoriopedia_alternative`. A warded larva names its larva.
 - The look-alike prototypes deal no damage and do not spread.
 - The locale test passes for built names and listed names.
 
@@ -833,9 +858,8 @@ the maintainer's decisions:
   own side", not "enemies".
 - "Decisions and rejected alternatives": one item for each loadout stays,
   with the slot rule. The "Item count" risk says the same.
-- "Open questions": the version 2 target rules move to "Answered". Acid
-  on plants and the acid slowdown stay open, with the default of this
-  spec.
+- "Open questions": the version 2 target rules move to "Answered", and
+  so do the four questions that calls 1 to 4 decide.
 
 The build PRs make the edits that depend on a call: the two ward
 sentences (call 1) and the technical notes on the atomic blast.

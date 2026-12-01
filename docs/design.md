@@ -598,20 +598,17 @@ Answered:
   changes. Slowdown slows vehicles, not "moving buildings". The fire
   trail does not spread, and the fire burst does. The fallout hurts
   living things only. See "Ordnance loading".
+- [x] Version 2: acid pools hurt trees and Gleba plants, as the acid rule
+  says. Keep that, or spare plants? Keep it.
+- [x] Version 2: acid pools slow only units and characters. Should they
+  also slow spider-units, such as pentapods, and vehicles? Yes.
+- [x] Version 2: a nest has no `breaths-air` flag, so poison, tesla and
+  fallout do not hurt it. Keep that, or count nests as living things?
+  Keep it.
+- [x] Version 2: do larvae with two payloads get warded versions? No. A
+  chest or a wagon that stops spoiling is an idea for the ward slice.
 
 Open:
-
-- [ ] Version 2: acid pools hurt trees and Gleba plants, as the acid rule
-  says. Keep that, or spare plants? The loading spec keeps it by default
-  (its call 4).
-- [ ] Version 2: acid pools slow only units and characters. Should they
-  also slow spider-units, such as pentapods, and vehicles? The loading
-  spec says yes by default (its call 3).
-- [ ] Version 2: a nest has no `breaths-air` flag, so poison, tesla and
-  fallout do not hurt it. Keep that, or count nests as living things?
-  The loading spec keeps it by default (its call 2).
-- [ ] Version 2: do larvae with two payloads get warded versions? The
-  loading spec says no by default (its call 1).
 
 - [ ] Version 2: a blueprint or a script can set the cryo ward recipe off
   Aquilo, and the game then crafts it. Does the cryo ward need a script
