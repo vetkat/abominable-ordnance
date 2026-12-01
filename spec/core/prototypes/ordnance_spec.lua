@@ -1,3 +1,4 @@
+local Balance = require("core.balance")
 local Graphics = require("core.prototypes.graphics")
 local Lifecycle = require("core.prototypes.lifecycle")
 local Names = require("core.names")
@@ -554,7 +555,7 @@ describe("the blast payload prototypes", function()
       { type = "item", name = "grenade", amount = 1 },
       { type = "item", name = Names.CASING, amount = 1 },
     }, recipe.ingredients)
-    assert.are.equal(5, recipe.energy_required)
+    assert.are.equal(Balance.load.time, recipe.energy_required)
   end)
 
   it("hide every loading recipe from the player's crafting screen", function()
@@ -637,6 +638,15 @@ describe("the blast payload prototypes", function()
     assert.is_true(blast.hidden)
     assert.is_nil(blast.created_effect)
     assert.are.same({ filename = "boom.ogg" }, blast.sound)
+  end)
+
+  it("drop the explosion effect of the vanilla explosion from both look-alikes", function()
+    local opts = Stubs.lookalike_opts()
+    -- Another mod can give the vanilla explosion a trigger that deals damage.
+    opts.explosion.explosion_effect = { type = "direct" }
+    local by_name = Stubs.by_name(Ordnance.lookalikes(opts))
+    assert.is_nil(by_name["explosion/" .. Names.GRENADE_BLAST].explosion_effect)
+    assert.is_nil(by_name["explosion/" .. Names.LANDING].explosion_effect)
   end)
 
   it("make no grenade look-alike without the vanilla explosion", function()

@@ -322,14 +322,14 @@ local function ward_kit(kind)
 end
 
 -- One kind's ward, its warded items, their recipes and its research.
--- by_name indexes the lifecycle items. It raises an error for a
--- lifecycle item that by_name lacks, because the pack and unpack
--- recipes need it.
-local function kind_prototypes(kind, by_name, loaded)
+-- by_name indexes the lifecycle items, and names lists them. It raises
+-- an error for a lifecycle item that by_name lacks, because the pack
+-- and unpack recipes need it.
+local function kind_prototypes(kind, by_name, names)
   local ward_item, ward_recipe = ward_kit(kind)
   local out = { ward_item, ward_recipe }
   local unlocks = { ward_recipe.name }
-  for _, name in ipairs(Stasis.lifecycle_names(loaded)) do
+  for _, name in ipairs(names) do
     local source = by_name[name]
     if not source then
       error("stasis: the sources lack the lifecycle item " .. name)
@@ -367,9 +367,10 @@ function Stasis.prototypes(sources, kinds, loaded)
       by_name[p.name] = p
     end
   end
+  local names = Stasis.lifecycle_names(loaded)
   local out = { subgroup() }
   for _, kind in ipairs(kinds) do
-    Common.append(out, kind_prototypes(kind, by_name, loaded))
+    Common.append(out, kind_prototypes(kind, by_name, names))
   end
   return out
 end

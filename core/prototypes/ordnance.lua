@@ -213,11 +213,11 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
   }
   local casing_item, casing_recipe = casing()
   out[#out + 1] = casing_item
-  local recipes = { casing_recipe }
-  local ordnance_recipes, more_recipes, loaded = { casing_recipe }, {}, {}
-  local by_tech = { [Names.ORDNANCE_TECH] = ordnance_recipes, [Names.MORE_TECH] = more_recipes }
+  local recipes, loaded = { casing_recipe }, {}
+  local by_tech = { [Names.ORDNANCE_TECH] = { casing_recipe }, [Names.MORE_TECH] = {} }
+  local present = Payloads.present(left_out)
   for _, species in ipairs(Species.ALL) do
-    for _, payload in ipairs(Payloads.present(left_out)) do
+    for _, payload in ipairs(present) do
       out[#out + 1] = rocket(species, payload)
       out[#out + 1] = projectile(species, payload, projectile_looks)
       local recipe =
@@ -256,12 +256,13 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
     },
   })
   recipes[#recipes + 1] = recipe
+  local ordnance_recipes = by_tech[Names.ORDNANCE_TECH]
   ordnance_recipes[#ordnance_recipes + 1] = recipe
   out[#out + 1] = item
   out[#out + 1] = machine
   out[#out + 1] = remnants
   out[#out + 1] = ordnance_loading(ordnance_recipes)
-  out[#out + 1] = more_payloads(more_recipes, technologies)
+  out[#out + 1] = more_payloads(by_tech[Names.MORE_TECH], technologies)
   return out, recipes, loaded
 end
 
@@ -426,6 +427,7 @@ local function landing(name, explosion, sound)
   p.name = name
   p.hidden = true
   p.created_effect = nil
+  p.explosion_effect = nil
   p.sound = sound or p.sound
   return p
 end
@@ -440,6 +442,9 @@ function Ordnance.lookalikes(opts)
   out[#out + 1] =
     puddle(opts.pool, Names.POOL, Balance.payload_damage.acid.ticks, opts.damage_exists)
   out[#out + 1] = puddle(opts.puddle, Names.PUDDLE, nil, opts.damage_exists)
+  -- With no vanilla explosion the mod builds no grenade look-alike. The
+  -- death then shows nothing and still deals its damage. The landing
+  -- look-alike keeps its fallback because the projectile names it.
   out[#out + 1] = opts.explosion and landing(Names.GRENADE_BLAST, opts.explosion, nil)
   out[#out + 1] = landing(Names.LANDING, opts.explosion, Graphics.landing_sound())
   out[#out + 1] = cloud(opts.cloud, opts.entity_exists, CLOUD_SHAPE)

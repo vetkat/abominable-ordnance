@@ -3,6 +3,7 @@
 -- own on the row y = 7000, at least 100 tiles from the next. A spot is
 -- at the middle of a tile, because a chest stands there and a hit counts
 -- its distance from the middle of the chest.
+local Balance = require("core.balance")
 local Damage = require("shell.damage")
 local Helpers = require("__abominable-ordnance__/tests/ingame/helpers")
 local Names = require("core.names")
@@ -59,7 +60,7 @@ test("a grenade death deals 60 in 6.5 tiles", function()
   local spot = { 4000.5, 7000.5 }
   Helpers.arena(surface(), spot)
   local near = chest_at(spot, 6)
-  local far = chest_at(spot, -8)
+  local far = chest_at(spot, -7)
   local control = chest_at(spot, 50)
   control.damage(60, "enemy", "explosion")
   Damage.queue(surface(), at(spot), { "grenade" }, Names.TAMED)
@@ -97,8 +98,9 @@ test("a cluster death goes through the queue", function()
   Damage.run_detonations()
   local waiting = waiting_at(spot, "cluster_blast")
   local whole = not lost(chest)
-  Damage.run_detonations()
-  Damage.run_detonations()
+  for _ = 1, math.ceil(7 / Balance.payload_damage.detonation_batch) do
+    Damage.run_detonations()
+  end
   local left = waiting_at(spot, "cluster_blast")
   local hurt = lost(chest)
   Helpers.destroy_all({ chest })
@@ -131,9 +133,11 @@ test("a cluster's blasts do nothing without their force", function()
   Damage.run_detonations()
   game.merge_forces(gone, "player")
   after_ticks(4, function()
+    local exists = game.forces["ao-blast-gone"] ~= nil
     local waiting = waiting_at(spot, "cluster_blast")
     local hurt = lost(chest)
     Helpers.destroy_all({ chest })
+    assert(not exists, "the force still exists")
     assert(waiting == 0, waiting .. " detonations still wait")
     assert(not hurt, "the chest took damage from a gone force")
   end)
@@ -211,7 +215,7 @@ test("a loaded monster from version 1 keeps its payload", function()
   biter.disabled_by_script = true
   local id = biter.unit_number
   storage.loaded[id] = { unit = biter, payloads = { "explosive" }, test = true }
-  Setup.on_configuration_changed()
+  local ok, err = pcall(Setup.on_configuration_changed)
   local entry = storage.loaded[id]
   local payload = entry and entry.payloads[1]
   local count = #(entry and entry.payloads or {})
@@ -225,6 +229,7 @@ test("a loaded monster from version 1 keeps its payload", function()
   end
   table.sort(open)
   game.merge_forces(force, "player")
+  assert(ok, err)
   assert(payload == "explosive" and count == 1, "the entry changed")
   local expected = {}
   for _, species in ipairs({ "biter", "spitter" }) do

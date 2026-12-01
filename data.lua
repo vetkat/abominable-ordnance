@@ -25,7 +25,8 @@ local function vanilla(kind, name)
 end
 
 -- A payload whose item does not exist is left out. Another mod can
--- remove a vanilla item of any item type.
+-- remove a vanilla item of any item type. The set sees only what a mod
+-- that loads before this one removed.
 local function item_exists(name)
   for kind in pairs(defines.prototypes.item) do
     if (data.raw[kind] or {})[name] then
