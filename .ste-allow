@@ -170,3 +170,5 @@ spelling | docs/superpowers/specs/*-loading-v2-design.md | decoratives | the gam
 spelling | locale/en/locale.cfg | MOAR | the maintainer's name for the technology More payloads
 spelling | CHANGELOG.md | MOAR | the maintainer's name for the technology More payloads
 spelling | wiki/*.md | MOAR | the maintainer's name for the technology More payloads
+spelling | ROADMAP.md | Zerg | the faction of StarCraft that the planned art style names
+spelling | ROADMAP.md | StarCraft | the game that the planned art style names

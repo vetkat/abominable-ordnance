@@ -96,6 +96,10 @@ Loaded monsters stay plain vanilla units until version 3.
   that does not have them yet, loaded monsters included, with tooling
   to make the sprites and the sounds. The scripts in `art/` get tests
   then.
+- [ ] An art and sound style of the mod's own, with a heavy influence
+  from the Zerg of StarCraft I and II and from Doom I and II. The work
+  is original: it copies no art and no sound of those games. The posters
+  follow the same style and keep their Factorio parts.
 
 Each major release ships with graphics and sounds for its new content. We make
 them just before the release. Art from other mods is fine, edited or
