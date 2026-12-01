@@ -303,6 +303,8 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
         recipe.order = order
         recipe.localised_name = Labels.loadout("load", species.name, loadout, false)
         recipes[#recipes + 1] = recipe
+        -- Each loadout here comes from `Payloads.loadouts`, so its research
+        -- always exists.
         local group = by_tech[Payloads.tech(loadout)]
         group[#group + 1] = recipe
         loaded[#loaded + 1] = {

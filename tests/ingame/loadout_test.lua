@@ -48,7 +48,16 @@ test("a monster with acid and flame leaves both trails", function()
   local biter, entry = Helpers.loaded_biter(spot, { "acid", "flame" })
   local pack = Helpers.still("medium-biter", { spot[1] - 0.5, spot[2] }, Names.TAMED)
   local native = Helpers.still("medium-biter", { spot[1] + 0.5, spot[2] }, "enemy")
+  -- No target tells the acid hit from the flame hit, so the test records
+  -- the payload of each hit and still deals it.
+  local hit, hits = Damage.hit, {}
+  ---@diagnostic disable-next-line: duplicate-set-field
+  Damage.hit = function(opts)
+    hits[#hits + 1] = opts.payload
+    return hit(opts)
+  end
   local ok, err = pcall(Damage.live, entry, Names.TAMED)
+  Damage.hit = hit
   local result = {
     puddles = Helpers.count_named(Names.PUDDLE, spot, 2),
     flames = Helpers.count_named(Names.FLAME_TRAIL, spot, 2),
@@ -63,6 +72,10 @@ test("a monster with acid and flame leaves both trails", function()
   assert(result.flames == 1, result.flames .. " flame trails")
   assert(result.native, "the native kept its health")
   assert(not result.pack, "the pack lost health")
+  assert(
+    #hits == 2 and hits[1] == "acid" and hits[2] == "flame",
+    "the hits carried " .. table.concat(hits, ", ")
+  )
 end)
 
 tags("space-age")

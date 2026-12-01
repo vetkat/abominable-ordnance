@@ -96,7 +96,7 @@ blast has its payload's damage type and hurts what that payload hurts,
 your own things included. A larva with two payloads lands with one such
 blast for each payload. A slowdown landing deals no damage and slows
 within the same radius. Then the monster bursts out at the nearest
-free spot within 8 tiles. With no free spot, for example in water, the
-payload goes off at once.
+free spot within 8 tiles. With no free spot, for example in water,
+each payload of the larva goes off at once.
 
 Loaded monsters can attack you: see [Feral monsters](Feral-monsters).
