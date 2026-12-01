@@ -584,6 +584,12 @@ test("the larva launcher fires a larva with two payloads", function()
     end
     Helpers.destroy_all(units)
     Helpers.destroy_all({ spawner, launcher })
+    Helpers.put_out(target)
+    Helpers.destroy_all(surface().find_entities_filtered({
+      name = { Names.PUDDLE, Names.CLOUD, Names.PUFF },
+      position = target,
+      radius = 12,
+    }))
     assert(fired, "the launcher did not fire")
     assert(hit or hatched, "the shot did not land at the spawner")
   end)
