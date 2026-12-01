@@ -9,6 +9,9 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - Grenade and cluster grenade payloads, with the research MOAR PAYLOADS.
+- Slowdown capsule, flamethrower ammo and tesla ammo larvae. A death
+  effect and a live effect for them come in a later change. Until then a
+  slowdown or tesla monster deals nothing while it lives.
 
 ### Changed
 

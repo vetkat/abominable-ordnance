@@ -364,5 +364,6 @@ if script.active_mods["factorio-test"] then
     "tests/ingame/feral_test",
     "tests/ingame/damage_test",
     "tests/ingame/blast_test",
+    "tests/ingame/gland_test",
   })
 end

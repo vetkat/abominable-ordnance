@@ -22,7 +22,7 @@ test("the items, pod, recipes and research exist", function()
   assert(prototypes.technology[Names.TECH], Names.TECH)
 end)
 
-test("the ten loaded larvae exist, one for each species and payload", function()
+test("the loaded larvae exist, one for each species and payload", function()
   local names = Helpers.loaded_names()
   for _, species in ipairs(Species.ALL) do
     for _, payload in ipairs({ "explosive", "grenade", "cluster", "acid", "poison" }) do
@@ -30,7 +30,9 @@ test("the ten loaded larvae exist, one for each species and payload", function()
       assert(prototypes.item[name], name)
     end
   end
-  assert(#names == 10, #names .. " loaded names")
+  -- Tesla ammo comes with Space Age. Without it, the tesla larvae are left out.
+  local expected = script.active_mods["space-age"] and 16 or 14
+  assert(#names == expected, #names .. " loaded names, expected " .. expected)
 end)
 
 test("a breeding pod makes 2 eggs from 1 egg and 5 chow", function()

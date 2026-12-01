@@ -25,6 +25,9 @@ describe("the payload table", function()
       cluster = "cluster-grenade",
       acid = "sulfuric-acid-barrel",
       poison = "poison-capsule",
+      slowdown = "slowdown-capsule",
+      flame = "flamethrower-ammo",
+      tesla = "tesla-ammo",
     }, items)
   end)
 
@@ -200,13 +203,13 @@ describe("the death plans", function()
 
   it("give acid a live trail", function()
     local live, name = Payloads.live({ "acid" })
-    assert.are.same({ lookalike = "ao-acid-puddle", balance_key = "trail" }, live)
+    assert.are.same({ kind = "hit", lookalike = "ao-acid-puddle", balance_key = "trail" }, live)
     assert.are.equal("acid", name)
   end)
 
   it("give poison a live aura", function()
     local live, name = Payloads.live({ "poison" })
-    assert.are.same({ lookalike = "ao-poison-puff", balance_key = "aura" }, live)
+    assert.are.same({ kind = "hit", lookalike = "ao-poison-puff", balance_key = "aura" }, live)
     assert.are.equal("poison", name)
   end)
 
@@ -234,14 +237,6 @@ describe("the blast payloads", function()
   local exists = function()
     return true
   end
-
-  it("list five payloads in the order of the spec", function()
-    local names = {}
-    for _, p in ipairs(Payloads.ALL) do
-      names[#names + 1] = p.name
-    end
-    assert.are.same({ "explosive", "grenade", "cluster", "acid", "poison" }, names)
-  end)
 
   it("let grenade, cluster and cluster_blast hurt every class", function()
     for _, name in ipairs({ "grenade", "cluster", "cluster_blast" }) do
@@ -324,6 +319,9 @@ describe("the blast payloads", function()
       poison = Names.ORDNANCE_TECH,
       grenade = Names.MORE_TECH,
       cluster = Names.MORE_TECH,
+      slowdown = Names.MORE_TECH,
+      flame = Names.MORE_TECH,
+      tesla = Names.MORE_TECH,
     }, tech)
   end)
 end)
@@ -349,6 +347,124 @@ describe("the payloads to leave out", function()
     for _, p in ipairs(Payloads.present({ grenade = true })) do
       names[#names + 1] = p.name
     end
-    assert.are.same({ "explosive", "cluster", "acid", "poison" }, names)
+    assert.are.same(
+      { "explosive", "cluster", "acid", "poison", "slowdown", "flame", "tesla" },
+      names
+    )
+  end)
+end)
+
+describe("the gland payloads", function()
+  local exists = function()
+    return true
+  end
+
+  it("list eight payloads in the order of the spec", function()
+    local names = {}
+    for _, p in ipairs(Payloads.ALL) do
+      names[#names + 1] = p.name
+    end
+    assert.are.same(
+      { "explosive", "grenade", "cluster", "acid", "poison", "slowdown", "flame", "tesla" },
+      names
+    )
+  end)
+
+  it("hurt the classes of the spec", function()
+    local rule = {
+      explosive = { creature = true, plant = true, rock = true, building = true },
+      grenade = { creature = true, plant = true, rock = true, building = true },
+      cluster = { creature = true, plant = true, rock = true, building = true },
+      cluster_blast = { creature = true, plant = true, rock = true, building = true },
+      acid = { creature = true, plant = true, building = true },
+      flame = { creature = true, plant = true, building = true },
+      poison = { creature = true, plant = true },
+      tesla = { creature = true },
+      slowdown = {},
+    }
+    for name, classes in pairs(rule) do
+      for _, class in ipairs(Payloads.CLASSES) do
+        assert.are.equal(classes[class] == true, Payloads.hits(name, class), name .. " " .. class)
+      end
+    end
+  end)
+
+  it("give flame and tesla their damage types, and slowdown none", function()
+    assert.are.equal("fire", Payloads.damage_type("flame"))
+    assert.are.equal("electric", Payloads.damage_type("tesla"))
+    assert.is_nil(Payloads.damage_type("slowdown"))
+  end)
+
+  it("say that only slowdown slows", function()
+    assert.is_true(Payloads.slows("slowdown"))
+    assert.is_false(Payloads.slows("acid"))
+    assert.is_false(Payloads.slows("no-such-payload"))
+  end)
+
+  it("give each live effect its kind", function()
+    local kinds = {}
+    for _, name in ipairs({ "acid", "poison", "slowdown", "flame", "tesla" }) do
+      local live, payload = Payloads.live({ name })
+      assert.are.equal(name, payload)
+      kinds[name] = live.kind
+    end
+    assert.are.same(
+      { acid = "hit", poison = "hit", slowdown = "slow", flame = "hit", tesla = "arc" },
+      kinds
+    )
+  end)
+
+  it("give the flame trail and the slowdown aura a look-alike, and the arc none", function()
+    assert.are.equal(Names.FLAME_TRAIL, (Payloads.live({ "flame" })).lookalike)
+    assert.are.equal(Names.SLOW_PUFF, (Payloads.live({ "slowdown" })).lookalike)
+    assert.is_nil((Payloads.live({ "tesla" })).lookalike)
+  end)
+
+  it("slow in 9 tiles, at most 50 targets, when a slowdown monster dies", function()
+    local plan = Payloads.on_death({ "slowdown" }, { x = 1, y = 2 }, exists)[1]
+    assert.are.same({ { name = Names.SLOW_BURST, position = { x = 1, y = 2 } } }, plan.entities)
+    assert.are.same({ radius = 9, limit = 50 }, plan.slow)
+    assert.is_nil(plan.hit)
+    assert.is_nil(plan.hazard)
+  end)
+
+  it("spread five flames with a hazard and a tree fire when a flame monster dies", function()
+    local plan = Payloads.on_death({ "flame" }, { x = 0, y = 0 }, exists)[1]
+    assert.are.equal(5, #plan.entities)
+    assert.are.equal(Names.FLAME, plan.entities[1].name)
+    assert.are.same({ ticks = 600 }, plan.hazard)
+    assert.are.same({ radius = 3, trees = 10, entity = Names.TREE_FIRE }, plan.ignite)
+  end)
+
+  it("keep the flame hazard and drop the tree fire when its prototype is missing", function()
+    local none = function()
+      return false
+    end
+    local plan = Payloads.on_death({ "flame" }, { x = 0, y = 0 }, none)[1]
+    assert.are.same({}, plan.entities)
+    assert.are.same({ ticks = 600 }, plan.hazard)
+    assert.is_nil(plan.ignite)
+  end)
+
+  it("hit at most 10 creatures with beams when a tesla monster dies", function()
+    local plan = Payloads.on_death({ "tesla" }, { x = 0, y = 0 }, exists)[1]
+    assert.are.same({}, plan.entities)
+    assert.are.same({ damage = 120, radius = 8, limit = 10 }, plan.hit)
+    assert.is_true(plan.beams)
+  end)
+
+  it("give the earlier plans no new field", function()
+    for _, name in ipairs({ "explosive", "grenade", "acid", "poison" }) do
+      local plan = Payloads.on_death({ name }, { x = 0, y = 0 }, exists)[1]
+      assert.is_nil(plan.slow)
+      assert.is_nil(plan.ignite)
+      assert.is_nil(plan.beams)
+    end
+  end)
+
+  it("give only acid a hazard sticker", function()
+    assert.are.equal("acid-sticker-big", Payloads.sticker("acid"))
+    assert.is_nil(Payloads.sticker("slowdown"))
+    assert.is_nil(Payloads.sticker("flame"))
   end)
 end)

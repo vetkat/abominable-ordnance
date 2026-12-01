@@ -52,4 +52,12 @@ return {
   LANDING = "ao-larva-landing",
   PUFF = "ao-poison-puff",
   GRENADE_BLAST = "ao-grenade-blast",
+  SLOW_STICKER = "ao-slow-sticker",
+  SLOW_BURST = "ao-slowdown-burst",
+  SLOW_PUFF = "ao-slowdown-puff",
+  FLAME = "ao-flame",
+  FLAME_TRAIL = "ao-flame-trail",
+  BEAM = "ao-tesla-beam",
+  -- The vanilla fire that a tree burns with.
+  TREE_FIRE = "fire-flame-on-tree",
 }

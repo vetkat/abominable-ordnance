@@ -169,7 +169,7 @@ describe("the ordnance prototypes", function()
     end
   end)
 
-  it("make ten larva rockets that spoil into their loaded effect", function()
+  it("make sixteen larva rockets that spoil into their loaded effect", function()
     local all = build()
     local count = 0
     for key, p in pairs(all) do
@@ -181,7 +181,7 @@ describe("the ordnance prototypes", function()
         assert.are.equal("ao-larva-rocket", p.ammo_category, key)
       end
     end
-    assert.are.equal(10, count)
+    assert.are.equal(16, count)
     local acid = all["ammo/ao-spitter-larva-acid"]
     local effect = acid.spoil_to_trigger_result.trigger.action_delivery.source_effects[1]
     assert.are.equal("ao-hatch-spitter-acid", effect.effect_id)
@@ -515,10 +515,15 @@ describe("the look-alikes", function()
     assert.are.same({
       "ao-acid-pool",
       "ao-acid-puddle",
+      "ao-flame",
+      "ao-flame-trail",
       "ao-grenade-blast",
       "ao-larva-landing",
       "ao-poison-cloud",
       "ao-poison-puff",
+      "ao-slowdown-burst",
+      "ao-slowdown-puff",
+      "ao-tesla-beam",
     }, names)
   end)
 end)
@@ -544,7 +549,7 @@ describe("the blast payload prototypes", function()
         assert.is_table(by_name["recipe/ao-load-" .. species .. "-" .. payload])
       end
     end
-    assert.are.equal(10, #loaded)
+    assert.are.equal(16, #loaded)
     assert.are.equal("ao-biter-larva-explosive", loaded[1])
   end)
 
@@ -576,13 +581,19 @@ describe("the blast payload prototypes", function()
     return out
   end
 
-  it("give More payloads the four new loading recipes", function()
+  it("give More payloads the ten loading recipes", function()
     local tech = built()["technology/" .. Names.MORE_TECH]
     assert.are.same({
       "ao-load-biter-cluster",
+      "ao-load-biter-flame",
       "ao-load-biter-grenade",
+      "ao-load-biter-slowdown",
+      "ao-load-biter-tesla",
       "ao-load-spitter-cluster",
+      "ao-load-spitter-flame",
       "ao-load-spitter-grenade",
+      "ao-load-spitter-slowdown",
+      "ao-load-spitter-tesla",
     }, unlocks(tech))
     assert.are.same({ Names.ORDNANCE_TECH, "military-4", "flamethrower" }, tech.prerequisites)
     assert.are.equal(500, tech.unit.count)
@@ -620,12 +631,20 @@ describe("the blast payload prototypes", function()
     assert.is_nil(by_name["recipe/ao-load-biter-grenade"])
     assert.is_nil(by_name["artillery-projectile/ao-larva-projectile-biter-grenade"])
     assert.is_table(by_name["ammo/ao-biter-larva-cluster"])
-    assert.are.equal(8, #loaded)
-    assert.are.equal(2, #unlocks(by_name["technology/" .. Names.MORE_TECH]))
+    assert.are.equal(14, #loaded)
+    assert.are.equal(8, #unlocks(by_name["technology/" .. Names.MORE_TECH]))
   end)
 
   it("leave out More payloads when it has no recipe", function()
-    local by_name = built({ left_out = { grenade = true, cluster = true } })
+    local by_name = built({
+      left_out = {
+        grenade = true,
+        cluster = true,
+        slowdown = true,
+        flame = true,
+        tesla = true,
+      },
+    })
     assert.is_nil(by_name["technology/" .. Names.MORE_TECH])
     assert.is_table(by_name["technology/" .. Names.ORDNANCE_TECH])
   end)
@@ -654,6 +673,109 @@ describe("the blast payload prototypes", function()
     opts.explosion = nil
     local by_name = Stubs.by_name(Ordnance.lookalikes(opts))
     assert.is_nil(by_name["explosion/" .. Names.GRENADE_BLAST])
+    assert.is_table(by_name["explosion/" .. Names.LANDING])
+  end)
+end)
+
+describe("the gland payload prototypes", function()
+  it("build a larva and a loading recipe for each new payload", function()
+    local protos, _, loaded = Ordnance.prototypes(Stubs.ordnance_opts())
+    local by_name = Stubs.by_name(protos)
+    for _, payload in ipairs({ "slowdown", "flame", "tesla" }) do
+      assert.is_table(by_name["ammo/ao-biter-larva-" .. payload])
+      assert.is_table(by_name["recipe/ao-load-spitter-" .. payload])
+    end
+    assert.are.equal(16, #loaded)
+  end)
+
+  it("give MOAR PAYLOADS the recipes of five payloads", function()
+    local protos = Ordnance.prototypes(Stubs.ordnance_opts())
+    local tech = Stubs.by_name(protos)["technology/" .. Names.MORE_TECH]
+    assert.are.equal(10, #tech.effects)
+  end)
+
+  it("build no tesla larva when tesla ammo is left out", function()
+    local opts = Stubs.ordnance_opts()
+    opts.left_out = { tesla = true }
+    local protos, _, loaded = Ordnance.prototypes(opts)
+    local by_name = Stubs.by_name(protos)
+    assert.is_nil(by_name["ammo/ao-biter-larva-tesla"])
+    assert.is_table(by_name["ammo/ao-biter-larva-flame"])
+    assert.are.equal(14, #loaded)
+  end)
+
+  it("build the slow sticker from the balance numbers", function()
+    local picture = { filename = "slow.png" }
+    local s = Ordnance.slow_sticker({
+      type = "sticker",
+      animation = picture,
+      damage_per_tick = { amount = 1, type = "fire" },
+    })
+    assert.are.equal("sticker", s.type)
+    assert.are.equal(Names.SLOW_STICKER, s.name)
+    assert.are.equal(1800, s.duration_in_ticks)
+    assert.are.equal(0.25, s.target_movement_modifier)
+    assert.are.equal(0.25, s.vehicle_speed_modifier)
+    assert.are.same(picture, s.animation)
+    assert.is_nil(s.damage_per_tick)
+  end)
+
+  it("build the slow sticker with no picture when the vanilla one is gone", function()
+    local s = Ordnance.slow_sticker(nil)
+    assert.are.equal(Names.SLOW_STICKER, s.name)
+    assert.are.equal(1800, s.duration_in_ticks)
+    assert.is_nil(s.animation)
+  end)
+
+  it("copy the flame twice, with no damage, no spread and no pollution", function()
+    local by_name = Stubs.by_name(Ordnance.lookalikes(Stubs.lookalike_opts()))
+    local lifetime = { [Names.FLAME] = 600, [Names.FLAME_TRAIL] = 60 }
+    for name, ticks in pairs(lifetime) do
+      local flame = by_name["fire/" .. name]
+      assert.are.equal(0, flame.damage_per_tick.amount)
+      assert.is_nil(flame.spawn_entity)
+      assert.are.equal(0, flame.maximum_spread_count)
+      assert.is_nil(flame.emissions_per_second)
+      assert.are.equal(ticks, flame.initial_lifetime)
+      assert.is_true(flame.hidden)
+    end
+    local trail = by_name["fire/" .. Names.FLAME_TRAIL]
+    assert.are.equal(10, trail.fade_in_duration)
+    assert.are.equal(20, trail.fade_out_duration)
+  end)
+
+  it("copy the slowdown burst with its sound and no effect", function()
+    local by_name = Stubs.by_name(Ordnance.lookalikes(Stubs.lookalike_opts()))
+    local burst = by_name["explosion/" .. Names.SLOW_BURST]
+    assert.is_nil(burst.created_effect)
+    assert.are.same({ filename = "puff.ogg" }, burst.sound)
+  end)
+
+  it("copy the slowdown puff with no sound and no effect", function()
+    local by_name = Stubs.by_name(Ordnance.lookalikes(Stubs.lookalike_opts()))
+    local puff = by_name["explosion/" .. Names.SLOW_PUFF]
+    assert.is_nil(puff.created_effect)
+    assert.is_nil(puff.sound)
+    assert.is_true(puff.hidden)
+  end)
+
+  it("copy the tesla beam with no action", function()
+    local by_name = Stubs.by_name(Ordnance.lookalikes(Stubs.lookalike_opts()))
+    local beam = by_name["beam/" .. Names.BEAM]
+    assert.is_nil(beam.action)
+    assert.is_true(beam.hidden)
+    assert.is_table(beam.graphics_set)
+  end)
+
+  it("make no look-alike for a source that is gone", function()
+    local opts = Stubs.lookalike_opts()
+    opts.flame, opts.slow_burst, opts.beam = nil, nil, nil
+    local by_name = Stubs.by_name(Ordnance.lookalikes(opts))
+    assert.is_nil(by_name["fire/" .. Names.FLAME])
+    assert.is_nil(by_name["fire/" .. Names.FLAME_TRAIL])
+    assert.is_nil(by_name["explosion/" .. Names.SLOW_BURST])
+    assert.is_nil(by_name["explosion/" .. Names.SLOW_PUFF])
+    assert.is_nil(by_name["beam/" .. Names.BEAM])
     assert.is_table(by_name["explosion/" .. Names.LANDING])
   end)
 end)

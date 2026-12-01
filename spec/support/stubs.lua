@@ -85,6 +85,28 @@ function Stubs.lookalike_opts()
       maximum_lifetime = 1800,
       lifetime_increase_by = 20,
     },
+    flame = {
+      type = "fire",
+      name = "fire-flame",
+      damage_per_tick = { amount = 13 / 60, type = "fire" },
+      spawn_entity = "fire-flame-on-tree",
+      maximum_spread_count = 100,
+      emissions_per_second = { pollution = 0.005 },
+      initial_lifetime = 120,
+    },
+    slow_burst = {
+      type = "explosion",
+      name = "slowdown-capsule-explosion",
+      animations = { { filename = "puff.png", frame_count = 8 } },
+      sound = { filename = "puff.ogg" },
+      created_effect = { type = "direct" },
+    },
+    beam = {
+      type = "beam",
+      name = "chain-tesla-gun-beam-start",
+      action = { type = "direct" },
+      graphics_set = { beam = { body = { filename = "beam.png" } } },
+    },
     entity_exists = function()
       return true
     end,

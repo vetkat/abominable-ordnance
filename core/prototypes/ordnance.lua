@@ -399,6 +399,7 @@ local function puddle(vanilla, name, lifetime, damage_exists)
   p.created_effect = nil
   p.on_fuel_added_action = nil
   p.spawn_entity = nil
+  p.emissions_per_second = nil
   p.maximum_spread_count = 0
   if lifetime then
     p.initial_lifetime = lifetime
@@ -409,7 +410,8 @@ local function puddle(vanilla, name, lifetime, damage_exists)
 end
 
 -- An explosion look-alike: a copy of the vanilla explosion, with the
--- sound given. With a nil sound it keeps the sound of the copy. The
+-- sound given. With a nil sound it keeps the sound of the copy. With
+-- false it has no sound. The
 -- rocket explosion gets the rocket sounds, and the grenade look-alike
 -- keeps the vanilla sound. It drops an effect that another mod
 -- gave the vanilla explosion, which could hurt the tamed force. When
@@ -428,7 +430,50 @@ local function landing(name, explosion, sound)
   p.hidden = true
   p.created_effect = nil
   p.explosion_effect = nil
-  p.sound = sound or p.sound
+  if sound == false then
+    p.sound = nil
+  elseif sound then
+    p.sound = sound
+  end
+  return p
+end
+
+-- The slow sticker of the slowdown payload. It copies only the picture
+-- of the vanilla slowdown sticker, which can be nil. It deals no damage.
+function Ordnance.slow_sticker(vanilla)
+  local n = Balance.payload_damage.slow_sticker
+  return {
+    type = "sticker",
+    name = Names.SLOW_STICKER,
+    hidden = true,
+    animation = vanilla and Common.copy(vanilla.animation) or nil,
+    duration_in_ticks = n.ticks,
+    target_movement_modifier = n.movement,
+    vehicle_speed_modifier = n.vehicle_speed,
+  }
+end
+
+-- The beam of a tesla death: a copy of the vanilla beam that does
+-- nothing. The script shows it and deals the damage.
+local function beam(vanilla)
+  if not vanilla then
+    return nil
+  end
+  local p = Common.copy(vanilla)
+  p.name = Names.BEAM
+  p.hidden = true
+  p.action = nil
+  return p
+end
+
+-- The flame trail shows for one second. The vanilla flame fades in and
+-- out for longer than that, so the trail fades faster.
+local function flame_trail(vanilla, damage_exists)
+  local p = puddle(vanilla, Names.FLAME_TRAIL, Balance.acid_trail_ticks, damage_exists)
+  if p then
+    p.fade_in_duration = 10
+    p.fade_out_duration = 20
+  end
   return p
 end
 
@@ -442,6 +487,9 @@ function Ordnance.lookalikes(opts)
   out[#out + 1] =
     puddle(opts.pool, Names.POOL, Balance.payload_damage.acid.ticks, opts.damage_exists)
   out[#out + 1] = puddle(opts.puddle, Names.PUDDLE, nil, opts.damage_exists)
+  out[#out + 1] =
+    puddle(opts.flame, Names.FLAME, Balance.payload_damage.flame.ticks, opts.damage_exists)
+  out[#out + 1] = flame_trail(opts.flame, opts.damage_exists)
   -- With no vanilla explosion the mod builds no grenade look-alike. The
   -- death then shows nothing and still deals its damage. The landing
   -- look-alike keeps its fallback because the projectile names it.
@@ -449,6 +497,10 @@ function Ordnance.lookalikes(opts)
   out[#out + 1] = landing(Names.LANDING, opts.explosion, Graphics.landing_sound())
   out[#out + 1] = cloud(opts.cloud, opts.entity_exists, CLOUD_SHAPE)
   out[#out + 1] = cloud(opts.cloud, opts.entity_exists, PUFF_SHAPE)
+  out[#out + 1] = opts.slow_burst and landing(Names.SLOW_BURST, opts.slow_burst, nil)
+  -- The puff shows once a second, so it has no sound.
+  out[#out + 1] = opts.slow_burst and landing(Names.SLOW_PUFF, opts.slow_burst, false)
+  out[#out + 1] = beam(opts.beam)
   return out
 end
 

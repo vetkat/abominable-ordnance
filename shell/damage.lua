@@ -412,9 +412,13 @@ function Damage.live(entry, force)
   if not live then
     return
   end
+  -- The kinds slow and arc come with a later change.
+  if live.kind ~= "hit" then
+    return
+  end
   local unit = entry.unit
   local surface, position = unit.surface, unit.position
-  if Damage.entity_exists(live.lookalike) then
+  if live.lookalike and Damage.entity_exists(live.lookalike) then
     surface.create_entity({ name = live.lookalike, position = position, force = force })
   end
   local n = Balance.payload_damage[live.balance_key]

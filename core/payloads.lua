@@ -55,7 +55,7 @@ Payloads.ALL = {
     -- look-alikes. One hazard covers them.
     death = { entity = Names.POOL, spread = true, hazard = true },
     -- Under a live acid monster: a puddle look-alike and a small hit.
-    live = { lookalike = Names.PUDDLE, balance_key = "trail" },
+    live = { kind = "hit", lookalike = Names.PUDDLE, balance_key = "trail" },
     -- The hazard slows the units and characters it hits.
     sticker = "acid-sticker-big",
   },
@@ -68,7 +68,43 @@ Payloads.ALL = {
     damage_type = "poison",
     death = { entity = Names.CLOUD, hazard = true },
     -- Around a live poison monster: a puff look-alike and a hit.
-    live = { lookalike = Names.PUFF, balance_key = "aura" },
+    live = { kind = "hit", lookalike = Names.PUFF, balance_key = "aura" },
+  },
+  {
+    name = "slowdown",
+    tech = Names.MORE_TECH,
+    item = "slowdown-capsule",
+    icon = "__base__/graphics/icons/slowdown-capsule.png",
+    -- It hurts nothing. It slows mobile targets.
+    targets = {},
+    slows = true,
+    death = { entity = Names.SLOW_BURST, slow = true },
+    -- Around a live slowdown monster: a puff look-alike and a slow.
+    live = { kind = "slow", lookalike = Names.SLOW_PUFF, balance_key = "slow_aura" },
+  },
+  {
+    name = "flame",
+    tech = Names.MORE_TECH,
+    item = "flamethrower-ammo",
+    icon = "__base__/graphics/icons/flamethrower-ammo.png",
+    targets = { creature = true, plant = true, building = true },
+    damage_type = "fire",
+    -- Like acid: five look-alikes and one hazard. It also sets trees alight.
+    death = { entity = Names.FLAME, spread = true, hazard = true, ignite = true },
+    -- Under a live flame monster: a fire trail and a small hit.
+    live = { kind = "hit", lookalike = Names.FLAME_TRAIL, balance_key = "fire_trail" },
+  },
+  {
+    name = "tesla",
+    tech = Names.MORE_TECH,
+    item = "tesla-ammo",
+    icon = "__space-age__/graphics/icons/tesla-ammo.png",
+    targets = { creature = true },
+    damage_type = "electric",
+    -- The script shows a beam to each target and deals the hit.
+    death = { hit = true, beams = true },
+    -- A live tesla monster arcs at a few targets. The arc has no look-alike.
+    live = { kind = "arc", balance_key = "arc" },
   },
 }
 
@@ -180,6 +216,12 @@ function Payloads.hits(name, class)
   return payload ~= nil and payload.targets[class] == true
 end
 
+-- True when the payload slows mobile targets.
+function Payloads.slows(name)
+  local payload = BY_NAME[name]
+  return payload ~= nil and payload.slows == true
+end
+
 -- The damage type of a payload, or nil for an unknown one.
 function Payloads.damage_type(name)
   local payload = BY_NAME[name]
@@ -240,7 +282,18 @@ function Payloads.on_death(names, position, exists)
       local plan = { payload = name, entities = entities(payload.death, position, exists) }
       if payload.death.hit then
         local n = Balance.payload_damage[name]
-        plan.hit = { damage = n.damage, radius = n.radius }
+        plan.hit = { damage = n.damage, radius = n.radius, limit = n.max_targets }
+      end
+      if payload.death.slow then
+        local n = Balance.payload_damage[name]
+        plan.slow = { radius = n.radius, limit = n.max_targets }
+      end
+      if payload.death.ignite and exists(Names.TREE_FIRE) then
+        local n = Balance.payload_damage[name]
+        plan.ignite = { radius = n.radius, trees = n.trees, entity = Names.TREE_FIRE }
+      end
+      if payload.death.beams then
+        plan.beams = true
       end
       if payload.death.scatter then
         plan.scatter = {

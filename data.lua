@@ -62,6 +62,7 @@ local lifecycle = Stasis.weighted(
 ordnance = Stasis.weighted(ordnance, lift_weight)
 data:extend(lifecycle)
 data:extend(ordnance)
+data:extend({ Ordnance.slow_sticker((data.raw.sticker or {})["slowdown-sticker"]) })
 
 -- The stasis ward needs these vanilla items. An overhaul mod can remove
 -- them.
