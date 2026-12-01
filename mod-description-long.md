@@ -28,8 +28,9 @@ blows up on death.
 - **Wards.** A stasis ward makes an egg, a larva or a larva rocket spoil
   20 times more slowly. With Space Age, a cryo ward makes it 100 times.
 
-The mod runs in Factorio 2.1, with and without Space Age. Its buildings
-cannot stand on Aquilo or on space platforms.
+The mod runs in Factorio 2.1. You must own the Space Age expansion,
+because the mod uses spoilage. You do not have to enable Space Age in
+your game. Its buildings cannot stand on Aquilo or on space platforms.
 
 ## Links
 
