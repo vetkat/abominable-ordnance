@@ -9,7 +9,6 @@ local Balance = require("core.balance")
 local Common = require("core.prototypes.common")
 local Graphics = require("core.prototypes.graphics")
 local Names = require("core.names")
-local Payloads = require("core.payloads")
 local Species = require("core.species")
 
 local Stasis = {}
@@ -170,18 +169,20 @@ function Stasis.kinds(facts)
   return kinds, missing
 end
 
--- The 10 lifecycle items of version 1: the eggs, the larvae and the
--- larva rockets. A version 2 item joins only by a change here.
-function Stasis.lifecycle_names()
+-- The lifecycle items that a ward holds: the eggs, the larvae and the
+-- loaded larvae in the list loaded. Ordnance.prototypes returns that
+-- list. It raises an error for a nil list.
+function Stasis.lifecycle_names(loaded)
+  if not loaded then
+    error("stasis: Stasis.lifecycle_names needs the list of loaded larvae")
+  end
   local names = {}
   for _, species in ipairs(Species.ALL) do
     names[#names + 1] = species.egg
     names[#names + 1] = species.larva
   end
-  for _, species in ipairs(Species.ALL) do
-    for _, payload in ipairs(Payloads.ALL) do
-      names[#names + 1] = Payloads.loaded_name(species, payload)
-    end
+  for _, name in ipairs(loaded) do
+    names[#names + 1] = name
   end
   return names
 end
@@ -324,11 +325,11 @@ end
 -- by_name indexes the lifecycle items. It raises an error for a
 -- lifecycle item that by_name lacks, because the pack and unpack
 -- recipes need it.
-local function kind_prototypes(kind, by_name)
+local function kind_prototypes(kind, by_name, loaded)
   local ward_item, ward_recipe = ward_kit(kind)
   local out = { ward_item, ward_recipe }
   local unlocks = { ward_recipe.name }
-  for _, name in ipairs(Stasis.lifecycle_names()) do
+  for _, name in ipairs(Stasis.lifecycle_names(loaded)) do
     local source = by_name[name]
     if not source then
       error("stasis: the sources lack the lifecycle item " .. name)
@@ -354,8 +355,9 @@ end
 -- Returns the stasis prototypes of every kind in kinds, with the
 -- subgroup once. sources is a list of prototypes that holds the
 -- lifecycle items. Lifecycle.prototypes and Ordnance.prototypes
--- return such lists.
-function Stasis.prototypes(sources, kinds)
+-- return such lists. loaded is the list of loaded larva names that
+-- Ordnance.prototypes returns. A nil list raises an error.
+function Stasis.prototypes(sources, kinds, loaded)
   if not kinds then
     error("stasis: Stasis.prototypes needs a list of kinds")
   end
@@ -367,7 +369,7 @@ function Stasis.prototypes(sources, kinds)
   end
   local out = { subgroup() }
   for _, kind in ipairs(kinds) do
-    Common.append(out, kind_prototypes(kind, by_name))
+    Common.append(out, kind_prototypes(kind, by_name, loaded))
   end
   return out
 end

@@ -49,6 +49,7 @@ return {
     recipe = { time = 5, steel = 10, advanced = 5, gear = 10 },
   },
   ordnance_research = { count = 250, time = 30 },
+  more_payloads_research = { count = 500, time = 30 },
   acid_spread = 1.5,
   -- The trail pass runs every live effect (acid trail, poison aura), not
   -- only acid. The name stays for old saves.
@@ -71,6 +72,11 @@ return {
   blast = { damage = 35, radius = 3.5 },
   payload_damage = {
     explosive = { damage = 150, radius = 4 },
+    grenade = { damage = 60, radius = 6.5 },
+    -- A cluster scatters seven cluster_blast detonations: one at the
+    -- death spot and six on a ring of this many tiles.
+    cluster = { ring = 4 },
+    cluster_blast = { damage = 35, radius = 6.5 },
     poison = { damage = 8, radius = 11, ticks = 1200 },
     acid = { damage = 10, radius = 3, ticks = 900 },
     trail = { damage = 5, radius = 1 },

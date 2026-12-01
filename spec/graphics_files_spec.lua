@@ -41,7 +41,7 @@ local function all_prototypes()
   assert.are.equal(2, #kinds)
   return {
     sources,
-    Stasis.prototypes(sources, kinds),
+    Stasis.prototypes(sources, kinds, Stubs.loaded()),
     LauncherPrototypes.prototypes(Stubs.launcher_opts()),
     Ordnance.lookalikes(Stubs.lookalike_opts()),
     Sounds.prototypes(),

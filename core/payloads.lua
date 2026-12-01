@@ -13,6 +13,7 @@ Payloads.CLASSES = { "organic", "rock", "building" }
 Payloads.ALL = {
   {
     name = "explosive",
+    tech = Names.ORDNANCE_TECH,
     item = "explosive-rocket",
     icon = "__base__/graphics/icons/explosive-rocket.png",
     targets = { organic = true, rock = true, building = true },
@@ -21,7 +22,31 @@ Payloads.ALL = {
     death = { entity = "big-explosion", hit = true },
   },
   {
+    name = "grenade",
+    tech = Names.MORE_TECH,
+    item = "grenade",
+    icon = "__base__/graphics/icons/grenade.png",
+    targets = { organic = true, rock = true, building = true },
+    damage_type = "explosion",
+    -- The look-alike shows the vanilla explosion. The script deals one hit.
+    death = { entity = Names.GRENADE_BLAST, hit = true },
+  },
+  {
+    name = "cluster",
+    tech = Names.MORE_TECH,
+    item = "cluster-grenade",
+    icon = "__base__/graphics/icons/cluster-grenade.png",
+    targets = { organic = true, rock = true, building = true },
+    damage_type = "explosion",
+    -- The death scatters seven cluster_blast detonations.
+    death = { scatter = "cluster_blast" },
+  },
+  {
     name = "acid",
+    tech = Names.ORDNANCE_TECH,
+    -- Another mod can add this item late, so the data stage never
+    -- leaves the payload out.
+    late_item = true,
     item = "sulfuric-acid-barrel",
     icon = "__base__/graphics/icons/fluid/sulfuric-acid.png",
     targets = { organic = true, building = true },
@@ -36,6 +61,7 @@ Payloads.ALL = {
   },
   {
     name = "poison",
+    tech = Names.ORDNANCE_TECH,
     item = "poison-capsule",
     icon = "__base__/graphics/icons/poison-capsule.png",
     targets = { organic = true },
@@ -43,6 +69,17 @@ Payloads.ALL = {
     death = { entity = Names.CLOUD, hazard = true },
     -- Around a live poison monster: a puff look-alike and a hit.
     live = { lookalike = Names.PUFF, balance_key = "aura" },
+  },
+}
+
+-- Effects that no larva carries. A death can scatter them. They have
+-- rules and numbers but no item, larva or recipe.
+Payloads.EFFECTS = {
+  {
+    name = "cluster_blast",
+    targets = { organic = true, rock = true, building = true },
+    damage_type = "explosion",
+    death = { entity = Names.GRENADE_BLAST, hit = true },
   },
 }
 
@@ -108,6 +145,33 @@ local BY_NAME = {}
 for _, payload in ipairs(Payloads.ALL) do
   BY_NAME[payload.name] = payload
 end
+for _, effect in ipairs(Payloads.EFFECTS) do
+  BY_NAME[effect.name] = effect
+end
+
+-- The payloads whose item does not exist, as a set of names. A payload
+-- with late_item stays in. item_exists(name) returns a boolean.
+function Payloads.left_out(item_exists)
+  local out = {}
+  for _, payload in ipairs(Payloads.ALL) do
+    if not payload.late_item and not item_exists(payload.item) then
+      out[payload.name] = true
+    end
+  end
+  return out
+end
+
+-- The payloads that a larva can carry and that are not left out, in the
+-- order of Payloads.ALL.
+function Payloads.present(left_out)
+  local out = {}
+  for _, payload in ipairs(Payloads.ALL) do
+    if not left_out[payload.name] then
+      out[#out + 1] = payload
+    end
+  end
+  return out
+end
 
 -- True when the payload hurts a target of this class. An unknown
 -- payload or class hurts nothing.
@@ -135,7 +199,7 @@ local SPREAD = { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
 -- An entity whose prototype fails exists(name) stays out.
 local function entities(death, position, exists)
   local out = {}
-  if not exists(death.entity) then
+  if not death.entity or not exists(death.entity) then
     return out
   end
   for _, o in ipairs(death.spread and SPREAD or { { 0, 0 } }) do
@@ -148,11 +212,26 @@ local function entities(death, position, exists)
   return out
 end
 
+-- Unit offsets of the six detonations around the centre of a cluster.
+-- The literal is half the square root of 3. A cluster uses no cosine or
+-- sine, so every client computes the same positions.
+local H = 0.8660254
+local RING = { { 1, 0 }, { 0.5, H }, { -0.5, H }, { -1, 0 }, { -0.5, -H }, { 0.5, -H } }
+
+-- The centre and the six ring positions of a scatter.
+local function scatter_positions(position, ring)
+  local out = { { x = position.x, y = position.y } }
+  for _, o in ipairs(RING) do
+    out[#out + 1] = { x = position.x + o[1] * ring, y = position.y + o[2] * ring }
+  end
+  return out
+end
+
 -- One plan per payload of a monster that dies at a position. A plan
 -- names the payload, lists the entities to create, and carries the
--- script hit (hit) or the hazard (hazard) when the payload has one. A
--- missing prototype takes the entities out, never the damage. An
--- unknown payload gives no plan.
+-- script hit (hit), the hazard (hazard) or the scatter (scatter) when the
+-- payload has one. A missing prototype takes the entities out, never
+-- the damage. An unknown payload gives no plan.
 function Payloads.on_death(names, position, exists)
   local out = {}
   for _, name in ipairs(names) do
@@ -162,6 +241,12 @@ function Payloads.on_death(names, position, exists)
       if payload.death.hit then
         local n = Balance.payload_damage[name]
         plan.hit = { damage = n.damage, radius = n.radius }
+      end
+      if payload.death.scatter then
+        plan.scatter = {
+          payload = payload.death.scatter,
+          positions = scatter_positions(position, Balance.payload_damage[name].ring),
+        }
       end
       if payload.death.hazard then
         plan.hazard = { ticks = Balance.payload_damage[name].ticks }

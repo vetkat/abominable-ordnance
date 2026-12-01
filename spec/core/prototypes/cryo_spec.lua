@@ -36,7 +36,9 @@ end
 
 local function build(kinds)
   local src = sources()
-  return Stubs.by_name(Stasis.prototypes(src, kinds or { Stasis.BASE, Stasis.CRYO })),
+  return Stubs.by_name(
+    Stasis.prototypes(src, kinds or { Stasis.BASE, Stasis.CRYO }, Stubs.loaded())
+  ),
     Stubs.by_name(src)
 end
 
@@ -138,19 +140,20 @@ end)
 describe("the cryo ward", function()
   it("names its prototypes once across both kinds", function()
     local seen = {}
-    for _, p in ipairs(Stasis.prototypes(sources(), { Stasis.BASE, Stasis.CRYO })) do
+    local both = Stasis.prototypes(sources(), { Stasis.BASE, Stasis.CRYO }, Stubs.loaded())
+    for _, p in ipairs(both) do
       local key = p.type .. "/" .. p.name
       assert.is_nil(seen[key], key .. " twice")
       seen[key] = true
     end
-    local base = #Stasis.prototypes(sources(), { Stasis.BASE })
-    local cryo_only = #Stasis.prototypes(sources(), { Stasis.CRYO }) - 1
+    local base = #Stasis.prototypes(sources(), { Stasis.BASE }, Stubs.loaded())
+    local cryo_only = #Stasis.prototypes(sources(), { Stasis.CRYO }, Stubs.loaded()) - 1
     local total = 0
     for _ in pairs(seen) do
       total = total + 1
     end
     assert.are.equal(base + cryo_only, total)
-    assert.are.equal(67, total)
+    assert.are.equal(91, total)
   end)
 
   it("makes no cryo prototype from the base kind alone", function()
@@ -161,7 +164,7 @@ describe("the cryo ward", function()
 
   it("gives every lifecycle item a cryo-warded item, 100 times slower", function()
     local all, src = build()
-    for _, name in ipairs(Stasis.lifecycle_names()) do
+    for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
       local source = src["item/" .. name] or src["ammo/" .. name]
       local warded = all["item/" .. Stasis.warded_name(Stasis.CRYO, name)]
       assert.truthy(warded, name)
@@ -217,7 +220,7 @@ describe("the cryo ward", function()
 
   it("packs and unpacks with the cryo ward anywhere, with the slice 5 locks", function()
     local all = build()
-    for _, name in ipairs(Stasis.lifecycle_names()) do
+    for _, name in ipairs(Stasis.lifecycle_names(Stubs.loaded())) do
       local pack_name = Stasis.pack_recipe(Stasis.CRYO, name)
       local unpack_name = Stasis.unpack_recipe(Stasis.CRYO, name)
       for _, recipe in ipairs({ pack_name, unpack_name }) do
@@ -282,7 +285,7 @@ describe("the cryo ward", function()
       { "space-science-pack", 1 },
       { "cryogenic-science-pack", 1 },
     }, tech.unit.ingredients)
-    assert.are.equal(21, #tech.effects)
+    assert.are.equal(29, #tech.effects)
     assert.are.same({ type = "unlock-recipe", recipe = "ao-cryo-ward" }, tech.effects[1])
     for _, effect in ipairs(tech.effects) do
       assert.truthy(effect.recipe:find("^ao%-cryo%-"), effect.recipe)
@@ -292,6 +295,6 @@ describe("the cryo ward", function()
   it("leaves the base research as it was", function()
     local tech = build()["technology/ao-stasis-ward"]
     assert.are.same({ "ao-ordnance-loading" }, tech.prerequisites)
-    assert.are.equal(21, #tech.effects)
+    assert.are.equal(29, #tech.effects)
   end)
 end)

@@ -10,6 +10,11 @@ local Species = require("core.species")
 
 local Ordnance = {}
 
+-- The vanilla technologies that More payloads needs, when they exist.
+-- data.lua looks them up and passes the existing ones to
+-- Ordnance.prototypes.
+Ordnance.VANILLA_TECHS = { "military-4", "flamethrower" }
+
 -- The fields of the vanilla artillery projectile that a larva rocket
 -- copies: how it looks in flight and on the map.
 local PROJECTILE_LOOKS =
@@ -124,6 +129,36 @@ local function ordnance_loading(recipes)
   })
 end
 
+-- More payloads unlocks the grenade and cluster recipes. It needs
+-- Ordnance loading, and each vanilla technology of Ordnance.VANILLA_TECHS
+-- that technologies holds. It returns nil for an empty recipe list.
+local function more_payloads(recipes, technologies)
+  if #recipes == 0 then
+    return nil
+  end
+  local prerequisites = { Names.ORDNANCE_TECH }
+  for _, name in ipairs(Ordnance.VANILLA_TECHS) do
+    if technologies[name] then
+      prerequisites[#prerequisites + 1] = name
+    end
+  end
+  return Common.technology({
+    name = Names.MORE_TECH,
+    icons = Graphics.tech_icon("ordnance-loading.png"),
+    prerequisites = prerequisites,
+    count = Balance.more_payloads_research.count,
+    time = Balance.more_payloads_research.time,
+    packs = {
+      "automation-science-pack",
+      "logistic-science-pack",
+      "military-science-pack",
+      "chemical-science-pack",
+      "utility-science-pack",
+    },
+    unlocks = Common.names(recipes),
+  })
+end
+
 -- Larvae, the incubator, its remnants and their recipes. Returns the
 -- prototypes and the recipes.
 local function incubation(space_travel)
@@ -168,9 +203,10 @@ local function incubation(space_travel)
 end
 
 -- Larva rockets, their projectiles, the casing, the chamber with its
--- remnants, their recipes and their technology. Returns the prototypes
--- and the recipes.
-local function loading(projectile_looks, space_travel)
+-- remnants, their recipes and their technologies. Payloads in left_out
+-- get nothing. Returns the prototypes, the recipes and the names of the
+-- loaded larvae in build order.
+local function loading(projectile_looks, space_travel, left_out, technologies)
   local out = {
     { type = "recipe-category", name = Names.LOADING },
     { type = "ammo-category", name = Names.AMMO },
@@ -178,16 +214,25 @@ local function loading(projectile_looks, space_travel)
   local casing_item, casing_recipe = casing()
   out[#out + 1] = casing_item
   local recipes = { casing_recipe }
+  local ordnance_recipes, more_recipes, loaded = { casing_recipe }, {}, {}
+  local by_tech = { [Names.ORDNANCE_TECH] = ordnance_recipes, [Names.MORE_TECH] = more_recipes }
   for _, species in ipairs(Species.ALL) do
-    for _, payload in ipairs(Payloads.ALL) do
+    for _, payload in ipairs(Payloads.present(left_out)) do
       out[#out + 1] = rocket(species, payload)
       out[#out + 1] = projectile(species, payload, projectile_looks)
-      recipes[#recipes + 1] =
+      local recipe =
         fresh_recipe(Payloads.load_recipe(species, payload), Names.LOADING, Balance.load.time, {
           { type = "item", name = species.larva, amount = 1 },
           { type = "item", name = payload.item, amount = 1 },
           { type = "item", name = Names.CASING, amount = 1 },
         }, Payloads.loaded_name(species, payload))
+      -- A player loads a larva in the chamber, so no crafting screen
+      -- lists the recipe.
+      recipe.hide_from_player_crafting = true
+      recipes[#recipes + 1] = recipe
+      local group = by_tech[payload.tech]
+      group[#group + 1] = recipe
+      loaded[#loaded + 1] = Payloads.loaded_name(species, payload)
     end
   end
   local r = Balance.chamber.recipe
@@ -211,11 +256,13 @@ local function loading(projectile_looks, space_travel)
     },
   })
   recipes[#recipes + 1] = recipe
+  ordnance_recipes[#ordnance_recipes + 1] = recipe
   out[#out + 1] = item
   out[#out + 1] = machine
   out[#out + 1] = remnants
-  out[#out + 1] = ordnance_loading(recipes)
-  return out, recipes
+  out[#out + 1] = ordnance_loading(ordnance_recipes)
+  out[#out + 1] = more_payloads(more_recipes, technologies)
+  return out, recipes, loaded
 end
 
 -- A look-alike copies a vanilla effect. It shows the same picture and
@@ -360,12 +407,14 @@ local function puddle(vanilla, name, lifetime, damage_exists)
   return p
 end
 
--- The explosion where a larva rocket lands: a copy of the vanilla
--- explosion, with the landing sounds. It drops an effect that another mod
+-- An explosion look-alike: a copy of the vanilla explosion, with the
+-- sound given. With a nil sound it keeps the sound of the copy. The
+-- rocket explosion gets the rocket sounds, and the grenade look-alike
+-- keeps the vanilla sound. It drops an effect that another mod
 -- gave the vanilla explosion, which could hurt the tamed force. When
 -- another mod removed the vanilla explosion, it shows nothing and only
 -- plays the sound.
-local function landing(explosion)
+local function landing(name, explosion, sound)
   local p = Common.copy(explosion)
     or {
       type = "explosion",
@@ -374,10 +423,10 @@ local function landing(explosion)
         { filename = "__core__/graphics/empty.png", width = 1, height = 1, frame_count = 1 },
       },
     }
-  p.name = Names.LANDING
+  p.name = name
   p.hidden = true
   p.created_effect = nil
-  p.sound = Graphics.landing_sound()
+  p.sound = sound or p.sound
   return p
 end
 
@@ -391,21 +440,27 @@ function Ordnance.lookalikes(opts)
   out[#out + 1] =
     puddle(opts.pool, Names.POOL, Balance.payload_damage.acid.ticks, opts.damage_exists)
   out[#out + 1] = puddle(opts.puddle, Names.PUDDLE, nil, opts.damage_exists)
-  out[#out + 1] = landing(opts.explosion)
+  out[#out + 1] = opts.explosion and landing(Names.GRENADE_BLAST, opts.explosion, nil)
+  out[#out + 1] = landing(Names.LANDING, opts.explosion, Graphics.landing_sound())
   out[#out + 1] = cloud(opts.cloud, opts.entity_exists, CLOUD_SHAPE)
   out[#out + 1] = cloud(opts.cloud, opts.entity_exists, PUFF_SHAPE)
   return out
 end
 
--- Returns the prototypes, and the names of the recipes that Monster
--- husbandry unlocks.
+-- Returns three values. The first is the prototypes. The second is the
+-- names of the recipes that Monster husbandry unlocks. The third is the
+-- names of the loaded larvae that it built, in build order.
+-- opts.left_out is the set of payloads to leave out. A missing set
+-- leaves out none. opts.technologies is the set of the vanilla
+-- technologies that exist.
 -- The larva rockets copy the looks of the vanilla artillery projectile
 -- in opts.projectile. opts.space_travel is true when the game has space
 -- travel.
 function Ordnance.prototypes(opts)
   local out = {}
   local incubation_protos, husbandry = incubation(opts.space_travel)
-  local loading_protos, loading_recipes = loading(opts.projectile, opts.space_travel)
+  local loading_protos, loading_recipes, loaded =
+    loading(opts.projectile, opts.space_travel, opts.left_out or {}, opts.technologies or {})
   for _, list in ipairs({
     incubation_protos,
     husbandry,
@@ -414,7 +469,7 @@ function Ordnance.prototypes(opts)
   }) do
     Common.append(out, list)
   end
-  return out, Common.names(husbandry)
+  return out, Common.names(husbandry), loaded
 end
 
 return Ordnance

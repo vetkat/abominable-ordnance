@@ -168,7 +168,7 @@ describe("the ordnance prototypes", function()
     end
   end)
 
-  it("make six larva rockets that spoil into their loaded effect", function()
+  it("make ten larva rockets that spoil into their loaded effect", function()
     local all = build()
     local count = 0
     for key, p in pairs(all) do
@@ -180,7 +180,7 @@ describe("the ordnance prototypes", function()
         assert.are.equal("ao-larva-rocket", p.ammo_category, key)
       end
     end
-    assert.are.equal(6, count)
+    assert.are.equal(10, count)
     local acid = all["ammo/ao-spitter-larva-acid"]
     local effect = acid.spoil_to_trigger_result.trigger.action_delivery.source_effects[1]
     assert.are.equal("ao-hatch-spitter-acid", effect.effect_id)
@@ -511,9 +511,139 @@ describe("the look-alikes", function()
     for _, p in ipairs(Ordnance.lookalikes(Stubs.lookalike_opts())) do
       names[#names + 1] = p.name
     end
-    assert.are.same(
-      { "ao-acid-pool", "ao-acid-puddle", "ao-larva-landing", "ao-poison-cloud", "ao-poison-puff" },
-      names
-    )
+    assert.are.same({
+      "ao-acid-pool",
+      "ao-acid-puddle",
+      "ao-grenade-blast",
+      "ao-larva-landing",
+      "ao-poison-cloud",
+      "ao-poison-puff",
+    }, names)
+  end)
+end)
+
+describe("the blast payload prototypes", function()
+  local function built(change)
+    local opts = Stubs.ordnance_opts()
+    for key, value in pairs(change or {}) do
+      opts[key] = value
+    end
+    local protos, _, loaded = Ordnance.prototypes(opts)
+    return Stubs.by_name(protos), loaded
+  end
+
+  it("build a larva, a projectile and a recipe for each new payload", function()
+    local by_name, loaded = built()
+    for _, species in ipairs({ "biter", "spitter" }) do
+      for _, payload in ipairs({ "grenade", "cluster" }) do
+        assert.is_table(by_name["ammo/ao-" .. species .. "-larva-" .. payload])
+        assert.is_table(
+          by_name["artillery-projectile/ao-larva-projectile-" .. species .. "-" .. payload]
+        )
+        assert.is_table(by_name["recipe/ao-load-" .. species .. "-" .. payload])
+      end
+    end
+    assert.are.equal(10, #loaded)
+    assert.are.equal("ao-biter-larva-explosive", loaded[1])
+  end)
+
+  it("load a grenade larva from a larva, a grenade and a casing", function()
+    local recipe = built()["recipe/ao-load-biter-grenade"]
+    assert.are.same({
+      { type = "item", name = "ao-biter-larva", amount = 1 },
+      { type = "item", name = "grenade", amount = 1 },
+      { type = "item", name = Names.CASING, amount = 1 },
+    }, recipe.ingredients)
+    assert.are.equal(5, recipe.energy_required)
+  end)
+
+  it("hide every loading recipe from the player's crafting screen", function()
+    local by_name, loaded = built()
+    for _, name in ipairs(loaded) do
+      local recipe = by_name["recipe/" .. (name:gsub("%-larva%-", "-"):gsub("^ao%-", "ao-load-"))]
+      assert.is_true(recipe.hide_from_player_crafting)
+    end
+    assert.is_nil(by_name["recipe/" .. Names.CASING].hide_from_player_crafting)
+  end)
+
+  local function unlocks(tech)
+    local out = {}
+    for _, effect in ipairs(tech.effects) do
+      out[#out + 1] = effect.recipe
+    end
+    table.sort(out)
+    return out
+  end
+
+  it("give More payloads the four new loading recipes", function()
+    local tech = built()["technology/" .. Names.MORE_TECH]
+    assert.are.same({
+      "ao-load-biter-cluster",
+      "ao-load-biter-grenade",
+      "ao-load-spitter-cluster",
+      "ao-load-spitter-grenade",
+    }, unlocks(tech))
+    assert.are.same({ Names.ORDNANCE_TECH, "military-4", "flamethrower" }, tech.prerequisites)
+    assert.are.equal(500, tech.unit.count)
+    assert.are.equal(30, tech.unit.time)
+    local packs = {}
+    for _, pack in ipairs(tech.unit.ingredients) do
+      packs[#packs + 1] = pack[1]
+    end
+    assert.are.same({
+      "automation-science-pack",
+      "logistic-science-pack",
+      "military-science-pack",
+      "chemical-science-pack",
+      "utility-science-pack",
+    }, packs)
+  end)
+
+  it("keep the version 1 recipes of Ordnance loading", function()
+    local names = unlocks(built()["technology/" .. Names.ORDNANCE_TECH])
+    assert.are.equal(8, #names)
+    for _, name in ipairs(names) do
+      assert.is_nil(name:find("grenade"))
+      assert.is_nil(name:find("cluster"))
+    end
+  end)
+
+  it("drop a prerequisite that does not exist", function()
+    local tech = built({ technologies = { flamethrower = true } })["technology/" .. Names.MORE_TECH]
+    assert.are.same({ Names.ORDNANCE_TECH, "flamethrower" }, tech.prerequisites)
+  end)
+
+  it("build nothing for a payload that is left out", function()
+    local by_name, loaded = built({ left_out = { grenade = true } })
+    assert.is_nil(by_name["ammo/ao-biter-larva-grenade"])
+    assert.is_nil(by_name["recipe/ao-load-biter-grenade"])
+    assert.is_nil(by_name["artillery-projectile/ao-larva-projectile-biter-grenade"])
+    assert.is_table(by_name["ammo/ao-biter-larva-cluster"])
+    assert.are.equal(8, #loaded)
+    assert.are.equal(2, #unlocks(by_name["technology/" .. Names.MORE_TECH]))
+  end)
+
+  it("leave out More payloads when it has no recipe", function()
+    local by_name = built({ left_out = { grenade = true, cluster = true } })
+    assert.is_nil(by_name["technology/" .. Names.MORE_TECH])
+    assert.is_table(by_name["technology/" .. Names.ORDNANCE_TECH])
+  end)
+
+  it("copy the grenade explosion with its sound and no effect", function()
+    local opts = Stubs.lookalike_opts()
+    opts.explosion.created_effect = { type = "direct" }
+    local blast = Stubs.by_name(Ordnance.lookalikes(opts))["explosion/" .. Names.GRENADE_BLAST]
+    assert.are.equal("explosion", blast.type)
+    assert.is_true(blast.hidden)
+    assert.is_nil(blast.created_effect)
+    assert.are.same({ filename = "boom.ogg" }, blast.sound)
+  end)
+
+  it("make no grenade look-alike without the vanilla explosion", function()
+    local opts = Stubs.lookalike_opts()
+    opts.explosion = nil
+    local by_name = Stubs.by_name(Ordnance.lookalikes(opts))
+    assert.is_nil(by_name["explosion/" .. Names.GRENADE_BLAST])
+    assert.is_table(by_name["explosion/" .. Names.LANDING])
   end)
 end)

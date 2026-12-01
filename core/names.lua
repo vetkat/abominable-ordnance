@@ -11,6 +11,7 @@ return {
   CHAMBER = "ao-loading-chamber",
   LOADING = "ao-loading",
   ORDNANCE_TECH = "ao-ordnance-loading",
+  MORE_TECH = "ao-more-payloads",
   TAMED = "ao-tamed",
   LAUNCHER = "ao-larva-launcher",
   AMMO = "ao-larva-rocket",
@@ -50,4 +51,5 @@ return {
   PUDDLE = "ao-acid-puddle",
   LANDING = "ao-larva-landing",
   PUFF = "ao-poison-puff",
+  GRENADE_BLAST = "ao-grenade-blast",
 }

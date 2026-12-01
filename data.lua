@@ -4,6 +4,7 @@ local Launcher = require("core.launcher")
 local LauncherPrototypes = require("core.prototypes.launcher")
 local Lifecycle = require("core.prototypes.lifecycle")
 local Ordnance = require("core.prototypes.ordnance")
+local Payloads = require("core.payloads")
 local Sounds = require("core.prototypes.sounds")
 local Stasis = require("core.prototypes.stasis")
 
@@ -23,9 +24,27 @@ local function vanilla(kind, name)
   )
 end
 
-local ordnance, husbandry = Ordnance.prototypes({
+-- A payload whose item does not exist is left out. Another mod can
+-- remove a vanilla item of any item type.
+local function item_exists(name)
+  for kind in pairs(defines.prototypes.item) do
+    if (data.raw[kind] or {})[name] then
+      return true
+    end
+  end
+  return false
+end
+
+local technologies = {}
+for _, name in ipairs(Ordnance.VANILLA_TECHS) do
+  technologies[name] = (data.raw.technology or {})[name] ~= nil
+end
+
+local ordnance, husbandry, loaded = Ordnance.prototypes({
   space_travel = space_travel,
   projectile = vanilla("artillery-projectile", "artillery-projectile"),
+  left_out = Payloads.left_out(item_exists),
+  technologies = technologies,
 })
 
 -- Every item that spoils gets an explicit weight, so that a warded item
@@ -70,7 +89,7 @@ local kinds, missing = Stasis.kinds({ space_age = space_age, has = has, pressure
 for _, key in ipairs(missing) do
   log("Abominable Ordnance: no cryo ward, because " .. key .. " is missing")
 end
-data:extend(Stasis.prototypes(sources, kinds))
+data:extend(Stasis.prototypes(sources, kinds, loaded))
 
 data:extend(Sounds.prototypes())
 

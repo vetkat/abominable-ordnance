@@ -16,7 +16,16 @@ function Stubs.ordnance_opts()
       height_from_ground = 1,
       action = { type = "direct", action_delivery = { type = "instant" } },
     },
+    technologies = { ["military-4"] = true, flamethrower = true },
   }
+end
+
+-- The names of the loaded larvae that Ordnance.prototypes builds with
+-- the stub options, in build order.
+function Stubs.loaded()
+  local Ordnance = require("core.prototypes.ordnance")
+  local _, _, loaded = Ordnance.prototypes(Stubs.ordnance_opts())
+  return loaded
 end
 
 -- Stand-ins for the vanilla poison cloud and the big and small acid
