@@ -66,7 +66,13 @@ end
 ```
 
 A plan can also scatter more detonations. The shell puts them in the
-queue, and each one runs as a detonation of its own.
+queue, and each one runs as a detonation of its own. A plan can also
+slow mobile targets, set trees alight and show beams.
+
+The shell sorts each target into one of four classes: creature, plant,
+rock or building. A plant has the `breaths-air` flag and the type `tree`
+or `plant`. A creature has the flag and any other type. A nest is a
+building.
 
 ## The data stage
 
