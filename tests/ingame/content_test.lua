@@ -22,6 +22,17 @@ test("the items, pod, recipes and research exist", function()
   assert(prototypes.technology[Names.TECH], Names.TECH)
 end)
 
+test("the ten loaded larvae exist, one for each species and payload", function()
+  local names = Helpers.loaded_names()
+  for _, species in ipairs(Species.ALL) do
+    for _, payload in ipairs({ "explosive", "grenade", "cluster", "acid", "poison" }) do
+      local name = "ao-" .. species.name .. "-larva-" .. payload
+      assert(prototypes.item[name], name)
+    end
+  end
+  assert(#names == 10, #names .. " loaded names")
+end)
+
 test("a breeding pod makes 2 eggs from 1 egg and 5 chow", function()
   Helpers.arena(game.surfaces[1], { 400, 400 })
   local pod = Helpers.powered_pod(game.surfaces[1], { 400, 400 })

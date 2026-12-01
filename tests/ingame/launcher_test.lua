@@ -176,6 +176,23 @@ test(
   end
 )
 
+local ALL_HURT = {
+  native = true,
+  tamed = true,
+  chest = true,
+  character = true,
+  tree = true,
+  rock = true,
+}
+
+test("a grenade landing hurts every kind of target", function()
+  landing(1340, "ao-larva-projectile-biter-grenade", ALL_HURT)
+end)
+
+test("a cluster landing hurts every kind of target", function()
+  landing(1380, "ao-larva-projectile-biter-cluster", ALL_HURT)
+end)
+
 test("the blast of a rocket without a launcher still follows the payload", function()
   local from, to = { 1100, 780 }, { 1120, 780 }
   Helpers.arena(surface(), to)
