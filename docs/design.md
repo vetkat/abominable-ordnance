@@ -281,8 +281,9 @@ feral nuke-pentapod is still a nuke-pentapod on your side.
 
 ## Feral behaviour and risks
 
-A loaded monster starts on your side: it fights the natives and leaves your
-buildings alone. A loaded
+A loaded monster starts on your side: it fights the natives and does not
+attack your buildings. Its acid trail, its poison aura and its death
+effect still hurt what stands near it. A loaded
 monster goes feral in three ways:
 
 - **Too close.** A player stands inside its feral radius.
@@ -426,7 +427,8 @@ It proves the core loop before adding planets. Ticked items are in the mod.
 - [x] Loading chamber with three payloads: explosive rocket, sulfuric acid,
   poison capsule
 - [x] One generated item for each species × payload larva
-- [x] Death effects for all three payloads, plus the acid trail while alive
+- [x] Death effects for all three payloads, plus the acid trail and the
+  poison aura while alive
 - [x] Larva rockets and the larva launcher. The monster appears where it
   lands.
 - [x] Feral behaviour: monsters attack everything when a player comes too
