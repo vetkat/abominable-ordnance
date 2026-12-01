@@ -24,6 +24,7 @@ local SECTION = {
   ["artillery-flare"] = "entity-name",
   ["ammo-category"] = "ammo-category-name",
   ["item-subgroup"] = "item-subgroup-name",
+  ["item-group"] = "item-group-name",
   shortcut = "shortcut-name",
 }
 
@@ -51,6 +52,13 @@ describe("the locale checks", function()
     assert.are.equal(1, #L.problems("x.cfg", "[a]\njust text\n"))
   end)
 
+  it("list the keys of a localised string", function()
+    assert.are.same(
+      { { "ao-name", "loaded-1" }, { "ao-species", "biter" }, { "ao-payload", "acid" } },
+      L.keys({ "ao-name.loaded-1", { "ao-species.biter" }, "text", { "ao-payload.acid" } })
+    )
+  end)
+
   it("read a value", function()
     assert.are.equal("v", L.value("[a]\nk=v\n", "a", "k"))
     assert.is_nil(L.value("[a]\nk=v\n", "b", "k"))
@@ -71,11 +79,24 @@ describe("locale/en/locale.cfg", function()
     Common.append(all, Stasis.prototypes(all, { Stasis.BASE, Stasis.CRYO }, Stubs.loaded()))
     for _, p in ipairs(all) do
       local section = SECTION[p.type]
-      if section then
+      if p.localised_name then
+        for _, pair in ipairs(L.keys(p.localised_name)) do
+          assert.truthy(L.value(text, pair[1], pair[2]), pair[1] .. "." .. pair[2])
+        end
+        if section then
+          assert.is_nil(L.value(text, section, p.name), "unused " .. section .. "." .. p.name)
+        end
+      elseif section then
         local key = p.type == "technology" and (p.name:gsub("%-%d+$", "")) or p.name
         assert.truthy(L.value(text, section, key), section .. "." .. key)
       end
     end
+  end)
+
+  -- Until a larva carries two payloads, no prototype uses these patterns.
+  it("names the patterns for two payloads", function()
+    assert.truthy(L.value(text, "ao-name", "loaded-2"))
+    assert.truthy(L.value(text, "ao-name", "load-2"))
   end)
 
   it("has no problems", function()

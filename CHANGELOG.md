@@ -20,6 +20,8 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- The loaded larvae, their warded versions and their ward recipes now
+  sit in a tab of their own.
 - The loading recipes no longer show on the player's crafting screen.
   They still show in the loading chamber. Loading by hand was never
   possible.

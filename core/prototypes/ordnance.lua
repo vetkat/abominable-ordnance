@@ -4,6 +4,7 @@
 local Balance = require("core.balance")
 local Common = require("core.prototypes.common")
 local Graphics = require("core.prototypes.graphics")
+local Labels = require("core.prototypes.labels")
 local Names = require("core.names")
 local Payloads = require("core.payloads")
 local Species = require("core.species")
@@ -42,9 +43,42 @@ local function fresh_recipe(name, category, time, ingredients, result)
   )
 end
 
+-- The place of each loadout key for a larva with two slots, counted from
+-- 1. It orders the loaded larvae of a row. A left-out payload leaves a gap
+-- and moves no other place.
+local function places()
+  local out = {}
+  for n, loadout in ipairs(Payloads.loadouts(2)) do
+    out[Payloads.key(loadout)] = n
+  end
+  return out
+end
+
+-- The tab of the loaded larvae: the group, and one row for each species.
+local function tab()
+  local out = {
+    {
+      type = "item-group",
+      name = Names.LOADED_GROUP,
+      order = "z[ao]",
+      icons = Graphics.loaded_larva(Species.ALL[1], Payloads.icons({ "explosive" })),
+    },
+  }
+  for i, species in ipairs(Species.ALL) do
+    out[#out + 1] = {
+      type = "item-subgroup",
+      name = Names.LOADED_ROW .. species.name,
+      group = Names.LOADED_GROUP,
+      order = Common.row_order(i, 0),
+    }
+  end
+  return out
+end
+
 -- A larva rocket: the loaded larva as ammo for the larva launcher. It
--- still spoils into its loaded monster.
-local function rocket(species, loadout)
+-- still spoils into its loaded monster. order is its place in the row of
+-- its species.
+local function rocket(species, loadout, order)
   local p = spoiling(
     Payloads.loaded_name(species, loadout),
     Graphics.loaded_larva(species, Payloads.icons(loadout)),
@@ -53,7 +87,14 @@ local function rocket(species, loadout)
     "loaded-larva"
   )
   p.type = "ammo"
-  p.subgroup = "ammo"
+  p.subgroup = Names.LOADED_ROW .. species.name
+  p.order = order
+  p.localised_name = Labels.loadout("loaded", species.name, loadout, true)
+  -- A larva with several payloads shows the page of the larva with only
+  -- its first payload.
+  if #loadout > 1 then
+    p.factoriopedia_alternative = Payloads.loaded_name(species, { loadout[1] })
+  end
   p.ammo_category = Names.AMMO
   p.ammo_type = {
     target_type = "position",
@@ -80,6 +121,7 @@ local function projectile(species, loadout, looks)
   p.type = "artillery-projectile"
   p.hidden = true
   p.name = Payloads.projectile_name(species, loadout)
+  p.localised_name = Labels.PROJECTILE
   p.reveal_map = false
   p.map_color = p.map_color or { r = 1, g = 0.5, b = 0 }
   p.action = {
@@ -214,11 +256,14 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
   }
   local casing_item, casing_recipe = casing()
   out[#out + 1] = casing_item
+  Common.append(out, tab())
+  local place = places()
   local recipes, loaded = { casing_recipe }, {}
   local by_tech = { [Names.ORDNANCE_TECH] = { casing_recipe }, [Names.MORE_TECH] = {} }
   for _, species in ipairs(Species.ALL) do
     for _, loadout in ipairs(Payloads.present_loadouts(species.slots, left_out)) do
-      out[#out + 1] = rocket(species, loadout)
+      local order = string.format("%03d", place[Payloads.key(loadout)])
+      out[#out + 1] = rocket(species, loadout, order)
       out[#out + 1] = projectile(species, loadout, projectile_looks)
       local ingredients = { { type = "item", name = species.larva, amount = 1 } }
       for _, item in ipairs(Payloads.items(loadout)) do
@@ -235,6 +280,8 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
       -- A player loads a larva in the chamber, so no crafting screen
       -- lists the recipe.
       recipe.hide_from_player_crafting = true
+      recipe.order = order
+      recipe.localised_name = Labels.loadout("load", species.name, loadout, false)
       recipes[#recipes + 1] = recipe
       local group = by_tech[Payloads.tech(loadout)]
       group[#group + 1] = recipe

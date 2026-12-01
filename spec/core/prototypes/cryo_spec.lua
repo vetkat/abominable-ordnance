@@ -34,6 +34,17 @@ local function sources()
   return Stasis.weighted(list, LIFT)
 end
 
+-- The subgroup that a lifecycle item and its recipes sit in: the row of
+-- its species for a loaded larva, the stasis row for the rest.
+local function row(kind, name)
+  for _, record in ipairs(Stubs.loaded()) do
+    if record.name == name then
+      return kind.warded .. "loaded-" .. record.species
+    end
+  end
+  return Stasis.SUBGROUP
+end
+
 local function build(kinds)
   local src = sources()
   return Stubs.by_name(
@@ -153,7 +164,7 @@ describe("the cryo ward", function()
       total = total + 1
     end
     assert.are.equal(base + cryo_only, total)
-    assert.are.equal(127, total)
+    assert.are.equal(131, total)
   end)
 
   it("makes no cryo prototype from the base kind alone", function()
@@ -178,7 +189,7 @@ describe("the cryo ward", function()
       assert.are.equal(source.stack_size, warded.stack_size)
       assert.are.equal(source.weight, warded.weight, name)
       assert.is_false(warded.auto_recycle)
-      assert.are.equal(Stasis.SUBGROUP, warded.subgroup)
+      assert.are.equal(row(Stasis.CRYO, name), warded.subgroup, name)
     end
     assert.are.equal("ao-cryo-warded-biter-egg", Stasis.warded_name(Stasis.CRYO, "ao-biter-egg"))
   end)
@@ -234,7 +245,7 @@ describe("the cryo ward", function()
           assert.is_false(r[flag], recipe .. " " .. flag)
         end
         assert.are.equal(0, r.maximum_productivity)
-        assert.are.equal(Stasis.SUBGROUP, r.subgroup)
+        assert.are.equal(row(Stasis.CRYO, name), r.subgroup, recipe)
         assert.is_false(r.enabled)
         for _, result in ipairs(r.results) do
           assert.is_nil(result.always_fresh)

@@ -793,3 +793,48 @@ describe("the gland payload prototypes", function()
     assert.is_table(by_name["explosion/" .. Names.LANDING])
   end)
 end)
+
+describe("the tab of the loaded larvae", function()
+  local protos = Ordnance.prototypes(Stubs.ordnance_opts())
+  local by_name = Stubs.by_name(protos)
+
+  it("build the group and one row for each species", function()
+    local group = by_name["item-group/" .. Names.LOADED_GROUP]
+    assert.are.equal("z[ao]", group.order)
+    assert.is_table(group.icons)
+    local biter = by_name["item-subgroup/ao-loaded-biter"]
+    local spitter = by_name["item-subgroup/ao-loaded-spitter"]
+    assert.are.equal(Names.LOADED_GROUP, biter.group)
+    assert.are.equal("01-0", biter.order)
+    assert.are.equal("02-0", spitter.order)
+  end)
+
+  it("put each loaded larva in the row of its species, in loadout order", function()
+    local explosive = by_name["ammo/ao-biter-larva-explosive"]
+    local tesla = by_name["ammo/ao-biter-larva-tesla"]
+    assert.are.equal("ao-loaded-biter", explosive.subgroup)
+    assert.are.equal("001", explosive.order)
+    assert.are.equal("008", tesla.order)
+    assert.are.equal("008", by_name["recipe/ao-load-biter-tesla"].order)
+    assert.are.equal("ao-loaded-spitter", by_name["ammo/ao-spitter-larva-acid"].subgroup)
+  end)
+
+  it("build the names of a larva, its recipe and its projectile", function()
+    assert.are.same(
+      { "ao-name.loaded-1", { "ao-species-capital.biter" }, { "ao-payload.acid" } },
+      by_name["ammo/ao-biter-larva-acid"].localised_name
+    )
+    assert.are.same(
+      { "ao-name.load-1", { "ao-species.biter" }, { "ao-payload.acid" } },
+      by_name["recipe/ao-load-biter-acid"].localised_name
+    )
+    assert.are.same(
+      { "ao-name.projectile" },
+      by_name["artillery-projectile/ao-larva-projectile-biter-acid"].localised_name
+    )
+  end)
+
+  it("give a larva with one payload a page of its own", function()
+    assert.is_nil(by_name["ammo/ao-biter-larva-acid"].factoriopedia_alternative)
+  end)
+end)

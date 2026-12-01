@@ -173,3 +173,16 @@ test("the mod's buildings stay off Aquilo and space platforms", function()
     assert(pressure < 400, "Aquilo has pressure " .. pressure)
   end
 end)
+
+test("the loaded larvae sit in the mod's own tab", function()
+  local item = prototypes.item["ao-biter-larva-acid"]
+  assert(item.group.name == Names.LOADED_GROUP, "group " .. item.group.name)
+  assert(item.subgroup.name == "ao-loaded-biter", "subgroup " .. item.subgroup.name)
+  local warded = prototypes.item["ao-warded-biter-larva-acid"]
+  assert(warded.subgroup.name == "ao-warded-loaded-biter", "warded " .. warded.subgroup.name)
+end)
+
+test("a warded loaded larva shows the page of its larva", function()
+  local alternative = prototypes.item["ao-warded-biter-larva-acid"].factoriopedia_alternative
+  assert(alternative and alternative.name == "ao-biter-larva-acid", "alternative")
+end)
