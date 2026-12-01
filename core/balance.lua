@@ -51,8 +51,8 @@ return {
   ordnance_research = { count = 250, time = 30 },
   more_payloads_research = { count = 500, time = 30 },
   acid_spread = 1.5,
-  -- The trail pass runs every live effect (acid trail, poison aura), not
-  -- only acid. The name stays for old saves.
+  -- The trail pass runs every live effect, not only acid. The name
+  -- stays for old saves.
   acid_trail_ticks = 60,
   trail_batch = 5,
   casing = { stack = 50, time = 5, steel = 2, explosives = 1, circuit = 1 },
@@ -83,6 +83,20 @@ return {
     -- The poison aura: one hit a second around a live poison monster.
     -- max_targets caps the entities that one hit finds.
     aura = { damage = 3, radius = 3, max_targets = 8 },
+    -- The slowdown capsule slows every mobile target in its radius once.
+    -- The aura slows the targets around a live slowdown monster.
+    slowdown = { radius = 9, max_targets = 50 },
+    slow_aura = { radius = 4, max_targets = 8 },
+    -- Flame: one hit for the burst, set trees alight, and a hazard.
+    flame = { damage = 15, radius = 3, ticks = 600, trees = 10 },
+    fire_trail = { damage = 8, radius = 1 },
+    -- Tesla: one arc at each creature near the death spot.
+    tesla = { damage = 120, radius = 8, max_targets = 10 },
+    arc = { damage = 12, radius = 3, max_targets = 3 },
+    -- How long a beam that shows an arc stays, in ticks.
+    beam_ticks = 20,
+    -- The sticker that a slowdown puts on a target.
+    slow_sticker = { ticks = 1800, movement = 0.25, vehicle_speed = 0.25 },
     hazard_interval = 30,
     hazard_hits = 10,
     hazard_targets = 200,

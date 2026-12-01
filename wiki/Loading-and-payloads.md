@@ -19,35 +19,52 @@ happens then.
 ## The payloads
 
 The Ordnance loading research gives the explosive, acid and poison
-loads. The MOAR PAYLOADS research gives the grenade and the cluster
-load. It needs Ordnance loading, Military 4 and Flamethrower. It costs
-500 units of 30 seconds, with automation, logistic, military, chemical
-and utility science packs.
+loads. The MOAR PAYLOADS research gives the grenade, cluster, slowdown
+and flame loads, and with Space Age the tesla load. It needs Ordnance
+loading, Military 4 and Flamethrower. It costs 500 units of 30 seconds,
+with automation, logistic, military, chemical and utility science packs.
 
 | Payload | Loaded with | Hurts | When the monster dies | While it lives |
 | --- | --- | --- | --- | --- |
 | Explosive | Explosive rocket | Everything, rocks included | One blast of 150 explosion damage within 4 tiles | Nothing |
-| Acid | Sulfuric acid barrel | Everything except rocks | Acid pools for 15 s: 10 acid damage every 0.5 s within 3 tiles. They slow the units and characters they hit | A trail: 5 acid damage within 1 tile, once a second |
+| Acid | Sulfuric acid barrel | Everything except rocks | Acid pools for 15 s: 10 acid damage every 0.5 s within 3 tiles. They slow the mobile targets they hit: units, characters, cars, tanks, spidertrons and pentapods | A trail: 5 acid damage within 1 tile, once a second |
 | Grenade | Grenade | Everything, rocks included | One blast of 60 explosion damage within 6.5 tiles | Nothing |
 | Cluster | Cluster grenade | Everything, rocks included | Seven blasts of 35 explosion damage within 6.5 tiles each: one where it dies and six on a ring of 4 tiles around it | Nothing |
-| Poison | Poison capsule | Living things only: units, characters, trees and more. Not nests or worms | A poison cloud for 20 s: 8 poison damage every 0.5 s within 11 tiles | An aura: 3 poison damage within 3 tiles, once a second, to at most 8 targets |
+| Poison | Poison capsule | Creatures and plants only: units, characters, trees and more. Not nests or worms | A poison cloud for 20 s: 8 poison damage every 0.5 s within 11 tiles | An aura: 3 poison damage within 3 tiles, once a second, to at most 8 targets |
+| Slowdown | Slowdown capsule | Nothing. It deals no damage | A slowing burst: it slows up to 50 mobile targets within 9 tiles | A puff: it slows up to 8 mobile targets within 4 tiles, once a second |
+| Flame | Flamethrower ammo | Everything except rocks | A patch of fire for 10 s: 15 fire damage every 0.5 s within 3 tiles. Up to 10 trees in it catch fire | A fire trail: 8 fire damage within 1 tile, once a second |
+| Tesla (Space Age) | Tesla ammo | Creatures only. Not trees, buildings or nests | Arcs that hit up to 10 creatures within 8 tiles for 120 electric damage each | Arcs at up to 3 creatures within 3 tiles: 12 electric damage each, once a second |
 
 A payload hurts your side too. An explosive, grenade or cluster death
-next to your wall damages the wall. The acid trail and the poison aura
-spare only the other tamed monsters: the trail hurts your buildings, and
-the aura hurts your character.
+next to your wall damages the wall. What a monster does while it lives
+(trail, aura, puff, fire trail and arcs) spares the other tamed monsters
+and reaches natives, feral monsters and you. The acid and fire trails
+hurt your buildings, and the aura and the arcs hurt your character. A
+death effect and a landing spare nobody.
 
-The ward recipes of the grenade and cluster larvae come with the Stasis
+A nest counts as a building. Poison and tesla do not hurt it.
+
+A slowdown works on biters, spitters, characters, cars, tanks,
+spidertrons and pentapods. It does not work on trains, worms or
+buildings. The slowdown payload's slow lasts 30 seconds and cuts
+movement to a quarter.
+
+Fire hurts creatures, trees, plants and buildings, and not rocks. A
+flame death sets up to 10 trees alight with real fire. That fire can
+spread into a forest fire. A flame landing sets no tree alight.
+
+The ward recipes of the larvae of MOAR PAYLOADS come with the Stasis
 ward and Cryo ward researches, as for the other larvae.
 
-With very many acid or poison monsters, each one's trail or aura hits
-less often.
+With very many monsters that act while they live, each one hits less
+often.
 
 ## When a rocket lands
 
 A larva rocket lands with a blast of 35 damage within 3.5 tiles. The
 blast has its payload's damage type and hurts what that payload hurts,
-your own things included. Then the monster bursts out at the nearest
+your own things included. A slowdown landing deals no damage and slows
+within the same radius. Then the monster bursts out at the nearest
 free spot within 8 tiles. With no free spot, for example in water, the
 payload goes off at once.
 

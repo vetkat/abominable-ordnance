@@ -29,8 +29,9 @@ rocks: the natives, you, and your tamed monsters. It hunts the nearest
 enemy within 64 tiles. If an attack fails, it wanders for about 50
 seconds and then hunts again.
 
-Its payload still goes off when it dies, and its acid trail or poison
-aura now hurts your tamed monsters too. Spawners that feral monsters
+Its payload still goes off when it dies, and its live effects (trail,
+aura, fire trail or arcs) now hurt your tamed monsters too. Its slowdown
+aura slows them. Spawners that feral monsters
 destroy drop no eggs.
 
 Keep your distance from your own monsters, and fire them where the

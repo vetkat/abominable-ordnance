@@ -24,8 +24,8 @@ With Space Age on:
 - If another mod removes the vanilla poison cloud or the acid puddles,
   the game still loads. The clouds and pools then show less or nothing,
   but they still deal their damage.
-- If another mod removes the explosion, poison or acid damage type,
-  that payload deals no damage.
+- If another mod removes the explosion, poison, acid, fire or electric
+  damage type, that payload deals no damage.
 - Artillery from another mod with its own ammo category does not answer
   the vanilla artillery remote.
 - If your force has friendly fire off, the natives deal the payload hits

@@ -133,6 +133,16 @@ end
 -- count for it. With no launcher, the neutral force deals it.
 local function blast(surface, position, launcher, payload)
   local live = launcher and launcher.valid and launcher or nil
+  if Payloads.slows(payload.name) then
+    -- A slowdown deals no damage, so Damage.hit would do nothing.
+    Damage.slow({
+      surface = surface,
+      position = position,
+      radius = Balance.blast.radius,
+      force = live and live.force.name or "neutral",
+    })
+    return
+  end
   Damage.hit({
     surface = surface,
     position = position,
@@ -283,10 +293,10 @@ script.on_event(defines.events.on_object_destroyed, function(event)
   end
 end)
 
--- The trail pass runs every live effect: the acid trail and the poison
--- aura. storage.trails keeps its old name for saves. An acid monster
--- leaves a small acid puddle where it walks, and a poison monster a
--- puff. One hit damages what stands around it. Each tick visits at
+-- The trail pass runs every live effect. storage.trails keeps its old
+-- name for saves. An acid monster leaves a small acid puddle where it
+-- walks, and a poison monster a puff. One hit damages what stands
+-- around it. Each tick visits at
 -- most Balance.trail_batch monsters, and a new pass starts at most once
 -- per Balance.acid_trail_ticks.
 local function trail_tick(tick)
@@ -364,5 +374,6 @@ if script.active_mods["factorio-test"] then
     "tests/ingame/feral_test",
     "tests/ingame/damage_test",
     "tests/ingame/blast_test",
+    "tests/ingame/gland_test",
   })
 end

@@ -271,19 +271,23 @@ end)
 
 test("every payload effect entity exists", function()
   for _, payload in ipairs(Payloads.ALL) do
-    if payload.death.entity then
-      assert(prototypes.entity[payload.death.entity], payload.death.entity)
-    end
-    if payload.live then
-      assert(prototypes.entity[payload.live.lookalike], payload.live.lookalike)
-    end
-    if payload.sticker then
-      assert(prototypes.entity[payload.sticker], payload.sticker)
+    -- A payload whose item is missing has no larva and no look-alike.
+    if prototypes.item[Payloads.loaded_name(BITER, payload)] then
+      if payload.death.entity then
+        assert(prototypes.entity[payload.death.entity], payload.death.entity)
+      end
+      if payload.live and payload.live.lookalike then
+        assert(prototypes.entity[payload.live.lookalike], payload.live.lookalike)
+      end
+      if payload.sticker then
+        assert(prototypes.entity[payload.sticker], payload.sticker)
+      end
     end
   end
   for _, effect in ipairs(Payloads.EFFECTS) do
     assert(prototypes.entity[effect.death.entity], effect.death.entity)
   end
+  assert(prototypes.entity[Names.SLOW_STICKER], Names.SLOW_STICKER)
 end)
 
 test("a configuration change unlocks new recipes of a finished research", function()

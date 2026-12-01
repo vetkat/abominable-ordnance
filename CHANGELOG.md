@@ -8,13 +8,23 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Grenade and cluster grenade payloads, with the research MOAR PAYLOADS.
+- Grenade and cluster grenade payloads. The research MOAR PAYLOADS
+  unlocks them and the three payloads below.
+- Slowdown capsule and flamethrower ammo payloads, and with Space Age
+  tesla ammo payloads. A slowdown monster slows
+  mobile targets near it while it lives and in a wide burst when it
+  dies. It deals no damage. A flame monster leaves a fire trail while it
+  lives. When it dies, a patch of fire burns and sets trees alight, and
+  the fire can spread. A tesla monster arcs at nearby creatures while it
+  lives, and hits more creatures when it dies.
 
 ### Changed
 
 - The loading recipes no longer show on the player's crafting screen.
   They still show in the loading chamber. Loading by hand was never
   possible.
+- Acid pools now also slow cars, tanks, spidertrons and pentapods. They
+  slowed only biters, spitters and characters before.
 
 ## [1.0.2] - 2026-12-01
 

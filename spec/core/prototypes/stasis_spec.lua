@@ -65,9 +65,9 @@ local PACK_FLAGS = {
 }
 
 describe("the stasis ward", function()
-  it("lists the 14 lifecycle items", function()
+  it("lists the 20 lifecycle items", function()
     local names = Stasis.lifecycle_names(Stubs.loaded())
-    assert.are.equal(14, #names)
+    assert.are.equal(20, #names)
     assert.are.equal("ao-biter-egg", names[1])
     assert.are.equal("ao-biter-larva", names[2])
   end)
@@ -92,7 +92,7 @@ describe("the stasis ward", function()
         warded = warded + 1
       end
     end
-    assert.are.equal(14, warded)
+    assert.are.equal(20, warded)
   end)
 
   it(
@@ -259,7 +259,7 @@ describe("the stasis ward", function()
     assert.are.same({ "ao-ordnance-loading" }, tech.prerequisites)
     assert.are.equal(Balance.stasis.research.count, tech.unit.count)
     assert.are.equal(Balance.stasis.research.time, tech.unit.time)
-    assert.are.equal(29, #tech.effects)
+    assert.are.equal(41, #tech.effects)
     assert.are.same({ type = "unlock-recipe", recipe = Names.WARD }, tech.effects[1])
   end)
 
@@ -300,9 +300,9 @@ describe("the stasis ward", function()
     assert.are.same({}, k.needs)
   end)
 
-  it("builds 46 prototypes for the base kind alone, and no cryo prototype", function()
+  it("builds 64 prototypes for the base kind alone, and no cryo prototype", function()
     local out = Stasis.prototypes(sources(), { Stasis.BASE }, Stubs.loaded())
-    assert.are.equal(46, #out)
+    assert.are.equal(64, #out)
     for _, p in ipairs(out) do
       assert.is_nil(p.name:find("cryo", 1, true), p.name)
     end
