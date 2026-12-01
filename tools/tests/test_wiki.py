@@ -3,6 +3,7 @@ publish it from a release tag only."""
 import os
 import pathlib
 import re
+import shutil
 import subprocess
 
 import yaml
@@ -17,6 +18,8 @@ GIT_ENV = {
     **{k: v for k, v in os.environ.items() if not k.startswith("GIT_")},
     "GIT_AUTHOR_NAME": "test", "GIT_AUTHOR_EMAIL": "test@example.invalid",
     "GIT_COMMITTER_NAME": "test", "GIT_COMMITTER_EMAIL": "test@example.invalid",
+    # The developer's own git settings stay out too.
+    "GIT_CONFIG_GLOBAL": os.devnull,
 }
 
 
@@ -186,3 +189,86 @@ def test_a_release_publishes_the_wiki_after_the_github_release():
     assert wiki["needs"] == ["release", "publish"]
     assert wiki["uses"] == "./.github/workflows/wiki.yml"
     assert wiki["permissions"] == {"contents": "write"}
+
+
+SSH_LIMITS = "-o ConnectTimeout=30 -o ServerAliveInterval=10 -o ServerAliveCountMax=3"
+# The fake ssh logs its arguments and runs the command for the other
+# side here, so a clone and a push over an ssh URL work without a network.
+# git asks a program that is not named ssh for its settings with -G, to
+# learn if it is OpenSSH. The fake says yes and does not log that.
+FAKE_SSH = """#!/bin/sh
+for arg; do [ "$arg" = -G ] && exit 0; done
+echo "$0 $*" >> "{log}"
+for last; do :; done
+eval "$last"
+"""
+
+
+def fake_ssh(tmp_path, name="ssh"):
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir(exist_ok=True)
+    log = tmp_path / "ssh.log"
+    ssh = bin_dir / name
+    ssh.write_text(FAKE_SSH.format(log=log), encoding="utf-8")
+    ssh.chmod(0o755)
+    return {**GIT_ENV, "PATH": f"{bin_dir}:{os.environ['PATH']}"}, log, ssh
+
+
+def run_over_ssh(tmp_path, bare, env):
+    src = source(tmp_path, {"Home.md": "new"})
+    return subprocess.run(["bash", str(SCRIPT), f"git@example.invalid:{bare}", str(src)],
+                          env=env, cwd=tmp_path, capture_output=True, text=True, timeout=60)
+
+
+def test_ssh_gets_its_limits_for_the_clone_and_for_the_push(tmp_path):
+    # A push once waited on its ssh connection for minutes and printed
+    # nothing.
+    bare = wiki_repo(tmp_path, {"Home.md": "old"})
+    env, log, _ = fake_ssh(tmp_path)
+    done = run_over_ssh(tmp_path, bare, env)
+    assert done.returncode == 0, done.stderr
+    assert published(tmp_path, bare) == {"Home.md": "new"}
+    calls = log.read_text(encoding="utf-8").splitlines()
+    assert ["git-upload-pack" in c for c in calls] == [True, False]
+    assert ["git-receive-pack" in c for c in calls] == [False, True]
+    assert all(SSH_LIMITS in c for c in calls)
+
+
+def test_the_limits_go_on_the_ssh_command_from_the_git_settings(tmp_path):
+    bare = wiki_repo(tmp_path, {"Home.md": "old"})
+    env, log, ssh = fake_ssh(tmp_path, name="my-ssh")
+    settings = tmp_path / "gitconfig"
+    settings.write_text(f"[core]\n\tsshCommand = {ssh} -4\n", encoding="utf-8")
+    done = run_over_ssh(tmp_path, bare, {**env, "GIT_CONFIG_GLOBAL": str(settings)})
+    assert done.returncode == 0, done.stderr
+    calls = log.read_text(encoding="utf-8").splitlines()
+    assert len(calls) == 2 and all(f"{ssh} -4 {SSH_LIMITS}" in c for c in calls)
+
+
+def test_a_program_in_GIT_SSH_keeps_its_own_arguments(tmp_path):
+    bare = wiki_repo(tmp_path, {"Home.md": "old"})
+    env, log, ssh = fake_ssh(tmp_path, name="wrapper")
+    done = run_over_ssh(tmp_path, bare, {**env, "GIT_SSH": str(ssh)})
+    assert done.returncode == 0, done.stderr
+    calls = log.read_text(encoding="utf-8").splitlines()
+    assert len(calls) == 2 and not any("ConnectTimeout" in c for c in calls)
+
+
+def test_a_slow_https_transfer_has_a_limit_at_the_clone_and_at_the_push(tmp_path):
+    bare = wiki_repo(tmp_path, {"Home.md": "old"})
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    log = tmp_path / "git.log"
+    real = shutil.which("git")
+    (bin_dir / "git").write_text(
+        f'#!/bin/sh\necho "$*" >> "{log}"\nexec "{real}" "$@"\n', encoding="utf-8")
+    (bin_dir / "git").chmod(0o755)
+    env = {**GIT_ENV, "PATH": f"{bin_dir}:{os.environ['PATH']}"}
+    done = subprocess.run(["bash", str(SCRIPT), str(bare), str(source(tmp_path, {"Home.md": "new"}))],
+                          env=env, capture_output=True, text=True)
+    assert done.returncode == 0, done.stderr
+    limits = "-c http.lowSpeedLimit=1000 -c http.lowSpeedTime=30 "
+    calls = log.read_text(encoding="utf-8").splitlines()
+    assert [c for c in calls if " clone " in f" {c} " or c.endswith("push -q")] == [
+        c for c in calls if c.startswith(limits)]
+    assert len([c for c in calls if c.startswith(limits)]) == 2
