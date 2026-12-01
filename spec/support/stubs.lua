@@ -93,6 +93,7 @@ function Stubs.lookalike_opts()
       maximum_spread_count = 100,
       emissions_per_second = { pollution = 0.005 },
       initial_lifetime = 120,
+      burnt_patch_lifetime = 1800,
     },
     slow_burst = {
       type = "explosion",

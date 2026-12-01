@@ -207,12 +207,13 @@ test("a flame landing burns all but a rock and sets no tree alight", function()
     rock = false,
   }, function(to)
     local fires = surface().find_entities_filtered({
-      name = Names.TREE_FIRE,
+      name = { Names.TREE_FIRE, Names.FLAME_TRAIL },
       position = to,
       radius = 6,
     })
-    local count = #fires
+    local count = 0
     for _, blaze in pairs(fires) do
+      count = count + (blaze.name == Names.TREE_FIRE and 1 or 0)
       blaze.destroy()
     end
     assert(count == 0, count .. " tree fires at the landing")
@@ -253,7 +254,7 @@ test("a slowdown landing slows and takes no health", function()
     settle_blast(to, { native = native, car = car }, nil)
     error(err)
   end
-  once_landed(to, 1, 300, function(hatched)
+  local landed_ok, landed_err = pcall(once_landed, to, 1, 300, function(hatched)
     Damage.live = live
     local stickers = {
       native = native.valid and #(native.stickers or {}) or -1,
@@ -270,6 +271,10 @@ test("a slowdown landing slows and takes no health", function()
     assert(whole.native, "the native lost health")
     assert(whole.car, "the car lost health")
   end)
+  if not landed_ok then
+    Damage.live = live
+    error(landed_err)
+  end
 end)
 
 test("the blast of a rocket without a launcher still follows the payload", function()

@@ -21,8 +21,8 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   possible.
 - The target class of living things is now two classes, creatures and
   plants. No payload hurts anything new.
-- Acid pools now slow cars, tanks and spiders too. They slowed only
-  units and characters before.
+- Acid pools now slow cars, tanks, spider vehicles and pentapods too.
+  They slowed only units and characters before.
 
 ## [1.0.2] - 2026-12-01
 

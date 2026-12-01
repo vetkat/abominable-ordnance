@@ -210,7 +210,7 @@ test("a flame death burns with no tree fire prototype", function()
   assert(counts.flame == 0, counts.flame .. " flames")
 end)
 
-test("a fire trail does not spread to more trails or to trees", function()
+test("a fire trail does not spread", function()
   local spot = { 4400.5, 8000.5 }
   Helpers.arena(surface(), spot)
   local biter, entry = loaded(spot, "flame")
@@ -231,11 +231,30 @@ test("a fire trail does not spread to more trails or to trees", function()
     local fires = count_named(Names.TREE_FIRE, spot, 5)
     put_out(spot)
     Helpers.destroy_all(trees)
-    -- A fire that a script makes does not age in the test world, so the
-    -- trail made by the one live step is still there. A spread would add more.
-    assert(trail == 1, trail .. " trails")
+    assert(trail == 0, trail .. " trails")
     assert(fires == 0, fires .. " tree fires")
   end)
+end)
+
+test("a flame burst is gone when its hazard ends", function()
+  local spot = { 5500.5, 8000.5 }
+  Helpers.arena(surface(), spot)
+  local ok, err = pcall(surface().create_entity, { name = Names.FLAME, position = at(spot) })
+  if not ok then
+    error(err)
+  end
+  local function wait(left)
+    if left > 0 then
+      after_ticks(150, function()
+        wait(left - 150)
+      end)
+      return
+    end
+    local count = count_named(Names.FLAME, spot, 3)
+    put_out(spot)
+    assert(count == 0, count .. " flames after 750 ticks")
+  end
+  wait(750)
 end)
 
 test("a fire trail hurts a native and spares its pack", function()
@@ -261,10 +280,15 @@ test("a slowdown death slows mobile targets and takes no health", function()
   local car =
     surface().create_entity({ name = "car", position = { spot[1] - 3, spot[2] }, force = "player" })
   local pack = still("big-biter", { spot[1], spot[2] + 2 }, Names.TAMED)
+  local spider = surface().create_entity({
+    name = "spidertron",
+    position = { spot[1] + 3, spot[2] + 3 },
+    force = "player",
+  })
   local ok, bursts = pcall(detonate, spot, "slowdown", function(s)
     return count_named(Names.SLOW_BURST, s, 1)
   end)
-  local things = { native, car, pack }
+  local things = { native, car, pack, spider }
   local stickers, full = {}, {}
   for i, entity in ipairs(things) do
     stickers[i], full[i] = stickers_of(entity), whole(entity)
@@ -272,11 +296,42 @@ test("a slowdown death slows mobile targets and takes no health", function()
   destroy_named(Names.SLOW_BURST, spot, 6)
   Helpers.destroy_all(things)
   assert(ok, bursts)
-  for i, name in ipairs({ "native", "car", "tamed biter" }) do
+  for i, name in ipairs({ "native", "car", "tamed biter", "spidertron" }) do
     assert(stickers[i] == 1, stickers[i] .. " stickers on the " .. name)
     assert(full[i], "the " .. name .. " lost health")
   end
   assert(bursts == 1, bursts .. " bursts")
+end)
+
+tags("space-age")
+test("a slowdown death slows a pentapod", function()
+  local spot = { 5600.5, 8000.5 }
+  Helpers.arena(surface(), spot)
+  local pentapod = still("small-strafer-pentapod", { spot[1] + 2, spot[2] }, "enemy")
+  local ok, err = pcall(detonate, spot, "slowdown")
+  local count = stickers_of(pentapod)
+  destroy_named(Names.SLOW_BURST, spot, 6)
+  Helpers.destroy_all({ pentapod })
+  assert(ok, err)
+  assert(count == 1, count .. " stickers on the pentapod")
+end)
+
+test("a slowdown death with no sticker prototype raises no error", function()
+  local spot = { 5700.5, 8000.5 }
+  Helpers.arena(surface(), spot)
+  local native = still("big-biter", { spot[1] + 2, spot[2] }, "enemy")
+  local exists = Damage.entity_exists
+  ---@diagnostic disable-next-line: duplicate-set-field
+  Damage.entity_exists = function(name)
+    return name ~= Names.SLOW_STICKER and exists(name)
+  end
+  local ok, err = pcall(detonate, spot, "slowdown")
+  Damage.entity_exists = exists
+  local count = stickers_of(native)
+  destroy_named(Names.SLOW_BURST, spot, 6)
+  Helpers.destroy_all({ native })
+  assert(ok, err)
+  assert(count == 0, count .. " stickers on the native")
 end)
 
 test("a slowdown death spares what cannot move", function()

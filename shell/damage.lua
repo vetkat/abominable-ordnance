@@ -204,7 +204,7 @@ end
 -- does nothing when the sticker prototype is missing or not a sticker.
 -- A second sticker replaces the first, so it never looks for one.
 function Damage.slow(opts)
-  local proto = prototypes.entity[Names.SLOW_STICKER]
+  local proto = Damage.entity_exists(Names.SLOW_STICKER) and prototypes.entity[Names.SLOW_STICKER]
   if not (proto and proto.type == "sticker") then
     return 0
   end
@@ -234,9 +234,6 @@ end
 -- Shows a beam from the source entity, or from the position, to a
 -- target. It shows none when the prototype is missing.
 local function show_beam(surface, beam, target)
-  if not Damage.entity_exists(beam.name) then
-    return
-  end
   local source = beam.source and beam.source.valid and beam.source or nil
   surface.create_entity({
     name = beam.name,
@@ -271,6 +268,8 @@ function Damage.hit(hit)
     return {}, 0
   end
   local survivors, dealt = {}, 0
+  -- A beam whose prototype is missing shows nothing.
+  local beam = hit.beam and Damage.entity_exists(hit.beam.name) and hit.beam or nil
   -- The attacker for each target force, read once per hit.
   local attackers = {}
   local targets =
@@ -279,8 +278,8 @@ function Damage.hit(hit)
     if target.valid and target ~= hit.skip then
       local attacker = attacker_of(attackers, hit.force, target)
       local cause = hit.cause and hit.cause.valid and attacker == hit.force and hit.cause or nil
-      if hit.beam then
-        show_beam(hit.surface, hit.beam, target)
+      if beam then
+        show_beam(hit.surface, beam, target)
       end
       target.damage(hit.damage, attacker, kind, nil, cause)
       dealt = dealt + 1
@@ -503,8 +502,9 @@ function Damage.run_hazards(tick)
 end
 
 -- One step of a monster's live effect: its look-alike at the monster
--- and one hit, slow or arc around it. The hit spares the monster's whole force, read
--- from the unit, so a pack never hurts itself while it lives.
+-- and one hit, slow or arc around it. The hit spares the monster's
+-- whole force, read from the unit, so a pack never hurts itself while
+-- it lives.
 -- The hit applies even when another mod removed the look-alike's
 -- vanilla source.
 function Damage.live(entry, force)

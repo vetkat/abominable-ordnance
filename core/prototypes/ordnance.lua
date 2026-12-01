@@ -401,6 +401,9 @@ local function puddle(vanilla, name, lifetime, damage_exists)
   p.spawn_entity = nil
   p.emissions_per_second = nil
   p.maximum_spread_count = 0
+  -- A fire lives its lifetime plus its burnt patch lifetime, 1800 ticks
+  -- by default. The look-alike must end with its own lifetime.
+  p.burnt_patch_lifetime = 0
   if lifetime then
     p.initial_lifetime = lifetime
     p.maximum_lifetime = lifetime

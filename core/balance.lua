@@ -93,9 +93,9 @@ return {
     -- Tesla: one arc at each creature near the death spot.
     tesla = { damage = 120, radius = 8, max_targets = 10 },
     arc = { damage = 12, radius = 3, max_targets = 3 },
-    -- The sticker that a slowdown puts on a target.
     -- How long a beam that shows an arc stays, in ticks.
     beam_ticks = 20,
+    -- The sticker that a slowdown puts on a target.
     slow_sticker = { ticks = 1800, movement = 0.25, vehicle_speed = 0.25 },
     hazard_interval = 30,
     hazard_hits = 10,

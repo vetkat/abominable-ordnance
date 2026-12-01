@@ -737,6 +737,8 @@ describe("the gland payload prototypes", function()
       assert.are.equal(0, flame.maximum_spread_count)
       assert.is_nil(flame.emissions_per_second)
       assert.are.equal(ticks, flame.initial_lifetime)
+      -- A fire lives its lifetime plus its burnt patch lifetime.
+      assert.are.equal(0, flame.burnt_patch_lifetime)
       assert.is_true(flame.hidden)
     end
     local trail = by_name["fire/" .. Names.FLAME_TRAIL]
