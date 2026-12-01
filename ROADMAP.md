@@ -80,8 +80,8 @@ Loaded monsters stay plain vanilla units until version 3.
   hybrids ([design][crossbreeding])
 - [ ] Facehuggers on enemies
   ([design][facehuggers])
-- [ ] Graphics for the new buildings, items and technologies of design
-  version 2
+- [ ] Graphics and sounds for the new buildings, items and technologies
+  of design version 2
 
 ## 3.0.0: design version 3
 
@@ -92,11 +92,11 @@ Loaded monsters stay plain vanilla units until version 3.
   ([design][feral-behaviour-and-risks])
 - [ ] Facehuggers on players ([design][facehuggers])
 - [ ] PvP setting for multiplayer ([design][concept])
-- [ ] Custom graphics for every building, item and monster that does not
-  have them yet, loaded monsters included, with tooling to make the
-  sprites. The scripts in `art/` get tests then.
+- [ ] Custom graphics and sounds for every building, item and monster
+  that does not have them yet, loaded monsters included, with tooling
+  to make the sprites. The scripts in `art/` get tests then.
 
-Each major release ships with graphics for its new content. We make
+Each major release ships with graphics and sounds for its new content. We make
 them just before the release. Art from other mods is fine, edited or
 not, when its licence allows it. `THIRD_PARTY.md` credits it.
 
