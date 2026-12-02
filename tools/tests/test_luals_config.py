@@ -62,3 +62,12 @@ def test_main_refuses_a_missing_file(tmp_path, capsys):
     assert luals_config.main([str(source), str(tmp_path / "out.json")]) == 1
     assert str(source) in capsys.readouterr().err
 
+
+
+def test_main_refuses_a_target_it_cannot_write(tmp_path, capsys):
+    source = tmp_path / ".luarc.json"
+    source.write_text("{}", encoding="utf-8")
+    (tmp_path / "build").write_text("a file, not a folder", encoding="utf-8")
+    target = tmp_path / "build" / "luarc.check.json"
+    assert luals_config.main([str(source), str(target)]) == 1
+    assert str(target) in capsys.readouterr().err

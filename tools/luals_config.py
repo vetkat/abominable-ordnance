@@ -45,8 +45,12 @@ def main(argv: list[str]) -> int:
     if found:
         print(f"{source}: {found}", file=sys.stderr)
         return 1
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(check_config(config), indent=2) + "\n", encoding="utf-8")
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(check_config(config), indent=2) + "\n", encoding="utf-8")
+    except OSError as error:
+        print(f"{target}: {error}", file=sys.stderr)
+        return 1
     return 0
 
 

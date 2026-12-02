@@ -158,6 +158,15 @@ def test_luals_skips_a_problem_in_a_spec(tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
 
 
+@pytest.mark.gates
+def test_luals_still_fails_on_the_mod_next_to_a_bad_spec(tmp_path):
+    result = luals_check(tmp_path, {"control.lua": BAD_EVENT,
+                                    "spec/bad_spec.lua": BAD_EVENT})
+    assert result.returncode == 1
+    output = result.stdout + result.stderr
+    assert "control.lua" in output and "bad_spec.lua" not in output
+
+
 def test_make_lua_checks_with_the_gate_settings():
     planned = subprocess.run(["make", "-n", "lua"], cwd=ROOT, env=NO_GIT_ENV,
                              capture_output=True, text=True, check=True).stdout.splitlines()

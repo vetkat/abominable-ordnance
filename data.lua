@@ -15,7 +15,8 @@ local space_travel = feature_flags["space_travel"] == true
 
 local Common = require("core.prototypes.common")
 
--- The one place that reads data.raw with a key that the code builds.
+-- The one place that reads data.raw with a prototype type that the code
+-- builds.
 ---@return table?
 local function raw(kind, name)
   return (data.raw[kind] or {})[name]

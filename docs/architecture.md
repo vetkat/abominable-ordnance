@@ -196,8 +196,9 @@ it knows. Give the shell code types:
   An inline handler needs no annotation.
 - A prototype table for `data:extend` gets `---@type <Prototype class>`,
   for example `---@type ItemPrototype`.
-- Each data-stage file reads `data.raw` with a key that the code builds
-  in one function, and that function gets `---@return table?`. Without
+- Each data-stage file reads `data.raw` with a prototype type that the
+  code builds in one function, and that function gets
+  `---@return table?`. Without
   the line, LuaLS gives the result the type of every prototype class,
   and the check takes more than three times as long.
 
