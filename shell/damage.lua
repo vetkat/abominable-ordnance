@@ -1,5 +1,5 @@
 -- Deals the payload damage in the game: the class of a target, the
--- targets of a payload in an area, one hit, the detonation queue and
+-- targets of a payload in an area, one hit, the detonation queues and
 -- the hazards.
 -- This module is shell: it reads and writes the game. control.lua calls
 -- it, and so do the in-game tests. The rules live in core/payloads.lua.
@@ -305,29 +305,40 @@ function Damage.hit(hit)
   return survivors, dealt
 end
 
--- Creates the fields of the queue and the hazards that are missing.
--- Setup.on_init calls it. A save from before the queue or the hazards
+-- Creates the fields of the queues and the hazards that are missing.
+-- Setup.on_init calls it. A save from before the queues or the hazards
 -- lacks them, and a mod update with the same version never runs
--- on_configuration_changed. So the queue and the hazard pass call it
--- too.
+-- on_configuration_changed. So the queues and the hazard pass call it
+-- too. No code creates storage.atomic_last_tick: each reader takes 0
+-- when it is nil.
 function Damage.ensure_storage()
   storage.detonations = storage.detonations or {}
   storage.detonation_counter = storage.detonation_counter or 0
+  storage.atomic_detonations = storage.atomic_detonations or {}
+  storage.atomic_counter = storage.atomic_counter or 0
   storage.hazards = storage.hazards or {}
   storage.hazard_counter = storage.hazard_counter or 0
 end
 
--- Adds one detonation per payload to the queue. force is a force name.
+-- Adds one detonation per payload to the queue. A payload with a queue
+-- of its own, the atomic bomb, goes to the atomic queue. force is a
+-- force name.
 function Damage.queue(surface, position, payloads, force)
   Damage.ensure_storage()
   for _, payload in ipairs(payloads) do
-    storage.detonation_counter = storage.detonation_counter + 1
-    storage.detonations[storage.detonation_counter] = {
+    local d = {
       surface = surface.index,
       position = { x = position.x, y = position.y },
       payload = payload,
       force = force,
     }
+    if Payloads.own_queue(payload) then
+      storage.atomic_counter = storage.atomic_counter + 1
+      storage.atomic_detonations[storage.atomic_counter] = d
+    else
+      storage.detonation_counter = storage.detonation_counter + 1
+      storage.detonations[storage.detonation_counter] = d
+    end
   end
 end
 
@@ -381,6 +392,16 @@ function Damage.detonate(d)
       entity.force = d.force
       surface.create_entity(entity)
     end
+    if plan.projectile then
+      -- A projectile with its own position as target goes off at once.
+      surface.create_entity({
+        name = plan.projectile.name,
+        position = d.position,
+        target = d.position,
+        speed = plan.projectile.speed,
+        force = d.force,
+      })
+    end
     if plan.hit then
       Damage.hit({
         surface = surface,
@@ -424,6 +445,11 @@ end
 -- next(), not the counter. An empty queue costs one lookup. A drained
 -- queue starts again as a fresh table. Then the next() of an idle tick
 -- does not scan the empty slots of a large backlog.
+--
+-- The atomic detonations wait in a queue of their own, which
+-- Damage.run_atomic runs. An atomic blast is costly, so one goes off at
+-- most once per Balance.atomic.gap ticks. A waiting atomic blast must
+-- not hold up the other death effects, so they keep this queue.
 function Damage.run_detonations()
   Damage.ensure_storage()
   if next(storage.detonations) == nil then
@@ -437,6 +463,24 @@ function Damage.run_detonations()
   end
   if next(storage.detonations) == nil then
     storage.detonations = {}
+  end
+end
+
+-- Runs one atomic detonation when the queue holds one and the last one
+-- went off at least Balance.atomic.gap ticks ago. The detonation leaves
+-- the queue before it runs, as in Damage.run_detonations, and a drained
+-- queue starts again as a fresh table.
+function Damage.run_atomic(tick)
+  Damage.ensure_storage()
+  local id, d = next(storage.atomic_detonations)
+  if id == nil or tick - (storage.atomic_last_tick or 0) < Balance.atomic.gap then
+    return
+  end
+  storage.atomic_detonations[id] = nil
+  storage.atomic_last_tick = tick
+  Damage.detonate(d)
+  if next(storage.atomic_detonations) == nil then
+    storage.atomic_detonations = {}
   end
 end
 

@@ -201,6 +201,10 @@ test("a tesla landing hurts creatures only", function()
   })
 end)
 
+test("an atomic larva lands with the landing blast of an explosive rocket", function()
+  landing(1540, "ao-larva-projectile-biter-atomic", ALL_HURT)
+end)
+
 test("a slowdown landing slows and takes no health", function()
   local from, to = { 1100, 1500 }, { 1120, 1500 }
   Helpers.arena(surface(), to)

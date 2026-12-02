@@ -27,8 +27,10 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   further out and turns unstable twice as fast.
 - The atomic bomb payload and the research Nuclear payload. The research
   unlocks the loading recipes of a larva with an atomic bomb, alone or
-  with a second payload. A dying atomic monster leaves a fallout that
-  hurts creatures and plants.
+  with a second payload. An atomic monster glows and walks slowly. Its
+  death sets off the vanilla atomic blast, and a fallout then hurts
+  creatures and plants for three minutes. Several atomic deaths go off
+  one after the other.
 
 ### Changed
 

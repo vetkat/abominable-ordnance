@@ -303,21 +303,36 @@ function Helpers.count_named(name, spot, radius)
   return #game.surfaces[1].find_entities_filtered({ name = name, position = spot, radius = radius })
 end
 
--- Runs one detonation of a list of payloads at a spot on a queue and a
+-- Runs one detonation of a list of payloads at a spot on queues and a
 -- hazard table of its own, with one hazard pass. Other tests leave
 -- entries in the shared tables. Then read(spot) runs in the same tick,
 -- before the fires of the flame go out. It returns what read returns.
-function Helpers.detonate(spot, payloads, read)
-  local fields = { "detonations", "detonation_counter" }
+--
+-- The atomic queue has no last tick in the run, so an atomic payload
+-- goes off at once. The table opts can be nil. Its field force is the
+-- force name of the detonation, the tamed force by default. With
+-- no_hazards = true, the run has no hazard pass.
+function Helpers.detonate(spot, payloads, read, opts)
+  opts = opts or {}
+  local fields = {
+    "detonations",
+    "detonation_counter",
+    "atomic_detonations",
+    "atomic_counter",
+    "atomic_last_tick",
+  }
   for _, field in ipairs(Helpers.HAZARD_FIELDS) do
     fields[#fields + 1] = field
   end
   local result
   local ok, err = pcall(Helpers.without, fields, function()
     storage.hazards, storage.hazard_counter = {}, 0
-    Damage.queue(game.surfaces[1], Helpers.at(spot), payloads, Names.TAMED)
+    Damage.queue(game.surfaces[1], Helpers.at(spot), payloads, opts.force or Names.TAMED)
     Damage.run_detonations()
-    Damage.run_hazards(game.tick)
+    Damage.run_atomic(game.tick)
+    if not opts.no_hazards then
+      Damage.run_hazards(game.tick)
+    end
     result = read and read(spot)
   end)
   Helpers.put_out(spot)
