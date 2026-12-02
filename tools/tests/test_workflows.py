@@ -89,7 +89,7 @@ def test_lua_job_installs_luals_and_runs_the_gate_tests():
     assert "make gates" in lua_job
     # The git hook runs the unit tests without coverage, so this job is
     # where the coverage floor holds.
-    assert "run: make coverage" in lua_job
+    assert "\n      - run: make coverage\n" in lua_job
 
 
 def test_check_can_be_called_by_the_release():

@@ -54,8 +54,9 @@ setup:
 	git config core.hooksPath .githooks
 
 ## every commit (the git hook). The three targets share no files, so
-## they run at the same time.
-fast:
+## they run at the same time. The API folder comes first: a test of make
+## tools reads it, and make lua must not rebuild it in the meantime.
+fast: $(API)/stamp
 	$(MAKE) --no-print-directory -j3 --output-sync=target text lua tools
 
 ## before a PR
