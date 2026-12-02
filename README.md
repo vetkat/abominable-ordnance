@@ -61,14 +61,15 @@ serena project create --language lua --index .
 | --- | --- | --- |
 | `make setup` | Sets `core.hooksPath` to `.githooks` | once, after a clone |
 | `make text` | mdl, the text check, lychee in offline mode | in `make fast`, CI job `text` |
-| `make lua` | Builds the API folder if needed, then luacheck, StyLua, LuaLS, busted under Lua 5.2, the coverage floor | in `make fast`, CI job `lua` |
+| `make lua` | Builds the API folder if needed, then luacheck, StyLua, LuaLS, busted under Lua 5.2 | in `make fast`, CI job `lua` |
+| `make coverage` | busted again with coverage, then the coverage floor | in `make check`, CI job `lua` |
 | `make tools` | pytest without the gate tests, `check_version.py` without a tag | in `make fast`, CI job `tools` |
 | `make gates` | The gate tests that need LuaLS, StyLua and the API folder | in `make check`, CI job `lua` |
 | `make api NAME=<name>` | Prints one Factorio API entry, or the closest names | before you use an API name |
 | `make format` | Rewrites the Lua files in the repository's format | before you stage Lua |
-| `make fast` | `make text`, `make lua`, `make tools` | every commit (git hook) |
+| `make fast` | `make text`, `make lua`, `make tools`, at the same time | every commit (git hook) |
 | `make ingame` | The in-game tests in the headless server, base game only and with Space Age | CI job `ingame`, by hand |
-| `make check` | `make fast`, `make gates`, `make ingame` | before a PR |
+| `make check` | `make fast`, `make gates`, `make coverage`, `make ingame` | before a PR |
 | `make stamp` | Writes the review stamp for the staged files | after the review skills |
 | `make package` | Generates `changelog.txt` and builds the zip in `build/` | release |
 

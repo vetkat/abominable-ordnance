@@ -167,14 +167,24 @@ def test_luals_still_fails_on_the_mod_next_to_a_bad_spec(tmp_path):
     assert "control.lua" in output and "bad_spec.lua" not in output
 
 
+def planned(target):
+    """The commands that a Make target runs, with those of the targets it
+    calls. CI's tools job has no busted, so the plan names one. make
+    tools runs this test, and its flags must not reach this make: they
+    add lines to the plan."""
+    env = {k: v for k, v in NO_GIT_ENV.items() if k not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL")}
+    return subprocess.run(["make", "--no-print-directory", "-n", "BUSTED=busted", target],
+                          cwd=ROOT, env=env, capture_output=True, text=True,
+                          check=True).stdout.splitlines()
+
+
 def test_make_lua_checks_with_the_gate_settings():
-    planned = subprocess.run(["make", "-n", "lua"], cwd=ROOT, env=NO_GIT_ENV,
-                             capture_output=True, text=True, check=True).stdout.splitlines()
+    lines = planned("lua")
     write = "python3 -m tools.luals_config .luarc.json build/luarc.check.json"
-    check = [line for line in planned if line.startswith("lua-language-server ")]
-    assert len(check) == 1, planned
+    check = [line for line in lines if line.startswith("lua-language-server ")]
+    assert len(check) == 1, lines
     assert "--configpath build/luarc.check.json" in check[0]
-    assert write in planned and planned.index(write) < planned.index(check[0])
+    assert write in lines and lines.index(write) < lines.index(check[0])
 
 
 def test_styluaignore_lists_every_luacheck_exclusion():
@@ -251,3 +261,36 @@ def test_make_format_rewrites_only_tracked_files_outside_the_exclusions(tmp_path
     after = {name: (tmp_path / "repo" / name).read_text(encoding="utf-8") for name in files}
     assert after["core/bad.lua"] != BAD_LUA
     assert after["scratch/bad.lua"] == after["spec/fixtures/bad.lua"] == BAD_LUA
+
+
+COVERAGE = ["luacov", "python3 -m tools.coverage_floor build/luacov.report.out"]
+
+
+def test_the_commit_gate_runs_the_unit_tests_without_coverage():
+    # The line hook of luacov makes the unit tests about 25 times slower.
+    lines = planned("fast")
+    busted = [line for line in lines if "busted" in line]
+    assert len(busted) == 1 and "--coverage" not in busted[0], lines
+    assert not set(COVERAGE) & set(lines)
+
+
+def test_make_coverage_runs_the_unit_tests_with_the_coverage_floor():
+    lines = planned("coverage")
+    busted = [i for i, line in enumerate(lines) if "busted" in line and "--coverage" in line]
+    assert len(busted) == 1, lines
+    assert lines[busted[0] + 1:] == COVERAGE
+
+
+def test_make_check_keeps_the_coverage_floor():
+    assert set(COVERAGE) <= set(planned("check"))
+
+
+def test_the_commit_gate_runs_its_three_targets_at_the_same_time():
+    lines = planned("fast")
+    calls = [line for line in lines if line.endswith(" text lua tools")]
+    assert len(calls) == 1 and " -j3 " in calls[0], lines
+
+
+def test_the_git_hook_runs_the_commit_gate():
+    hook = (ROOT / ".githooks/pre-commit").read_text(encoding="utf-8")
+    assert hook.rstrip().endswith("\nexec make fast")

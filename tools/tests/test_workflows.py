@@ -23,7 +23,7 @@ def test_make_fast_leaves_out_the_gate_tests():
     text = makefile()
     assert 'python3 -m pytest -m "not gates"' in text
     assert "python3 -m pytest -m gates" in text
-    assert "\ncheck: fast gates ingame\n" in text
+    assert "\ncheck: fast gates coverage ingame\n" in text
 
 
 def test_lua_and_gates_depend_on_the_api_folder():
@@ -87,6 +87,9 @@ def test_lua_job_installs_luals_and_runs_the_gate_tests():
     # Ubuntu's own Python refuses pip install, so the job sets up Python.
     assert "uses: actions/setup-python@" in lua_job
     assert "make gates" in lua_job
+    # The git hook runs the unit tests without coverage, so this job is
+    # where the coverage floor holds.
+    assert "\n      - run: make coverage\n" in lua_job
 
 
 def test_check_can_be_called_by_the_release():
