@@ -309,8 +309,8 @@ end
 -- Setup.on_init calls it. A save from before the queues or the hazards
 -- lacks them, and a mod update with the same version never runs
 -- on_configuration_changed. So the queues and the hazard pass call it
--- too. No code creates storage.atomic_last_tick: each reader takes 0
--- when it is nil.
+-- too. No code creates storage.atomic_last_tick: Damage.run_atomic, its
+-- one reader, takes 0 when it is nil.
 function Damage.ensure_storage()
   storage.detonations = storage.detonations or {}
   storage.detonation_counter = storage.detonation_counter or 0
@@ -332,13 +332,12 @@ function Damage.queue(surface, position, payloads, force)
       payload = payload,
       force = force,
     }
+    local field, counter = "detonations", "detonation_counter"
     if Payloads.own_queue(payload) then
-      storage.atomic_counter = storage.atomic_counter + 1
-      storage.atomic_detonations[storage.atomic_counter] = d
-    else
-      storage.detonation_counter = storage.detonation_counter + 1
-      storage.detonations[storage.detonation_counter] = d
+      field, counter = "atomic_detonations", "atomic_counter"
     end
+    storage[counter] = storage[counter] + 1
+    storage[field][storage[counter]] = d
   end
 end
 
@@ -439,12 +438,28 @@ function Damage.detonate(d)
   end
 end
 
--- Runs up to detonation_batch detonations. Each one leaves the queue
--- before it runs, so a detonation that kills more loaded monsters only
--- adds to the queue and never recurses. The order within a tick follows
--- next(), not the counter. An empty queue costs one lookup. A drained
--- queue starts again as a fresh table. Then the next() of an idle tick
--- does not scan the empty slots of a large backlog.
+-- Runs up to n detonations of the queue in storage[field]. Each one
+-- leaves the queue before it runs, so a detonation that kills more
+-- loaded monsters only adds to a queue and never recurses. The order
+-- within a tick follows next(), not the counter. An empty queue costs
+-- one lookup. A drained queue starts again as a fresh table. Then the
+-- next() of an idle tick does not scan the empty slots of a large
+-- backlog.
+local function drain(field, n)
+  if next(storage[field]) == nil then
+    return
+  end
+  for _, id in ipairs(Trail.batch(storage[field], nil, n)) do
+    local d = storage[field][id]
+    storage[field][id] = nil
+    Damage.detonate(d)
+  end
+  if next(storage[field]) == nil then
+    storage[field] = {}
+  end
+end
+
+-- Runs up to detonation_batch detonations of the main queue.
 --
 -- The atomic detonations wait in a queue of their own, which
 -- Damage.run_atomic runs. An atomic blast is costly, so one goes off at
@@ -452,36 +467,22 @@ end
 -- not hold up the other death effects, so they keep this queue.
 function Damage.run_detonations()
   Damage.ensure_storage()
-  if next(storage.detonations) == nil then
-    return
-  end
-  local ids = Trail.batch(storage.detonations, nil, Balance.payload_damage.detonation_batch)
-  for _, id in ipairs(ids) do
-    local d = storage.detonations[id]
-    storage.detonations[id] = nil
-    Damage.detonate(d)
-  end
-  if next(storage.detonations) == nil then
-    storage.detonations = {}
-  end
+  drain("detonations", Balance.payload_damage.detonation_batch)
 end
 
 -- Runs one atomic detonation when the queue holds one and the last one
--- went off at least Balance.atomic.gap ticks ago. The detonation leaves
--- the queue before it runs, as in Damage.run_detonations, and a drained
--- queue starts again as a fresh table.
+-- went off at least Balance.atomic.gap ticks ago. It sets the last tick
+-- before the detonation runs.
 function Damage.run_atomic(tick)
   Damage.ensure_storage()
-  local id, d = next(storage.atomic_detonations)
-  if id == nil or tick - (storage.atomic_last_tick or 0) < Balance.atomic.gap then
+  if next(storage.atomic_detonations) == nil then
     return
   end
-  storage.atomic_detonations[id] = nil
-  storage.atomic_last_tick = tick
-  Damage.detonate(d)
-  if next(storage.atomic_detonations) == nil then
-    storage.atomic_detonations = {}
+  if tick - (storage.atomic_last_tick or 0) < Balance.atomic.gap then
+    return
   end
+  storage.atomic_last_tick = tick
+  drain("atomic_detonations", 1)
 end
 
 -- Deals the summed hits of one hazard visit. Returns false when the

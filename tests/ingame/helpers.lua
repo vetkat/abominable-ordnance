@@ -224,6 +224,28 @@ end
 
 Helpers.HAZARD_FIELDS = { "hazards", "hazard_counter", "hazard_cursor" }
 
+-- The storage fields of the two detonation queues.
+Helpers.QUEUE_FIELDS = {
+  "detonations",
+  "detonation_counter",
+  "atomic_detonations",
+  "atomic_counter",
+  "atomic_last_tick",
+}
+
+-- Runs body with module[key] replaced by replace(original), and puts
+-- the original back also when body fails.
+function Helpers.wrapped(module, key, replace, body)
+  local original = module[key]
+  module[key] = replace(original)
+  local ok, result = pcall(body)
+  module[key] = original
+  if not ok then
+    error(result)
+  end
+  return result
+end
+
 -- Adds a hazard to storage as a detonation would, and returns its id.
 function Helpers.add_hazard(spot, payload, ticks)
   local d = Balance.payload_damage
@@ -249,15 +271,16 @@ function Helpers.hurt(entity)
   return not entity.valid or entity.health < entity.max_health
 end
 
--- The number of slow stickers on an entity, or -1 when the entity no
--- longer exists.
-function Helpers.stickers_of(entity)
+-- The number of stickers with a name on an entity, or -1 when the
+-- entity no longer exists. name defaults to the slow sticker.
+function Helpers.stickers_of(entity, name)
   if not entity.valid then
     return -1
   end
+  name = name or Names.SLOW_STICKER
   local count = 0
   for _, sticker in pairs(entity.stickers or {}) do
-    if sticker.name == Names.SLOW_STICKER then
+    if sticker.name == name then
       count = count + 1
     end
   end
@@ -308,25 +331,22 @@ end
 -- entries in the shared tables. Then read(spot) runs in the same tick,
 -- before the fires of the flame go out. It returns what read returns.
 --
--- The atomic queue has no last tick in the run, so an atomic payload
--- goes off at once. The table opts can be nil. Its field force is the
--- force name of the detonation, the tamed force by default. With
--- no_hazards = true, the run has no hazard pass.
+-- The last atomic blast of the run went off Balance.atomic.gap ticks
+-- ago, so an atomic payload goes off at once. The table opts can be
+-- nil. Its field force is the force name of the detonation, the tamed
+-- force by default. With no_hazards = true, the run has no hazard pass.
 function Helpers.detonate(spot, payloads, read, opts)
   opts = opts or {}
-  local fields = {
-    "detonations",
-    "detonation_counter",
-    "atomic_detonations",
-    "atomic_counter",
-    "atomic_last_tick",
-  }
-  for _, field in ipairs(Helpers.HAZARD_FIELDS) do
-    fields[#fields + 1] = field
+  local fields = {}
+  for _, list in ipairs({ Helpers.QUEUE_FIELDS, Helpers.HAZARD_FIELDS }) do
+    for _, field in ipairs(list) do
+      fields[#fields + 1] = field
+    end
   end
   local result
   local ok, err = pcall(Helpers.without, fields, function()
     storage.hazards, storage.hazard_counter = {}, 0
+    storage.atomic_last_tick = game.tick - Balance.atomic.gap
     Damage.queue(game.surfaces[1], Helpers.at(spot), payloads, opts.force or Names.TAMED)
     Damage.run_detonations()
     Damage.run_atomic(game.tick)

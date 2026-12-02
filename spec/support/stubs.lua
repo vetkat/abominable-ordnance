@@ -16,14 +16,19 @@ function Stubs.ordnance_opts()
       height_from_ground = 1,
       action = { type = "direct", action_delivery = { type = "instant" } },
     },
-    technologies = { ["military-4"] = true, flamethrower = true, ["atomic-bomb"] = true },
-    atomic_packs = {
-      "automation-science-pack",
-      "logistic-science-pack",
-      "chemical-science-pack",
-      "military-science-pack",
-      "production-science-pack",
-      "utility-science-pack",
+    technologies = { ["military-4"] = true, flamethrower = true },
+    -- The vanilla Atomic bomb research, with its six packs.
+    atomic_research = {
+      unit = {
+        ingredients = {
+          { "automation-science-pack", 1 },
+          { "logistic-science-pack", 1 },
+          { "chemical-science-pack", 1 },
+          { "military-science-pack", 1 },
+          { "production-science-pack", 1 },
+          { "utility-science-pack", 1 },
+        },
+      },
     },
   }
 end

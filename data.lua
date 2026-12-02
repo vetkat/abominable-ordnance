@@ -41,22 +41,11 @@ for _, name in ipairs(Ordnance.VANILLA_TECHS) do
   technologies[name] = (data.raw.technology or {})[name] ~= nil
 end
 
-technologies[Ordnance.ATOMIC_TECH] = (data.raw.technology or {})[Ordnance.ATOMIC_TECH] ~= nil
-
--- The names of the packs of the vanilla Atomic bomb research, or nil when
--- the research or its unit does not exist. An ingredient is a pair or a
--- table with a name.
-local function atomic_packs()
-  local unit = ((data.raw.technology or {})[Ordnance.ATOMIC_TECH] or {}).unit
-  if not (unit and unit.ingredients) then
-    return nil
-  end
-  local packs = {}
-  for _, ingredient in ipairs(unit.ingredients) do
-    packs[#packs + 1] = ingredient.name or ingredient[1]
-  end
-  return packs
-end
+-- Nuclear payload takes its packs from the vanilla Atomic bomb research.
+-- Here it sees only what a mod that loads before this one changed.
+-- data-final-fixes.lua reads the packs again after every mod's
+-- data-updates stage.
+local atomic_research = (data.raw.technology or {})[Ordnance.ATOMIC_TECH]
 
 local ordnance, husbandry, loaded = Ordnance.prototypes({
   space_travel = space_travel,
@@ -65,7 +54,7 @@ local ordnance, husbandry, loaded = Ordnance.prototypes({
     return mods[name] ~= nil
   end),
   technologies = technologies,
-  atomic_packs = atomic_packs(),
+  atomic_research = atomic_research,
 })
 
 -- Every item that spoils gets an explicit weight, so that a warded item

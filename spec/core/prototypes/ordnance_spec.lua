@@ -843,13 +843,17 @@ describe("the tab of the loaded larvae", function()
   end)
 end)
 
+-- The prototypes by name and the loaded records of a build that leaves
+-- out the payloads in left_out.
+local function build_loaded(left_out)
+  local opts = Stubs.ordnance_opts()
+  opts.left_out = left_out
+  local protos, _, loaded = Ordnance.prototypes(opts)
+  return Stubs.by_name(protos), loaded
+end
+
 describe("the larvae with two payloads", function()
-  local function built(left_out)
-    local opts = Stubs.ordnance_opts()
-    opts.left_out = left_out
-    local protos, _, loaded = Ordnance.prototypes(opts)
-    return Stubs.by_name(protos), loaded
-  end
+  local built = build_loaded
 
   it("build 39 loaded larvae for each species", function()
     local by_name, loaded = built()
@@ -945,12 +949,7 @@ describe("the larvae with two payloads", function()
 end)
 
 describe("the atomic prototypes", function()
-  local function built(left_out)
-    local opts = Stubs.ordnance_opts()
-    opts.left_out = left_out
-    local protos, _, loaded = Ordnance.prototypes(opts)
-    return Stubs.by_name(protos), loaded
-  end
+  local built = build_loaded
 
   it("build 39 loaded larvae for each species", function()
     local by_name, loaded = built()
@@ -1013,8 +1012,7 @@ describe("the atomic prototypes", function()
 
   it("drop the Atomic bomb research when it does not exist", function()
     local opts = Stubs.ordnance_opts()
-    opts.technologies["atomic-bomb"] = nil
-    opts.atomic_packs = nil
+    opts.atomic_research = nil
     local tech = Stubs.by_name((Ordnance.prototypes(opts)))["technology/" .. Names.NUCLEAR_TECH]
     assert.are.same({ Names.ORIFICES_TECH }, tech.prerequisites)
     local orifices = built()["technology/" .. Names.ORIFICES_TECH]
@@ -1028,6 +1026,30 @@ describe("the atomic prototypes", function()
     local tech = by_name["technology/" .. Names.NUCLEAR_TECH]
     assert.are.same({ Names.MORE_TECH, "atomic-bomb" }, tech.prerequisites)
     assert.are.equal(2, #tech.effects)
+  end)
+
+  it("need Ordnance loading when no other loading research exists", function()
+    local left_out = {}
+    for _, payload in ipairs(Payloads.ALL) do
+      left_out[payload.name] = payload.name ~= "explosive" and payload.name ~= "atomic"
+    end
+    local by_name = built(left_out)
+    assert.is_nil(by_name["technology/" .. Names.MORE_TECH])
+    assert.is_nil(by_name["technology/" .. Names.ORIFICES_TECH])
+    local tech = by_name["technology/" .. Names.NUCLEAR_TECH]
+    assert.are.same({ Names.ORDNANCE_TECH, "atomic-bomb" }, tech.prerequisites)
+  end)
+
+  it("take the packs of Expand Orifices I when the research lists none", function()
+    local opts = Stubs.ordnance_opts()
+    opts.atomic_research = { unit = { ingredients = {} } }
+    local by_name = Stubs.by_name((Ordnance.prototypes(opts)))
+    local tech = by_name["technology/" .. Names.NUCLEAR_TECH]
+    assert.are.same({ Names.ORIFICES_TECH, "atomic-bomb" }, tech.prerequisites)
+    assert.are.same(
+      by_name["technology/" .. Names.ORIFICES_TECH].unit.ingredients,
+      tech.unit.ingredients
+    )
   end)
 
   it("build the damage type of the fallout", function()
@@ -1044,5 +1066,52 @@ describe("the atomic prototypes", function()
     assert.is_true(s.hidden)
     assert.is_nil(s.animation)
     assert.is_nil(s.damage_per_tick)
+  end)
+end)
+
+describe("the packs of a research", function()
+  it("come from ingredients in pair form and in named form", function()
+    local research = {
+      unit = {
+        ingredients = {
+          { "automation-science-pack", 1 },
+          { name = "space-science-pack", amount = 1 },
+        },
+      },
+    }
+    assert.are.same(
+      { "automation-science-pack", "space-science-pack" },
+      Ordnance.pack_names(research)
+    )
+  end)
+
+  it("are nil when the research lists no pack", function()
+    assert.is_nil(Ordnance.pack_names(nil))
+    assert.is_nil(Ordnance.pack_names({}))
+    assert.is_nil(Ordnance.pack_names({ unit = {} }))
+    assert.is_nil(Ordnance.pack_names({ unit = { ingredients = {} } }))
+  end)
+end)
+
+describe("the packs of Nuclear payload in the final fixes", function()
+  local function tech()
+    return { unit = { count = 1000, ingredients = { { "automation-science-pack", 1 } } } }
+  end
+  local research = {
+    unit = { ingredients = { { "automation-science-pack", 2 }, { name = "space-science-pack" } } },
+  }
+
+  it("follow the Atomic bomb research as it stands", function()
+    local t = tech()
+    local ingredients = Ordnance.nuclear_ingredients(t, research)
+    assert.are.same({ { "automation-science-pack", 1 }, { "space-science-pack", 1 } }, ingredients)
+    assert.are.same({ { "automation-science-pack", 1 } }, t.unit.ingredients)
+  end)
+
+  it("are nil when a research or a pack is missing", function()
+    assert.is_nil(Ordnance.nuclear_ingredients(nil, research))
+    assert.is_nil(Ordnance.nuclear_ingredients(tech(), nil))
+    assert.is_nil(Ordnance.nuclear_ingredients({}, research))
+    assert.is_nil(Ordnance.nuclear_ingredients(tech(), { unit = { ingredients = {} } }))
   end)
 end)

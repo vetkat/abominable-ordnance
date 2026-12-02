@@ -85,6 +85,40 @@ describe("the payload numbers", function()
     end
   end)
 
+  it("hold every key that a death reads", function()
+    local d = Balance.payload_damage
+    -- The keys that Payloads.on_death reads for each field of a death.
+    local reads = {
+      hit = { "damage", "radius" },
+      slow = { "radius" },
+      ignite = { "radius", "trees" },
+      scatter = { "ring" },
+    }
+    local function check(record, keys, label)
+      assert.is_table(record, label)
+      for _, key in ipairs(keys) do
+        assert.is_number(record[key], label .. "." .. key)
+      end
+    end
+    for _, list in ipairs({ Payloads.ALL, Payloads.EFFECTS }) do
+      for _, payload in ipairs(list) do
+        local death = payload.death
+        for field, keys in pairs(reads) do
+          if death[field] then
+            check(d[payload.name], keys, payload.name)
+          end
+        end
+        if death.hazard then
+          local hazard = death.hazard == true and payload.name or death.hazard
+          check(d[hazard], { "ticks" }, hazard)
+        end
+        if death.fallback then
+          check(d[death.fallback], { "damage", "radius" }, death.fallback)
+        end
+      end
+    end
+  end)
+
   it("come from Payloads.numbers by payload name", function()
     assert.are.equal(Balance.payload_damage.acid, Payloads.numbers("acid"))
     assert.is_nil(Payloads.numbers("glitter"))
@@ -749,8 +783,11 @@ describe("the atomic payload", function()
   end)
 
   it("gives no other plan a projectile", function()
-    for _, name in ipairs({ "explosive", "grenade", "cluster", "acid", "flame", "tesla" }) do
-      assert.is_nil(Payloads.on_death({ name }, { x = 0, y = 0 }, exists)[1].projectile, name)
+    for _, payload in ipairs(Payloads.ALL) do
+      if payload.name ~= "atomic" then
+        local plan = Payloads.on_death({ payload.name }, { x = 0, y = 0 }, exists)[1]
+        assert.is_nil(plan.projectile, payload.name)
+      end
     end
   end)
 

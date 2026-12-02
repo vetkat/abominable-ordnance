@@ -56,8 +56,8 @@ Payloads.ALL = {
     glow = true,
     own_queue = true,
     -- The death fires the vanilla atomic rocket. Without that rocket,
-    -- one hit of the record fallback and the picture stand in. The
-    -- hazard is the fallout.
+    -- one hit with the numbers of the record that fallback names, and
+    -- the picture, stand in. The hazard is the fallout.
     death = {
       rocket = Names.ATOMIC_ROCKET,
       picture = Names.NUKE_EXPLOSION,
@@ -398,20 +398,6 @@ local function scatter_positions(position, ring)
   return out
 end
 
--- What an atomic death does at a position: it fires the rocket when
--- that exists. Otherwise it deals the fallback hit and shows the picture,
--- if that exists.
-local function blast(death, position, exists)
-  if exists(death.rocket) then
-    return { projectile = { name = death.rocket, speed = Balance.atomic.rocket_speed } }
-  end
-  local n = Balance.payload_damage[death.fallback]
-  return {
-    hit = { damage = n.damage, radius = n.radius },
-    entities = exists(death.picture) and { { name = death.picture, position = position } } or {},
-  }
-end
-
 -- One plan per payload of a monster that dies at a position. A plan
 -- names the payload and lists the entities to create. It also carries
 -- what the payload has of these: hit (a script hit), slow, ignite (tree
@@ -425,11 +411,15 @@ function Payloads.on_death(names, position, exists)
     if payload then
       local death, n = payload.death, Balance.payload_damage[name]
       local plan = { payload = name, entities = entities(death, position, exists) }
-      if death.rocket then
-        local landing = blast(death, position, exists)
-        plan.projectile = landing.projectile
-        plan.hit = landing.hit
-        plan.entities = landing.entities or plan.entities
+      -- An atomic death fires the rocket when it exists. Otherwise one
+      -- hit with the numbers of the fallback record, and the picture,
+      -- stand in.
+      if death.rocket and exists(death.rocket) then
+        plan.projectile = { name = death.rocket, speed = Balance.atomic.rocket_speed }
+      elseif death.rocket then
+        local f = Balance.payload_damage[death.fallback]
+        plan.hit = { damage = f.damage, radius = f.radius }
+        plan.entities = entities({ entity = death.picture }, position, exists)
       end
       if death.hit then
         plan.hit = { damage = n.damage, radius = n.radius, limit = n.max_targets }

@@ -58,3 +58,12 @@ local dot = raw("artillery-flare", Names.FLARE_DOT)
 if dot then
   dot.shot_category = Names.NO_SHOT
 end
+
+-- Nuclear payload needs the packs of the vanilla Atomic bomb research as
+-- it stands after every mod's data and data-updates stages. Without a
+-- pack list there, it keeps the packs of the data stage.
+local nuclear = raw("technology", Names.NUCLEAR_TECH)
+local ingredients = Ordnance.nuclear_ingredients(nuclear, raw("technology", Ordnance.ATOMIC_TECH))
+if ingredients then
+  nuclear.unit.ingredients = ingredients
+end

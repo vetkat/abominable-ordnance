@@ -174,77 +174,97 @@ local function ordnance_loading(recipes)
   })
 end
 
--- More payloads unlocks the grenade and cluster recipes. It needs
--- Ordnance loading, and each vanilla technology of Ordnance.VANILLA_TECHS
--- that technologies holds. It returns nil for an empty recipe list.
-local function more_payloads(recipes, technologies)
+-- A loading research with the icon of Ordnance loading, the count and
+-- time of research, and packs, or LATE_PACKS when packs is nil. It
+-- unlocks recipes. It returns nil for an empty recipe list.
+local function loading_tech(name, research, recipes, prerequisites, packs)
   if #recipes == 0 then
     return nil
   end
+  return Common.technology({
+    name = name,
+    icons = Graphics.tech_icon("ordnance-loading.png"),
+    prerequisites = prerequisites,
+    count = research.count,
+    time = research.time,
+    packs = packs or LATE_PACKS,
+    unlocks = Common.names(recipes),
+  })
+end
+
+-- More payloads unlocks the grenade and cluster recipes. It needs
+-- Ordnance loading, and each vanilla technology of Ordnance.VANILLA_TECHS
+-- that technologies holds.
+local function more_payloads(recipes, technologies)
   local prerequisites = { Names.ORDNANCE_TECH }
   for _, name in ipairs(Ordnance.VANILLA_TECHS) do
     if technologies[name] then
       prerequisites[#prerequisites + 1] = name
     end
   end
-  return Common.technology({
-    name = Names.MORE_TECH,
-    icons = Graphics.tech_icon("ordnance-loading.png"),
-    prerequisites = prerequisites,
-    count = Balance.more_payloads_research.count,
-    time = Balance.more_payloads_research.time,
-    packs = LATE_PACKS,
-    unlocks = Common.names(recipes),
-  })
+  return loading_tech(Names.MORE_TECH, Balance.more_payloads_research, recipes, prerequisites)
 end
 
--- Expand Orifices I unlocks the recipes of two payloads. It has the
--- icon and the packs of More payloads. It needs More payloads when
--- has_more is true, or Ordnance loading when it is not. It returns nil
--- for an empty recipe list.
+-- Expand Orifices I unlocks the recipes of two payloads. It needs More
+-- payloads when has_more is true, or Ordnance loading when it is not.
 local function expand_orifices(recipes, has_more)
-  if #recipes == 0 then
+  local parent = has_more and Names.MORE_TECH or Names.ORDNANCE_TECH
+  return loading_tech(Names.ORIFICES_TECH, Balance.orifices_research, recipes, { parent })
+end
+
+-- The names of the science packs of a research, in the order of its
+-- ingredients. An ingredient is a pair or a table with a name. Returns
+-- nil when the research, its unit or its ingredients are missing, or
+-- when the list names no pack.
+function Ordnance.pack_names(research)
+  local unit = type(research) == "table" and research.unit or nil
+  local ingredients = type(unit) == "table" and unit.ingredients or nil
+  if type(ingredients) ~= "table" then
     return nil
   end
-  return Common.technology({
-    name = Names.ORIFICES_TECH,
-    icons = Graphics.tech_icon("ordnance-loading.png"),
-    prerequisites = { has_more and Names.MORE_TECH or Names.ORDNANCE_TECH },
-    count = Balance.orifices_research.count,
-    time = Balance.orifices_research.time,
-    packs = LATE_PACKS,
-    unlocks = Common.names(recipes),
-  })
+  local packs = {}
+  for _, ingredient in ipairs(ingredients) do
+    local name = type(ingredient) == "table" and (ingredient.name or ingredient[1]) or nil
+    if type(name) == "string" then
+      packs[#packs + 1] = name
+    end
+  end
+  return #packs > 0 and packs or nil
 end
 
 -- Nuclear payload unlocks the recipes of a loadout with an atomic bomb.
--- Its packs are atomic_packs, or those of Expand Orifices I when that is
--- nil. It needs Expand Orifices I when made, else More payloads when
--- made, else Ordnance loading, and Atomic bomb when has_atomic is true.
--- It returns nil for an empty recipe list.
-local function nuclear_payload(recipes, atomic_packs, has_atomic, made)
-  if #recipes == 0 then
-    return nil
-  end
-  local first = Names.ORDNANCE_TECH
-  if made.orifices then
-    first = Names.ORIFICES_TECH
-  elseif made.more then
-    first = Names.MORE_TECH
-  end
-  local prerequisites = { first }
-  if has_atomic then
+-- It needs the loading research in parent. The argument atomic_research
+-- is the vanilla Atomic bomb research, or nil. Nuclear payload then
+-- needs it too and takes its packs. Without packs from it, Nuclear
+-- payload takes LATE_PACKS.
+local function nuclear_payload(recipes, parent, atomic_research)
+  local prerequisites = { parent }
+  if atomic_research ~= nil then
     prerequisites[2] = Ordnance.ATOMIC_TECH
   end
-  return Common.technology({
-    name = Names.NUCLEAR_TECH,
-    icons = Graphics.tech_icon("ordnance-loading.png"),
-    prerequisites = prerequisites,
-    count = Balance.nuclear_research.count,
-    time = Balance.nuclear_research.time,
-    packs = atomic_packs or LATE_PACKS,
-    unlocks = Common.names(recipes),
-  })
+  return loading_tech(
+    Names.NUCLEAR_TECH,
+    Balance.nuclear_research,
+    recipes,
+    prerequisites,
+    Ordnance.pack_names(atomic_research)
+  )
+end
+
+-- The new ingredient list of the Nuclear payload technology tech, with
+-- one of each pack of the Atomic bomb research as it stands. Returns nil
+-- when tech or its unit is missing, or when the research lists no pack.
+-- data-final-fixes.lua assigns the list.
+function Ordnance.nuclear_ingredients(tech, atomic_research)
+  local packs = Ordnance.pack_names(atomic_research)
+  if not (packs and type(tech) == "table" and type(tech.unit) == "table") then
+    return nil
+  end
+  local ingredients = {}
+  for i, pack in ipairs(packs) do
+    ingredients[i] = { pack, 1 }
+  end
+  return ingredients
 end
 
 -- Larvae, the incubator, its remnants and their recipes. Returns the
@@ -294,9 +314,9 @@ end
 -- remnants, their recipes and their technologies. A loadout with a
 -- payload in left_out gets nothing. Returns the prototypes and the
 -- recipes. It also returns a record { name, species, loadout } of each
--- loaded larva in build order. atomic_packs is the list of packs of
--- Nuclear payload, or nil.
-local function loading(projectile_looks, space_travel, left_out, technologies, atomic_packs)
+-- loaded larva in build order. atomic_research is the vanilla Atomic
+-- bomb research, or nil.
+local function loading(projectile_looks, space_travel, left_out, technologies, atomic_research)
   local out = {
     { type = "recipe-category", name = Names.LOADING },
     { type = "ammo-category", name = Names.AMMO },
@@ -382,12 +402,8 @@ local function loading(projectile_looks, space_travel, left_out, technologies, a
   out[#out + 1] = more
   local orifices = expand_orifices(by_tech[Names.ORIFICES_TECH], more ~= nil)
   out[#out + 1] = orifices
-  out[#out + 1] = nuclear_payload(
-    by_tech[Names.NUCLEAR_TECH],
-    atomic_packs,
-    technologies[Ordnance.ATOMIC_TECH],
-    { more = more ~= nil, orifices = orifices ~= nil }
-  )
+  local parent = orifices and Names.ORIFICES_TECH or more and Names.MORE_TECH or Names.ORDNANCE_TECH
+  out[#out + 1] = nuclear_payload(by_tech[Names.NUCLEAR_TECH], parent, atomic_research)
   return out, recipes, loaded
 end
 
@@ -658,8 +674,8 @@ end
 -- in opts.projectile. opts.space_travel is true when the game has space
 -- travel.
 --
--- opts.atomic_packs lists the science pack names of the vanilla Atomic
--- bomb research, or is nil.
+-- opts.atomic_research is the vanilla Atomic bomb research, or nil when
+-- it does not exist.
 function Ordnance.prototypes(opts)
   local out = { { type = "damage-type", name = Names.FALLOUT } }
   local incubation_protos, husbandry = incubation(opts.space_travel)
@@ -668,7 +684,7 @@ function Ordnance.prototypes(opts)
     opts.space_travel,
     opts.left_out or {},
     opts.technologies or {},
-    opts.atomic_packs
+    opts.atomic_research
   )
   for _, list in ipairs({
     incubation_protos,
