@@ -81,7 +81,8 @@ lua: $(API)/stamp
 	mkdir -p build
 	luacheck -- $(LUA_FILES)
 	$(STYLUA) --check --respect-ignores -- $(LUA_FILES)
-	lua-language-server --check . --checklevel=Warning --logpath build/luals
+	python3 -m tools.luals_config .luarc.json build/luarc.check.json
+	lua-language-server --check . --checklevel=Warning --configpath build/luarc.check.json --logpath build/luals
 	$(RUN_BUSTED) --coverage
 	luacov
 	python3 -m tools.coverage_floor build/luacov.report.out
