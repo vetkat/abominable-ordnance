@@ -70,10 +70,13 @@ queue, and each one runs as a detonation of its own. A plan can also
 slow mobile targets, set trees alight, show beams and start a hazard. A
 plan for a payload with a rocket, the atomic bomb, carries the
 projectile to launch, or the fallback hit when the rocket does not exist.
+
 A payload with `own_queue` set, the atomic bomb, goes to a queue of its
 own: `Damage.queue` stores it in `storage.atomic_detonations`, and
 `Damage.run_atomic` runs one when `Balance.atomic.gap` ticks went by
-since `storage.atomic_last_tick`.
+since `storage.atomic_last_tick`. `Damage.run_detonations` and
+`Damage.run_atomic` drain their queues in the same way: each
+detonation leaves its queue before it runs.
 
 The shell sorts each target into one of four classes: creature, plant,
 rock or building. A plant has the `breaths-air` flag and the type `tree`
@@ -97,6 +100,13 @@ mod's data and data-updates stages. A mod that loads after this one sees
 It also sets two flare categories last, so that another mod can't undo
 them. The vanilla flare gets the artillery shell category. The larva
 flare's laser dot gets a category that no ammo uses.
+
+The research Nuclear payload takes the science packs of the vanilla
+Atomic bomb research. `data.lua` passes that research to
+`Ordnance.prototypes`, so the packs follow a mod that loads before this
+one. `data-final-fixes.lua` reads the research again and sets the packs
+that `Ordnance.nuclear_ingredients` returns. So the packs also follow a
+mod that changes the research in its data-updates stage.
 
 The builders then need no game, so busted tests them like any core module.
 
@@ -157,8 +167,8 @@ that save working:
   reads it as `storage.x or default`. `storage.seed` does this, and so do the
   cursors and next-tick fields of the trail and feral passes.
   `Damage.ensure_storage` creates `storage.atomic_detonations` and
-  `storage.atomic_counter`. Each reader takes `storage.atomic_last_tick`
-  as 0 when it is nil.
+  `storage.atomic_counter`. `Damage.run_atomic`, the one reader of
+  `storage.atomic_last_tick`, takes it as 0 when it is nil.
 - After a change to techs or recipes, call `reset_technology_effects()` on
   each force in `on_configuration_changed`. Old saves then get the new
   unlocks.

@@ -55,7 +55,7 @@ death effect and a landing spare nobody.
 A nest counts as a building. Poison, tesla and the fallout do not hurt it.
 
 Several atomic monsters that die together go off one after the other,
-half a second apart. Nothing resists fallout damage.
+half a second apart. No vanilla entity resists fallout damage.
 
 A slowdown works on biters, spitters, characters, cars, tanks,
 spidertrons and pentapods. It does not work on trains, worms or
@@ -104,8 +104,11 @@ A larva rocket lands with a blast of 35 damage within 3.5 tiles. The
 blast has its payload's damage type and hurts what that payload hurts,
 your own things included. A larva with two payloads lands with one such
 blast for each payload. A slowdown landing deals no damage and slows
-within the same radius. Then the monster bursts out at the nearest
-free spot within 8 tiles. With no free spot, for example in water,
-each payload of the larva goes off at once.
+within the same radius.
+
+The monster then bursts out at the nearest free spot within 8 tiles.
+With no free spot, for example in water, each payload of the larva goes
+off on the spot. An atomic bomb can wait its turn, up to half a second
+for each atomic blast before it.
 
 Loaded monsters can attack you: see [Feral monsters](Feral-monsters).

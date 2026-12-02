@@ -32,9 +32,10 @@ With Space Age on:
   a set number of targets: 3, 8 and 10. A building from another mod that
   has the type of a creature can take one of those places, and the
   effect then reaches fewer creatures.
-- The atomic blast spares the monsters of a force that has friendly fire
-  off. The mod never turns it off, so this happens only when another mod
-  or a scenario does it for the monster forces.
+- With friendly fire off for the monsters' force, the blast of the
+  atomic rocket spares the monsters of that force. The fallout still
+  hurts them. The mod never turns friendly fire off, so this happens only
+  when another mod or a scenario does it for the monster forces.
 - If your force has friendly fire off, the natives deal the payload hits
   on your own buildings and units.
 

@@ -13,7 +13,7 @@ research. Cryo ward also needs space and cryogenic science packs.
 | Ordnance loading | Monster husbandry, Explosive rocketry | The [loading chamber](Loading-and-payloads), the larva rocket casing and the loading recipes |
 | MOAR PAYLOADS | Ordnance loading, Military 4, Flamethrower | The grenade, cluster, slowdown and flame [payloads](Loading-and-payloads), and with Space Age the tesla payload |
 | Expand Orifices 1 | MOAR PAYLOADS | The loading recipes of larvae with two [payloads](Loading-and-payloads) |
-| Nuclear payload | Expand Orifices 1, Atomic bomb | The loading recipes of larvae with an atomic bomb, alone or with a second [payload](Loading-and-payloads) |
+| Nuclear payload | Expand Orifices 1, the vanilla research Atomic bomb | The loading recipes of larvae with an atomic bomb, alone or with a second [payload](Loading-and-payloads) |
 | Larva rockets | Ordnance loading, Rocketry | The [larva launcher](Larva-launcher) and the shortcut that gives the larva targeting remote |
 | Larva launcher fire rate 1 to 3 | Larva rockets, then the level before | More fire rate per level |
 | Larva launcher range 1 to 3 | Larva rockets, then the level before | More range per level |
