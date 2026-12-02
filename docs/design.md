@@ -500,6 +500,16 @@ hard parts are prototype count, demolishers and the player transformation.
   a look-alike explosion, cloud or puddles, and the script deals the damage by
   the payload's target rule. Lingering clouds and pools are hazards in a
   batched pass.
+- **Atomic blast.** The death of an atomic monster launches the vanilla
+  `atomic-rocket` at its own spot, so the engine deals the blast and
+  changes the ground. When another mod removes that rocket, one script hit
+  of `payload_damage.atomic_fallback` and the vanilla `nuke-explosion`
+  picture stand in. The fallout is a hazard with its own damage type,
+  `ao-fallout`, which hurts creatures and plants and no rock or building.
+  Atomic detonations have their own queue, and one goes off at most once
+  in `Balance.atomic.gap` ticks.
+  The glow is a light on the unit, and the slow is a sticker that lasts
+  until the unit dies.
 - **Forces.** Loaded monsters join an allied force that is hostile to the
   natives. Going feral moves the unit to a separate feral force that is
   hostile to every force except neutral. With PvP on, each player force

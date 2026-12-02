@@ -22,10 +22,10 @@ in your `mods` folder.
 
 1. [Breed](Breeding) eggs from native spawners, then turn them into
    larvae.
-2. [Load](Loading-and-payloads) each larva with a payload. Choose from
-   an explosive rocket, a grenade, a cluster grenade, sulfuric acid, a
-   poison capsule, a slowdown capsule, flamethrower ammo and, with Space
-   Age, tesla ammo.
+2. [Load](Loading-and-payloads) each larva with a payload. Choose
+   from an explosive rocket, a grenade, a cluster grenade, an atomic
+   bomb, sulfuric acid, a poison capsule, a slowdown capsule
+   or flamethrower ammo. With Space Age, you can also use tesla ammo.
 3. [Fire](Larva-launcher) the loaded larva at the natives. A monster
    bursts out where it lands, fights them, and its payload goes off when
    it dies.

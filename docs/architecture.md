@@ -67,7 +67,13 @@ end
 
 A plan can also scatter more detonations. The shell puts them in the
 queue, and each one runs as a detonation of its own. A plan can also
-slow mobile targets, set trees alight and show beams.
+slow mobile targets, set trees alight, show beams and start a hazard. A
+plan for a payload with a rocket, the atomic bomb, carries the
+projectile to launch, or the fallback hit when the rocket does not exist.
+A payload with `own_queue` set, the atomic bomb, goes to a queue of its
+own: `Damage.queue` stores it in `storage.atomic_detonations`, and
+`Damage.run_atomic` runs one when `Balance.atomic.gap` ticks went by
+since `storage.atomic_last_tick`.
 
 The shell sorts each target into one of four classes: creature, plant,
 rock or building. A plant has the `breaths-air` flag and the type `tree`
@@ -150,6 +156,9 @@ that save working:
   (`shell/setup.lua`). The code may create a field later when every reader
   reads it as `storage.x or default`. `storage.seed` does this, and so do the
   cursors and next-tick fields of the trail and feral passes.
+  `Damage.ensure_storage` creates `storage.atomic_detonations` and
+  `storage.atomic_counter`. Each reader takes `storage.atomic_last_tick`
+  as 0 when it is nil.
 - After a change to techs or recipes, call `reset_technology_effects()` on
   each force in `on_configuration_changed`. Old saves then get the new
   unlocks.

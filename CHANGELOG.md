@@ -29,8 +29,8 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   unlocks the loading recipes of a larva with an atomic bomb, alone or
   with a second payload. An atomic monster glows and walks slowly. Its
   death sets off the vanilla atomic blast, and a fallout then hurts
-  creatures and plants for three minutes. Several atomic deaths go off
-  one after the other.
+  creatures and plants for three minutes. Atomic deaths that happen
+  together go off one after the other, half a second apart.
 
 ### Changed
 
