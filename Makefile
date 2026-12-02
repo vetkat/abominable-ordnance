@@ -47,17 +47,19 @@ MARKDOWN = $(shell git ls-files '*.md')
 # file list, so it still reads every Lua file that git does not ignore.
 LUA_FILES = $(shell git ls-files '*.lua')
 
-.PHONY: setup fast check text lua tools gates format ingame stamp package api wiki
+.PHONY: setup fast check text lua coverage tools gates format ingame stamp package api wiki
 
 ## once, after a clone: turn on the git hook
 setup:
 	git config core.hooksPath .githooks
 
-## every commit (the git hook)
-fast: text lua tools
+## every commit (the git hook). The three targets share no files, so
+## they run at the same time.
+fast:
+	$(MAKE) --no-print-directory -j3 --output-sync=target text lua tools
 
 ## before a PR
-check: fast gates ingame
+check: fast gates coverage ingame
 
 text:
 	mdl $(MARKDOWN)
@@ -83,6 +85,13 @@ lua: $(API)/stamp
 	$(STYLUA) --check --respect-ignores -- $(LUA_FILES)
 	python3 -m tools.luals_config .luarc.json build/luarc.check.json
 	lua-language-server --check . --checklevel=Warning --configpath build/luarc.check.json --logpath build/luals
+	$(RUN_BUSTED)
+
+## the unit tests again with coverage, and the coverage floor. The line
+## hook of luacov makes the tests about 25 times slower, so the git hook
+## does not run this. CI's lua job does.
+coverage:
+	mkdir -p build
 	$(RUN_BUSTED) --coverage
 	luacov
 	python3 -m tools.coverage_floor build/luacov.report.out
