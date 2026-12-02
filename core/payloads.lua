@@ -45,6 +45,27 @@ Payloads.ALL = {
     death = { scatter = "cluster_blast" },
   },
   {
+    name = "atomic",
+    kind = "blast",
+    tech = Names.NUCLEAR_TECH,
+    item = "atomic-bomb",
+    icon = "__base__/graphics/icons/atomic-bomb.png",
+    targets = { creature = true, plant = true, rock = true, building = true },
+    damage_type = "explosion",
+    -- The monster glows, and its blasts wait in a queue of their own.
+    glow = true,
+    own_queue = true,
+    -- The death fires the vanilla atomic rocket. Without that rocket,
+    -- one hit with the numbers of the record that fallback names, and
+    -- the picture, stand in. The hazard is the fallout.
+    death = {
+      rocket = Names.ATOMIC_ROCKET,
+      picture = Names.NUKE_EXPLOSION,
+      fallback = "atomic_fallback",
+      hazard = "fallout",
+    },
+  },
+  {
     name = "acid",
     kind = "gland",
     tech = Names.ORDNANCE_TECH,
@@ -125,6 +146,12 @@ Payloads.EFFECTS = {
     targets = { creature = true, plant = true, rock = true, building = true },
     damage_type = "explosion",
     death = { entity = Names.GRENADE_BLAST, hit = true },
+  },
+  {
+    name = "fallout",
+    targets = { creature = true, plant = true },
+    damage_type = Names.FALLOUT,
+    death = {},
   },
 }
 
@@ -253,10 +280,16 @@ function Payloads.left_out(item_exists, mod_loaded)
   return out
 end
 
--- The research that unlocks the recipe of a loadout: the research of its
--- payload for one payload, the orifice research for more. It is nil for
--- an empty loadout or an unknown payload.
+-- The research that unlocks the recipe of a loadout: Nuclear payload for
+-- a loadout with an atomic bomb, else the research of its payload for
+-- one payload, and the orifice research for more. It is nil for an empty
+-- loadout or an unknown payload.
 function Payloads.tech(loadout)
+  for _, name in ipairs(loadout) do
+    if name == "atomic" then
+      return Names.NUCLEAR_TECH
+    end
+  end
   if #loadout > 1 then
     return Names.ORIFICES_TECH
   end
@@ -312,6 +345,24 @@ function Payloads.numbers(name)
   return BY_NAME[name] and Balance.payload_damage[name] or nil
 end
 
+-- True when a payload of the loadout makes its monster glow.
+function Payloads.glows(names)
+  for _, name in ipairs(names) do
+    local payload = BY_NAME[name]
+    if payload and payload.glow then
+      return true
+    end
+  end
+  return false
+end
+
+-- True when the blasts of the payload wait in a queue of their own. An
+-- unknown name gives false.
+function Payloads.own_queue(name)
+  local payload = BY_NAME[name]
+  return payload ~= nil and payload.own_queue == true
+end
+
 -- The death spot and, for a spread effect, four spots around it.
 local SPREAD = { { 0, 0 }, { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
 
@@ -350,8 +401,9 @@ end
 -- One plan per payload of a monster that dies at a position. A plan
 -- names the payload and lists the entities to create. It also carries
 -- what the payload has of these: hit (a script hit), slow, ignite (tree
--- fire), beams, hazard and scatter. A missing prototype takes the entities out, never
--- the damage. An unknown payload gives no plan.
+-- fire), beams, hazard, scatter and projectile. A missing prototype
+-- takes the entities out, never the damage. An unknown payload gives no
+-- plan.
 function Payloads.on_death(names, position, exists)
   local out = {}
   for _, name in ipairs(names) do
@@ -359,6 +411,16 @@ function Payloads.on_death(names, position, exists)
     if payload then
       local death, n = payload.death, Balance.payload_damage[name]
       local plan = { payload = name, entities = entities(death, position, exists) }
+      -- An atomic death fires the rocket when it exists. Otherwise one
+      -- hit with the numbers of the fallback record, and the picture,
+      -- stand in.
+      if death.rocket and exists(death.rocket) then
+        plan.projectile = { name = death.rocket, speed = Balance.atomic.rocket_speed }
+      elseif death.rocket then
+        local f = Balance.payload_damage[death.fallback]
+        plan.hit = { damage = f.damage, radius = f.radius }
+        plan.entities = entities({ entity = death.picture }, position, exists)
+      end
       if death.hit then
         plan.hit = { damage = n.damage, radius = n.radius, limit = n.max_targets }
       end
@@ -376,7 +438,9 @@ function Payloads.on_death(names, position, exists)
         }
       end
       if death.hazard then
-        plan.hazard = { ticks = n.ticks }
+        -- A hazard of true uses the numbers of the payload itself.
+        local hazard = death.hazard == true and name or death.hazard
+        plan.hazard = { ticks = Balance.payload_damage[hazard].ticks, payload = hazard }
       end
       out[#out + 1] = plan
     end

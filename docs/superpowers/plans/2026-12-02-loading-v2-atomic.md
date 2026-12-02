@@ -209,10 +209,57 @@ Expected: one `probe` line in the log for each gap and mode.
 
 | Gap in ticks | Mean in ms, base | Mean in ms, Space Age |
 | --- | --- | --- |
-| 15 | | |
-| 20 | | |
-| 30 | | |
-| 40 | | |
+| 15 | 2.00 (1.80 to 2.09) | 2.18 (2.04 to 2.82) |
+| 20 | 1.44 (1.11 to 3.76) | 1.81 (1.22 to 1.91) |
+| 30 | 1.42 (1.23 to 1.58) | 1.13 (0.83 to 1.76) |
+| 40 | 1.27 (0.96 to 1.97) | 1.35 (1.27 to 1.44) |
+
+The probe ran on 2026-12-02. Each cell is the median of five runs,
+with the lowest and the highest run in brackets. Each value is the
+mean update time with the blasts, less the mean of a control window
+with no blast. The control window had the same number of ticks on the
+same spots, just before the blasts.
+
+The window runs from the first
+blast until 278 ticks after the last. At the gap of 15 it has 413
+ticks, and at the gap of 40 it has 638 ticks. The control means were
+0.2 to 1.5 ms a tick. Every gap of the table keeps the mean below
+5 ms.
+
+One blast alone adds 61 ms of update time in the base game (median of
+15 runs, from minus 46 to 292 ms). With Space Age it adds 73 ms (47 to
+104 ms). The window was 278 ticks.
+
+Larger waves, with the same method and five runs each:
+
+| Blasts and gap | Mean in ms, base | Mean in ms, Space Age |
+| --- | --- | --- |
+| 20 at 15 ticks | 2.98 (2.67 to 3.82) | 3.45 (2.95 to 4.24) |
+| 40 at 15 ticks | 4.87 (4.53 to 7.44) | 5.29 (3.98 to 5.49) |
+| 20 at 40 ticks | 1.42 (1.14 to 2.32) | 1.33 (1.23 to 1.63) |
+| 40 at 40 ticks | 2.44 (2.23 to 2.48) | 2.07 (1.89 to 2.66) |
+
+The machine: `AMD Ryzen 9 5900X 12-Core Processor`, with Factorio
+2.1.25 headless. The game was a new `base/freeplay` map. Each spot was
+250 tiles from the next, and 3000 to 9900 tiles from the spawn.
+
+The probe generated 5 by 5 chunks around each spot. It checked each chunk
+with `LuaSurface.is_chunk_generated` before the first blast. Within 35
+tiles, a spot had a median of 74 trees (0 to 354), 8 native entities
+(0 to 55) and 2 rocks. About one spot in five stood on water.
+
+The same ten blasts at the gap of 15 ran on two other grounds. On bare
+ground, with every entity within 45 tiles removed, the mean was
+1.70 ms (1.57 to 1.76) in the base game and 1.57 ms (1.33 to 1.96) with
+Space Age. In a planted forest of 510 to 933 trees a spot, it was
+1.68 ms (1.54 to 1.87) and 1.64 ms (1.34 to 1.78). The natural ground
+cost more than both. Its natives, rocks and cliffs are a likely cause.
+
+The limits: the profiler gives the mean of a window, not the cost of
+the worst tick. The control varies from run to run on this desktop
+machine, so a difference below about 0.5 ms between two gaps is noise.
+The cost of one blast is within that noise in the base game. A blast
+in a large factory or a big nest hits more, and costs more.
 
 Measure one blast alone too, and write the whole update time that it
 adds, in ms, for each mode. Take it as the profiler's time over 278

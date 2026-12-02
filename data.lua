@@ -45,6 +45,12 @@ for _, name in ipairs(Ordnance.VANILLA_TECHS) do
   technologies[name] = (data.raw.technology or {})[name] ~= nil
 end
 
+-- Nuclear payload takes its packs from the vanilla Atomic bomb research.
+-- Here it sees only what a mod that loads before this one changed.
+-- data-final-fixes.lua reads the packs again after every mod's
+-- data-updates stage.
+local atomic_research = (data.raw.technology or {})[Ordnance.ATOMIC_TECH]
+
 local ordnance, husbandry, loaded = Ordnance.prototypes({
   space_travel = space_travel,
   projectile = vanilla("artillery-projectile", "artillery-projectile"),
@@ -52,6 +58,7 @@ local ordnance, husbandry, loaded = Ordnance.prototypes({
     return mods[name] ~= nil
   end),
   technologies = technologies,
+  atomic_research = atomic_research,
 })
 
 -- Every item that spoils gets an explicit weight, so that a warded item
@@ -68,7 +75,10 @@ local lifecycle = Stasis.weighted(
 ordnance = Stasis.weighted(ordnance, lift_weight)
 data:extend(lifecycle)
 data:extend(ordnance)
-data:extend({ Ordnance.slow_sticker((data.raw.sticker or {})["slowdown-sticker"]) })
+data:extend({
+  Ordnance.slow_sticker((data.raw.sticker or {})["slowdown-sticker"]),
+  Ordnance.atomic_sticker(),
+})
 
 -- The stasis ward needs these vanilla items. An overhaul mod can remove
 -- them.

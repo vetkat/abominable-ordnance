@@ -51,6 +51,24 @@ return {
   ordnance_research = { count = 250, time = 30 },
   more_payloads_research = { count = 500, time = 30 },
   orifices_research = { count = 750, time = 30 },
+  nuclear_research = { count = 1000, time = 45 },
+  atomic = {
+    -- Ticks between two atomic blasts. Each blast waits for its own gap,
+    -- so that many atomic deaths do not go off in one tick.
+    gap = 30,
+    rocket_speed = 1,
+    -- The movement modifier of an atomic monster.
+    speed = 0.6,
+    -- The sticker of an atomic monster lasts until it dies.
+    sticker_ticks = 4294967295,
+    -- The glow around an atomic monster.
+    light = {
+      sprite = "utility/light_medium",
+      scale = 2,
+      intensity = 0.6,
+      color = { r = 0.3, g = 1, b = 0.3 },
+    },
+  },
   acid_spread = 1.5,
   -- The trail pass runs every live effect, not only acid. The name
   -- stays for old saves.
@@ -93,6 +111,11 @@ return {
     fire_trail = { damage = 8, radius = 1 },
     -- Tesla: one arc at each creature near the death spot.
     tesla = { damage = 120, radius = 8, max_targets = 10 },
+    -- The atomic bomb has no record of its own. Its blast is the vanilla
+    -- atomic rocket. Without that rocket, one hit of atomic_fallback
+    -- stands in. The fallout is the hazard that stays after the blast.
+    atomic_fallback = { damage = 400, radius = 12 },
+    fallout = { damage = 20, radius = 12, ticks = 10800 },
     arc = { damage = 12, radius = 3, max_targets = 3 },
     -- How long a beam that shows an arc stays, in ticks.
     beam_ticks = 20,

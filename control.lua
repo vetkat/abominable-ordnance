@@ -108,6 +108,27 @@ script.on_event(defines.events.on_entity_cloned, function(event)
   LauncherShell.on_built(event.destination)
 end, LAUNCHER_FILTER)
 
+-- An atomic monster glows and walks slowly. The light and the sticker
+-- end with the monster, so no code removes them. The sticker is the
+-- mod's own, so this code checks no prototype.
+local function glow(monster)
+  local light = Balance.atomic.light
+  rendering.draw_light({
+    sprite = light.sprite,
+    scale = light.scale,
+    intensity = light.intensity,
+    color = light.color,
+    target = monster,
+    surface = monster.surface,
+  })
+  monster.surface.create_entity({
+    name = Names.ATOMIC_STICKER,
+    position = monster.position,
+    target = monster,
+    force = monster.force,
+  })
+end
+
 -- A loaded monster fights the natives. The engine must not destroy it
 -- when a command fails, or its payload would never go off.
 local function load_monster(monster, loadout)
@@ -117,6 +138,9 @@ local function load_monster(monster, loadout)
   storage.loaded[monster.unit_number] = { unit = monster, payloads = payloads }
   if Payloads.has_live(payloads) then
     storage.trails[monster.unit_number] = true
+  end
+  if Payloads.glows(payloads) then
+    glow(monster)
   end
   script.register_on_object_destroyed(monster)
 end
@@ -342,6 +366,7 @@ end
 
 script.on_event(defines.events.on_tick, function(event)
   Damage.run_detonations()
+  Damage.run_atomic(event.tick)
   Damage.run_hazards(event.tick)
   trail_tick(event.tick)
   feral_tick(event.tick)
@@ -379,5 +404,6 @@ if script.active_mods["factorio-test"] then
     "tests/ingame/blast_test",
     "tests/ingame/gland_test",
     "tests/ingame/loadout_test",
+    "tests/ingame/atomic_test",
   })
 end

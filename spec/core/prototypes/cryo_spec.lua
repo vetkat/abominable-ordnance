@@ -153,7 +153,7 @@ describe("the cryo ward", function()
       total = total + 1
     end
     assert.are.equal(base + cryo_only, total)
-    assert.are.equal(131, total)
+    assert.are.equal(143, total)
   end)
 
   it("makes no cryo prototype from the base kind alone", function()
@@ -287,7 +287,7 @@ describe("the cryo ward", function()
       { "space-science-pack", 1 },
       { "cryogenic-science-pack", 1 },
     }, tech.unit.ingredients)
-    assert.are.equal(41, #tech.effects)
+    assert.are.equal(45, #tech.effects)
     assert.are.same({ type = "unlock-recipe", recipe = "ao-cryo-ward" }, tech.effects[1])
     for _, effect in ipairs(tech.effects) do
       assert.truthy(effect.recipe:find("^ao%-cryo%-"), effect.recipe)
@@ -297,6 +297,6 @@ describe("the cryo ward", function()
   it("leaves the base research as it was", function()
     local tech = build()["technology/ao-stasis-ward"]
     assert.are.same({ "ao-ordnance-loading" }, tech.prerequisites)
-    assert.are.equal(41, #tech.effects)
+    assert.are.equal(45, #tech.effects)
   end)
 end)

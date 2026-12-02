@@ -25,13 +25,16 @@ end)
 test("the loaded larvae exist, one for each species and loadout", function()
   local names = Helpers.loaded_names()
   for _, species in ipairs(Species.ALL) do
-    local payloads = { "explosive", "grenade", "cluster", "acid", "poison", "slowdown", "flame" }
+    local payloads =
+      { "explosive", "grenade", "cluster", "atomic", "acid", "poison", "slowdown", "flame" }
     for _, payload in ipairs(payloads) do
       local name = "ao-" .. species.name .. "-larva-" .. payload
       assert(prototypes.item[name], name)
     end
     local pair = "ao-" .. species.name .. "-larva-acid-flame"
     assert(prototypes.item[pair], pair)
+    local atomic_pair = "ao-" .. species.name .. "-larva-atomic-acid"
+    assert(prototypes.item[atomic_pair], atomic_pair)
     -- Tesla ammo comes with Space Age. Without it, the tesla larvae are left out.
     local tesla = "ao-" .. species.name .. "-larva-tesla"
     if script.active_mods["space-age"] then
@@ -44,8 +47,35 @@ test("the loaded larvae exist, one for each species and loadout", function()
   if script.active_mods["space-age"] then
     assert(prototypes.item["ao-biter-larva-flame-tesla"], "ao-biter-larva-flame-tesla")
   end
-  local expected = script.active_mods["space-age"] and 66 or 50
+  local expected = script.active_mods["space-age"] and 78 or 60
   assert(#names == expected, #names .. " loaded names, expected " .. expected)
+end)
+
+test("an atomic larva has a warded version", function()
+  assert(prototypes.item["ao-warded-biter-larva-atomic"], "no warded atomic larva")
+end)
+
+test("the fallout damage type and the atomic sticker exist", function()
+  assert(prototypes.damage[Names.FALLOUT], "no fallout damage type")
+  local sticker = prototypes.entity[Names.ATOMIC_STICKER]
+  assert(sticker and sticker.type == "sticker", "no atomic sticker")
+end)
+
+test("Nuclear payload needs the packs of the Atomic bomb research", function()
+  local function packs(name)
+    local set = {}
+    for _, ingredient in ipairs(prototypes.technology[name].research_unit_ingredients) do
+      set[ingredient.name] = true
+    end
+    return set
+  end
+  local mine, vanilla = packs(Names.NUCLEAR_TECH), packs("atomic-bomb")
+  for name in pairs(vanilla) do
+    assert(mine[name], "Nuclear payload lacks " .. name)
+  end
+  for name in pairs(mine) do
+    assert(vanilla[name], "Nuclear payload adds " .. name)
+  end
 end)
 
 test("no larva with two payloads has a warded version", function()
