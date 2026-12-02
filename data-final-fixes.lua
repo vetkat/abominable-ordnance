@@ -67,6 +67,6 @@ end
 -- pack list there, it keeps the packs of the data stage.
 local nuclear = raw("technology", Names.NUCLEAR_TECH)
 local ingredients = Ordnance.nuclear_ingredients(nuclear, raw("technology", Ordnance.ATOMIC_TECH))
-if ingredients then
+if ingredients and nuclear and nuclear.unit then
   nuclear.unit.ingredients = ingredients
 end
