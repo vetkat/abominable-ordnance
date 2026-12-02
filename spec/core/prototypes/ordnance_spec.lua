@@ -49,12 +49,12 @@ describe("the ordnance prototypes", function()
 
   it("return a record for each loaded larva, in build order", function()
     local _, _, loaded = Ordnance.prototypes(Stubs.ordnance_opts())
-    assert.are.equal(66, #loaded)
+    assert.are.equal(78, #loaded)
     assert.are.same(
       { name = "ao-biter-larva-explosive", species = "biter", loadout = { "explosive" } },
       loaded[1]
     )
-    assert.are.equal("ao-spitter-larva-flame-tesla", loaded[66].name)
+    assert.are.equal("ao-spitter-larva-flame-tesla", loaded[78].name)
   end)
 
   it("give every larva and loaded larva the sounds of its group, and the casing none", function()
@@ -179,7 +179,7 @@ describe("the ordnance prototypes", function()
     end
   end)
 
-  it("make sixteen larva rockets with one payload that spoil into their loaded effect", function()
+  it("make eighteen larva rockets with one payload that spoil into their loaded effect", function()
     local all = build()
     local count = 0
     for key, p in pairs(all) do
@@ -191,7 +191,7 @@ describe("the ordnance prototypes", function()
         assert.are.equal("ao-larva-rocket", p.ammo_category, key)
       end
     end
-    assert.are.equal(16, count)
+    assert.are.equal(18, count)
     local acid = all["ammo/ao-spitter-larva-acid"]
     local effect = acid.spoil_to_trigger_result.trigger.action_delivery.source_effects[1]
     assert.are.equal("ao-hatch-spitter-acid", effect.effect_id)
@@ -559,7 +559,7 @@ describe("the blast payload prototypes", function()
         assert.is_table(by_name["recipe/ao-load-" .. species .. "-" .. payload])
       end
     end
-    assert.are.equal(66, #loaded)
+    assert.are.equal(78, #loaded)
     assert.are.equal("ao-biter-larva-explosive", loaded[1].name)
   end)
 
@@ -646,7 +646,7 @@ describe("the blast payload prototypes", function()
     assert.is_nil(by_name["recipe/ao-load-biter-grenade"])
     assert.is_nil(by_name["artillery-projectile/ao-larva-projectile-biter-grenade"])
     assert.is_table(by_name["ammo/ao-biter-larva-cluster"])
-    assert.are.equal(54, #loaded)
+    assert.are.equal(66, #loaded)
     assert.are.equal(8, #unlocks(by_name["technology/" .. Names.MORE_TECH]))
   end)
 
@@ -700,7 +700,7 @@ describe("the gland payload prototypes", function()
       assert.is_table(by_name["ammo/ao-biter-larva-" .. payload])
       assert.is_table(by_name["recipe/ao-load-spitter-" .. payload])
     end
-    assert.are.equal(66, #loaded)
+    assert.are.equal(78, #loaded)
   end)
 
   it("build no tesla larva when tesla ammo is left out", function()
@@ -710,7 +710,7 @@ describe("the gland payload prototypes", function()
     local by_name = Stubs.by_name(protos)
     assert.is_nil(by_name["ammo/ao-biter-larva-tesla"])
     assert.is_table(by_name["ammo/ao-biter-larva-flame"])
-    assert.are.equal(50, #loaded)
+    assert.are.equal(60, #loaded)
   end)
 
   it("build the slow sticker from the balance numbers", function()
@@ -818,8 +818,8 @@ describe("the tab of the loaded larvae", function()
     local tesla = by_name["ammo/ao-biter-larva-tesla"]
     assert.are.equal("ao-loaded-biter", explosive.subgroup)
     assert.are.equal("001", explosive.order)
-    assert.are.equal("008", tesla.order)
-    assert.are.equal("008", by_name["recipe/ao-load-biter-tesla"].order)
+    assert.are.equal("009", tesla.order)
+    assert.are.equal("009", by_name["recipe/ao-load-biter-tesla"].order)
     assert.are.equal("ao-loaded-spitter", by_name["ammo/ao-spitter-larva-acid"].subgroup)
   end)
 
@@ -851,9 +851,9 @@ describe("the larvae with two payloads", function()
     return Stubs.by_name(protos), loaded
   end
 
-  it("build 33 loaded larvae for each species", function()
+  it("build 39 loaded larvae for each species", function()
     local by_name, loaded = built()
-    assert.are.equal(66, #loaded)
+    assert.are.equal(78, #loaded)
     assert.is_table(by_name["ammo/ao-biter-larva-explosive-acid"])
     assert.is_table(by_name["artillery-projectile/ao-larva-projectile-spitter-flame-tesla"])
     assert.is_nil(by_name["ammo/ao-biter-larva-explosive-grenade"])
@@ -886,7 +886,7 @@ describe("the larvae with two payloads", function()
     assert.are.equal(6, #item.icons)
     assert.are.equal("ao-biter-larva-grenade", item.factoriopedia_alternative)
     assert.are.equal("ao-loaded-biter", item.subgroup)
-    assert.are.equal("014", item.order)
+    assert.are.equal("015", item.order)
     assert.are.same({
       "ao-name.loaded-2",
       { "ao-species-capital.biter" },
@@ -911,28 +911,9 @@ describe("the larvae with two payloads", function()
     assert.are_not.equal(more_icons, tech.icons)
   end)
 
-  it("give each loading recipe to exactly one research", function()
-    local by_name = built()
-    local owners = {}
-    for _, name in ipairs({ Names.ORDNANCE_TECH, Names.MORE_TECH, Names.ORIFICES_TECH }) do
-      for _, effect in ipairs(by_name["technology/" .. name].effects) do
-        owners[effect.recipe] = (owners[effect.recipe] or 0) + 1
-      end
-    end
-    local recipes = 0
-    for key, p in pairs(by_name) do
-      if key:find("^recipe/ao%-load%-") then
-        recipes = recipes + 1
-        assert.are.equal(1, owners[p.name], p.name)
-      end
-    end
-    assert.are.equal(66, recipes)
-    assert.are.equal(10, #by_name["technology/" .. Names.MORE_TECH].effects)
-  end)
-
   it("build nothing with a payload that is left out", function()
     local by_name, loaded = built({ flame = true })
-    assert.are.equal(50, #loaded)
+    assert.are.equal(60, #loaded)
     local exists = {}
     for _, record in ipairs(loaded) do
       exists[record.name] = true
@@ -960,5 +941,108 @@ describe("the larvae with two payloads", function()
     local by_name =
       built({ acid = true, poison = true, slowdown = true, flame = true, tesla = true })
     assert.is_nil(by_name["technology/" .. Names.ORIFICES_TECH])
+  end)
+end)
+
+describe("the atomic prototypes", function()
+  local function built(left_out)
+    local opts = Stubs.ordnance_opts()
+    opts.left_out = left_out
+    local protos, _, loaded = Ordnance.prototypes(opts)
+    return Stubs.by_name(protos), loaded
+  end
+
+  it("build 39 loaded larvae for each species", function()
+    local by_name, loaded = built()
+    assert.are.equal(78, #loaded)
+    assert.is_table(by_name["ammo/ao-biter-larva-atomic"])
+    assert.is_table(by_name["ammo/ao-spitter-larva-atomic-tesla"])
+    assert.is_nil(by_name["ammo/ao-biter-larva-explosive-atomic"])
+    assert.are.equal("004", by_name["ammo/ao-biter-larva-atomic"].order)
+    assert.are.equal("009", by_name["ammo/ao-biter-larva-tesla"].order)
+  end)
+
+  it("unlock every atomic recipe with Nuclear payload", function()
+    local by_name = built()
+    local tech = by_name["technology/" .. Names.NUCLEAR_TECH]
+    assert.are.equal(12, #tech.effects)
+    assert.are.same({ Names.ORIFICES_TECH, "atomic-bomb" }, tech.prerequisites)
+    assert.are.equal(1000, tech.unit.count)
+    assert.are.equal(45, tech.unit.time)
+    assert.are.same({
+      { "automation-science-pack", 1 },
+      { "logistic-science-pack", 1 },
+      { "chemical-science-pack", 1 },
+      { "military-science-pack", 1 },
+      { "production-science-pack", 1 },
+      { "utility-science-pack", 1 },
+    }, tech.unit.ingredients)
+  end)
+
+  it("give each loading recipe to exactly one of the four researches", function()
+    local by_name = built()
+    local owners = {}
+    local techs = { Names.ORDNANCE_TECH, Names.MORE_TECH, Names.ORIFICES_TECH, Names.NUCLEAR_TECH }
+    for _, name in ipairs(techs) do
+      for _, effect in ipairs(by_name["technology/" .. name].effects) do
+        owners[effect.recipe] = (owners[effect.recipe] or 0) + 1
+      end
+    end
+    local recipes = 0
+    for key, p in pairs(by_name) do
+      if key:find("^recipe/ao%-load%-") then
+        recipes = recipes + 1
+        assert.are.equal(1, owners[p.name], p.name)
+      end
+    end
+    assert.are.equal(78, recipes)
+    assert.are.equal(50, #by_name["technology/" .. Names.ORIFICES_TECH].effects)
+  end)
+
+  it("build nothing atomic when the atomic bomb is left out", function()
+    local by_name, loaded = built({ atomic = true })
+    assert.are.equal(66, #loaded)
+    assert.is_nil(by_name["technology/" .. Names.NUCLEAR_TECH])
+    assert.is_nil(by_name["ammo/ao-biter-larva-atomic"])
+  end)
+
+  it("keep the prerequisites of MOAR PAYLOADS", function()
+    local tech = built()["technology/" .. Names.MORE_TECH]
+    assert.are.same({ Names.ORDNANCE_TECH, "military-4", "flamethrower" }, tech.prerequisites)
+  end)
+
+  it("drop the Atomic bomb research when it does not exist", function()
+    local opts = Stubs.ordnance_opts()
+    opts.technologies["atomic-bomb"] = nil
+    opts.atomic_packs = nil
+    local tech = Stubs.by_name((Ordnance.prototypes(opts)))["technology/" .. Names.NUCLEAR_TECH]
+    assert.are.same({ Names.ORIFICES_TECH }, tech.prerequisites)
+    local orifices = built()["technology/" .. Names.ORIFICES_TECH]
+    assert.are.same(orifices.unit.ingredients, tech.unit.ingredients)
+  end)
+
+  it("need MOAR PAYLOADS when Expand Orifices I does not exist", function()
+    local glands = { acid = true, poison = true, slowdown = true, flame = true, tesla = true }
+    local by_name = built(glands)
+    assert.is_nil(by_name["technology/" .. Names.ORIFICES_TECH])
+    local tech = by_name["technology/" .. Names.NUCLEAR_TECH]
+    assert.are.same({ Names.MORE_TECH, "atomic-bomb" }, tech.prerequisites)
+    assert.are.equal(2, #tech.effects)
+  end)
+
+  it("build the damage type of the fallout", function()
+    assert.is_table(built()["damage-type/" .. Names.FALLOUT])
+    assert.is_table(built({ atomic = true })["damage-type/" .. Names.FALLOUT])
+  end)
+
+  it("build the sticker of an atomic monster from the balance numbers", function()
+    local s = Ordnance.atomic_sticker()
+    assert.are.equal("sticker", s.type)
+    assert.are.equal(Names.ATOMIC_STICKER, s.name)
+    assert.are.equal(4294967295, s.duration_in_ticks)
+    assert.are.equal(0.6, s.target_movement_modifier)
+    assert.is_true(s.hidden)
+    assert.is_nil(s.animation)
+    assert.is_nil(s.damage_per_tick)
   end)
 end)

@@ -16,6 +16,7 @@ return {
   ORDNANCE_TECH = "ao-ordnance-loading",
   MORE_TECH = "ao-more-payloads",
   ORIFICES_TECH = "ao-expand-orifices-1",
+  NUCLEAR_TECH = "ao-nuclear-payload",
   TAMED = "ao-tamed",
   LAUNCHER = "ao-larva-launcher",
   AMMO = "ao-larva-rocket",
@@ -62,6 +63,13 @@ return {
   FLAME = "ao-flame",
   FLAME_TRAIL = "ao-flame-trail",
   BEAM = "ao-tesla-beam",
+  -- The damage type of the fallout, which nothing resists.
+  FALLOUT = "ao-fallout",
+  -- The sticker that slows an atomic monster while it lives.
+  ATOMIC_STICKER = "ao-atomic-sticker",
+  -- The vanilla rocket and explosion of the atomic bomb.
+  ATOMIC_ROCKET = "atomic-rocket",
+  NUKE_EXPLOSION = "nuke-explosion",
   -- The vanilla fire that a tree burns with.
   TREE_FIRE = "fire-flame-on-tree",
 }

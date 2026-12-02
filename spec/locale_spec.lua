@@ -25,6 +25,7 @@ local SECTION = {
   ["ammo-category"] = "ammo-category-name",
   ["item-subgroup"] = "item-subgroup-name",
   ["item-group"] = "item-group-name",
+  ["damage-type"] = "damage-type-name",
   shortcut = "shortcut-name",
 }
 

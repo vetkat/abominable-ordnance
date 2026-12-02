@@ -16,6 +16,10 @@ local Ordnance = {}
 -- Ordnance.prototypes.
 Ordnance.VANILLA_TECHS = { "military-4", "flamethrower" }
 
+-- The vanilla research that Nuclear payload needs, when it exists. It is
+-- not in VANILLA_TECHS: More payloads must not need it.
+Ordnance.ATOMIC_TECH = "atomic-bomb"
+
 -- The fields of the vanilla artillery projectile that a larva rocket
 -- copies: how it looks in flight and on the map.
 local PROJECTILE_LOOKS =
@@ -213,6 +217,36 @@ local function expand_orifices(recipes, has_more)
   })
 end
 
+-- Nuclear payload unlocks the recipes of a loadout with an atomic bomb.
+-- Its packs are atomic_packs, or those of Expand Orifices I when that is
+-- nil. It needs Expand Orifices I when made, else More payloads when
+-- made, else Ordnance loading, and Atomic bomb when has_atomic is true.
+-- It returns nil for an empty recipe list.
+local function nuclear_payload(recipes, atomic_packs, has_atomic, made)
+  if #recipes == 0 then
+    return nil
+  end
+  local first = Names.ORDNANCE_TECH
+  if made.orifices then
+    first = Names.ORIFICES_TECH
+  elseif made.more then
+    first = Names.MORE_TECH
+  end
+  local prerequisites = { first }
+  if has_atomic then
+    prerequisites[2] = Ordnance.ATOMIC_TECH
+  end
+  return Common.technology({
+    name = Names.NUCLEAR_TECH,
+    icons = Graphics.tech_icon("ordnance-loading.png"),
+    prerequisites = prerequisites,
+    count = Balance.nuclear_research.count,
+    time = Balance.nuclear_research.time,
+    packs = atomic_packs or LATE_PACKS,
+    unlocks = Common.names(recipes),
+  })
+end
+
 -- Larvae, the incubator, its remnants and their recipes. Returns the
 -- prototypes and the recipes.
 local function incubation(space_travel)
@@ -258,10 +292,11 @@ end
 
 -- Larva rockets, their projectiles, the casing, the chamber with its
 -- remnants, their recipes and their technologies. A loadout with a
--- payload in left_out gets nothing. Returns the prototypes, the recipes
--- and a record { name, species, loadout } of each loaded larva in build
--- order.
-local function loading(projectile_looks, space_travel, left_out, technologies)
+-- payload in left_out gets nothing. Returns the prototypes and the
+-- recipes. It also returns a record { name, species, loadout } of each
+-- loaded larva in build order. atomic_packs is the list of packs of
+-- Nuclear payload, or nil.
+local function loading(projectile_looks, space_travel, left_out, technologies, atomic_packs)
   local out = {
     { type = "recipe-category", name = Names.LOADING },
     { type = "ammo-category", name = Names.AMMO },
@@ -274,6 +309,7 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
     [Names.ORDNANCE_TECH] = { casing_recipe },
     [Names.MORE_TECH] = {},
     [Names.ORIFICES_TECH] = {},
+    [Names.NUCLEAR_TECH] = {},
   }
   for _, species in ipairs(Species.ALL) do
     -- The place of a loadout in the list of its species orders the row.
@@ -344,7 +380,14 @@ local function loading(projectile_looks, space_travel, left_out, technologies)
   out[#out + 1] = ordnance_loading(ordnance_recipes)
   local more = more_payloads(by_tech[Names.MORE_TECH], technologies)
   out[#out + 1] = more
-  out[#out + 1] = expand_orifices(by_tech[Names.ORIFICES_TECH], more ~= nil)
+  local orifices = expand_orifices(by_tech[Names.ORIFICES_TECH], more ~= nil)
+  out[#out + 1] = orifices
+  out[#out + 1] = nuclear_payload(
+    by_tech[Names.NUCLEAR_TECH],
+    atomic_packs,
+    technologies[Ordnance.ATOMIC_TECH],
+    { more = more ~= nil, orifices = orifices ~= nil }
+  )
   return out, recipes, loaded
 end
 
@@ -537,6 +580,19 @@ function Ordnance.slow_sticker(vanilla)
   }
 end
 
+-- The sticker of an atomic monster. It slows the monster for as long as
+-- it lives, shows nothing and deals no damage.
+function Ordnance.atomic_sticker()
+  local n = Balance.atomic
+  return {
+    type = "sticker",
+    name = Names.ATOMIC_STICKER,
+    hidden = true,
+    duration_in_ticks = n.sticker_ticks,
+    target_movement_modifier = n.speed,
+  }
+end
+
 -- The beam of a tesla death: a copy of the vanilla beam that does
 -- nothing. The script shows it and deals the damage.
 local function beam(vanilla)
@@ -601,11 +657,19 @@ end
 -- The larva rockets copy the looks of the vanilla artillery projectile
 -- in opts.projectile. opts.space_travel is true when the game has space
 -- travel.
+--
+-- opts.atomic_packs lists the science pack names of the vanilla Atomic
+-- bomb research, or is nil.
 function Ordnance.prototypes(opts)
-  local out = {}
+  local out = { { type = "damage-type", name = Names.FALLOUT } }
   local incubation_protos, husbandry = incubation(opts.space_travel)
-  local loading_protos, loading_recipes, loaded =
-    loading(opts.projectile, opts.space_travel, opts.left_out or {}, opts.technologies or {})
+  local loading_protos, loading_recipes, loaded = loading(
+    opts.projectile,
+    opts.space_travel,
+    opts.left_out or {},
+    opts.technologies or {},
+    opts.atomic_packs
+  )
   for _, list in ipairs({
     incubation_protos,
     husbandry,

@@ -6,7 +6,7 @@ local Species = require("core.species")
 local BITER, SPITTER = Species.ALL[1], Species.ALL[2]
 
 describe("the payload table", function()
-  it("lists the five payloads, with their items", function()
+  it("lists the nine payloads, with their items", function()
     local items = {}
     for _, p in ipairs(Payloads.ALL) do
       items[p.name] = p.item
@@ -15,6 +15,7 @@ describe("the payload table", function()
       explosive = "explosive-rocket",
       grenade = "grenade",
       cluster = "cluster-grenade",
+      atomic = "atomic-bomb",
       acid = "sulfuric-acid-barrel",
       poison = "poison-capsule",
       slowdown = "slowdown-capsule",
@@ -112,7 +113,7 @@ describe("the death plans", function()
       {
         payload = "poison",
         entities = { { name = "ao-poison-cloud", position = p } },
-        hazard = { ticks = 1200 },
+        hazard = { ticks = 1200, payload = "poison" },
       },
     }, Payloads.on_death({ "poison" }, p, all))
   end)
@@ -122,7 +123,7 @@ describe("the death plans", function()
     local plan = Payloads.on_death({ "acid" }, p, all)[1]
     assert.are.equal("acid", plan.payload)
     assert.is_nil(plan.hit)
-    assert.are.same({ ticks = 900 }, plan.hazard)
+    assert.are.same({ ticks = 900, payload = "acid" }, plan.hazard)
     local spots = {}
     for _, e in ipairs(plan.entities) do
       assert.are.equal("ao-acid-pool", e.name)
@@ -138,7 +139,7 @@ describe("the death plans", function()
     end
     local plan = Payloads.on_death({ "poison" }, p, none)[1]
     assert.are.same({}, plan.entities)
-    assert.are.same({ ticks = 1200 }, plan.hazard)
+    assert.are.same({ ticks = 1200, payload = "poison" }, plan.hazard)
   end)
 
   it("give each entity its own position table", function()
@@ -285,6 +286,7 @@ describe("the blast payloads", function()
       poison = Names.ORDNANCE_TECH,
       grenade = Names.MORE_TECH,
       cluster = Names.MORE_TECH,
+      atomic = Names.NUCLEAR_TECH,
       slowdown = Names.MORE_TECH,
       flame = Names.MORE_TECH,
       tesla = Names.MORE_TECH,
@@ -339,15 +341,22 @@ describe("the gland payloads", function()
     return true
   end
 
-  it("list eight payloads in the order of the spec", function()
+  it("list nine payloads in the order of the spec", function()
     local names = {}
     for _, p in ipairs(Payloads.ALL) do
       names[#names + 1] = p.name
     end
-    assert.are.same(
-      { "explosive", "grenade", "cluster", "acid", "poison", "slowdown", "flame", "tesla" },
-      names
-    )
+    assert.are.same({
+      "explosive",
+      "grenade",
+      "cluster",
+      "atomic",
+      "acid",
+      "poison",
+      "slowdown",
+      "flame",
+      "tesla",
+    }, names)
   end)
 
   it("hurt the classes of the spec", function()
@@ -356,6 +365,7 @@ describe("the gland payloads", function()
       grenade = { creature = true, plant = true, rock = true, building = true },
       cluster = { creature = true, plant = true, rock = true, building = true },
       cluster_blast = { creature = true, plant = true, rock = true, building = true },
+      atomic = { creature = true, plant = true, rock = true, building = true },
       acid = { creature = true, plant = true, building = true },
       flame = { creature = true, plant = true, building = true },
       poison = { creature = true, plant = true },
@@ -412,7 +422,7 @@ describe("the gland payloads", function()
     local plan = Payloads.on_death({ "flame" }, { x = 0, y = 0 }, exists)[1]
     assert.are.equal(5, #plan.entities)
     assert.are.equal(Names.FLAME, plan.entities[1].name)
-    assert.are.same({ ticks = 600 }, plan.hazard)
+    assert.are.same({ ticks = 600, payload = "flame" }, plan.hazard)
     assert.are.same({ radius = 3, trees = 10, entity = Names.TREE_FIRE }, plan.ignite)
   end)
 
@@ -422,7 +432,7 @@ describe("the gland payloads", function()
     end
     local plan = Payloads.on_death({ "flame" }, { x = 0, y = 0 }, none)[1]
     assert.are.same({}, plan.entities)
-    assert.are.same({ ticks = 600 }, plan.hazard)
+    assert.are.same({ ticks = 600, payload = "flame" }, plan.hazard)
     assert.is_nil(plan.ignite)
   end)
 
@@ -504,6 +514,7 @@ describe("the loadouts", function()
       explosive = "blast",
       grenade = "blast",
       cluster = "blast",
+      atomic = "blast",
       acid = "gland",
       poison = "gland",
       slowdown = "gland",
@@ -513,22 +524,31 @@ describe("the loadouts", function()
   end)
 
   it("list one loadout for each payload with one slot", function()
-    assert.are.same(
-      { "explosive", "grenade", "cluster", "acid", "poison", "slowdown", "flame", "tesla" },
-      keys(1)
-    )
+    assert.are.same({
+      "explosive",
+      "grenade",
+      "cluster",
+      "atomic",
+      "acid",
+      "poison",
+      "slowdown",
+      "flame",
+      "tesla",
+    }, keys(1))
     assert.are.same({}, keys(0))
   end)
 
   it("list the single loadouts, then the double ones, with two slots", function()
     local k = keys(2)
-    assert.are.equal(33, #k)
-    assert.are.equal("tesla", k[8])
-    assert.are.equal("explosive-acid", k[9])
-    assert.are.equal("explosive-tesla", k[13])
-    assert.are.equal("cluster-tesla", k[23])
-    assert.are.equal("acid-poison", k[24])
-    assert.are.equal("flame-tesla", k[33])
+    assert.are.equal(39, #k)
+    assert.are.equal("tesla", k[9])
+    assert.are.equal("explosive-acid", k[10])
+    assert.are.equal("explosive-tesla", k[14])
+    assert.are.equal("cluster-tesla", k[24])
+    assert.are.equal("atomic-acid", k[25])
+    assert.are.equal("atomic-tesla", k[29])
+    assert.are.equal("acid-poison", k[30])
+    assert.are.equal("flame-tesla", k[39])
   end)
 
   it("put only a later gland payload in the second slot", function()
@@ -554,11 +574,11 @@ describe("the loadouts", function()
       end
       return out
     end
-    assert.are.equal(25, #present(2))
+    assert.are.equal(30, #present(2))
     for _, loadout in ipairs(present(2)) do
       assert.is_nil(Payloads.key(loadout):find("tesla", 1, true))
     end
-    assert.are.equal(7, #present(1))
+    assert.are.equal(8, #present(1))
     assert.is_false(Payloads.present({ "acid", "tesla" }, { tesla = true }))
     assert.is_true(Payloads.present({ "acid", "flame" }, { tesla = true }))
     assert.is_true(Payloads.present({ "acid" }, {}))
@@ -648,5 +668,123 @@ describe("the loadouts", function()
       Payloads.icons({ "grenade", "glitter" })
     )
     assert.are.same({}, Payloads.items({}))
+  end)
+end)
+
+describe("the atomic payload", function()
+  local exists = function()
+    return true
+  end
+  local function without(...)
+    local gone = {}
+    for _, name in ipairs({ ... }) do
+      gone[name] = true
+    end
+    return function(name)
+      return not gone[name]
+    end
+  end
+
+  it("is a blast payload that hurts every class", function()
+    for _, class in ipairs(Payloads.CLASSES) do
+      assert.is_true(Payloads.hits("atomic", class), class)
+    end
+    assert.are.equal("explosion", Payloads.damage_type("atomic"))
+    for _, loadout in ipairs(Payloads.loadouts(2)) do
+      assert.are_not.equal("atomic", loadout[2])
+    end
+  end)
+
+  it("has no live effect", function()
+    assert.are.same({}, Payloads.live({ "atomic" }))
+    assert.is_false(Payloads.has_live({ "atomic" }))
+    assert.is_true(Payloads.has_live({ "atomic", "acid" }))
+  end)
+
+  it("glows, alone and with a second payload", function()
+    assert.is_true(Payloads.glows({ "atomic" }))
+    assert.is_true(Payloads.glows({ "atomic", "poison" }))
+    assert.is_false(Payloads.glows({ "explosive", "poison" }))
+    assert.is_false(Payloads.glows({}))
+  end)
+
+  it("waits in a queue of its own", function()
+    assert.is_true(Payloads.own_queue("atomic"))
+    assert.is_false(Payloads.own_queue("grenade"))
+    assert.is_false(Payloads.own_queue("fallout"))
+    assert.is_false(Payloads.own_queue("glitter"))
+  end)
+
+  it("gives every loadout with an atomic bomb to Nuclear payload", function()
+    assert.are.equal("ao-nuclear-payload", Names.NUCLEAR_TECH)
+    assert.are.equal(Names.NUCLEAR_TECH, Payloads.tech({ "atomic" }))
+    assert.are.equal(Names.NUCLEAR_TECH, Payloads.tech({ "atomic", "acid" }))
+    assert.are.equal(Names.ORIFICES_TECH, Payloads.tech({ "explosive", "acid" }))
+    assert.are.equal(Names.MORE_TECH, Payloads.tech({ "grenade" }))
+    assert.is_nil(Payloads.tech({}))
+    assert.is_nil(Payloads.tech({ "glitter" }))
+  end)
+
+  it("fires the vanilla rocket and starts a fallout when it dies", function()
+    local plan = Payloads.on_death({ "atomic" }, { x = 1, y = 2 }, exists)[1]
+    assert.are.same({ name = "atomic-rocket", speed = 1 }, plan.projectile)
+    assert.are.same({ ticks = 10800, payload = "fallout" }, plan.hazard)
+    assert.are.same({}, plan.entities)
+    assert.is_nil(plan.hit)
+  end)
+
+  it("deals one hit with a picture when the rocket is gone", function()
+    local plan = Payloads.on_death({ "atomic" }, { x = 1, y = 2 }, without("atomic-rocket"))[1]
+    assert.is_nil(plan.projectile)
+    assert.are.same({ damage = 400, radius = 12 }, plan.hit)
+    assert.are.same({ { name = "nuke-explosion", position = { x = 1, y = 2 } } }, plan.entities)
+    assert.are.same({ ticks = 10800, payload = "fallout" }, plan.hazard)
+  end)
+
+  it("still deals the hit when the picture is gone too", function()
+    local none = without("atomic-rocket", "nuke-explosion")
+    local plan = Payloads.on_death({ "atomic" }, { x = 0, y = 0 }, none)[1]
+    assert.are.same({}, plan.entities)
+    assert.are.same({ damage = 400, radius = 12 }, plan.hit)
+  end)
+
+  it("gives no other plan a projectile", function()
+    for _, name in ipairs({ "explosive", "grenade", "cluster", "acid", "flame", "tesla" }) do
+      assert.is_nil(Payloads.on_death({ name }, { x = 0, y = 0 }, exists)[1].projectile, name)
+    end
+  end)
+
+  it("keeps its numbers in the balance table", function()
+    assert.is_nil(Balance.payload_damage.atomic)
+    assert.are.equal(30, Balance.atomic.gap)
+    assert.are.same({ count = 1000, time = 45 }, Balance.nuclear_research)
+  end)
+end)
+
+describe("the fallout", function()
+  it("hurts creatures and plants only, with its own damage type", function()
+    assert.is_true(Payloads.hits("fallout", "creature"))
+    assert.is_true(Payloads.hits("fallout", "plant"))
+    assert.is_false(Payloads.hits("fallout", "rock"))
+    assert.is_false(Payloads.hits("fallout", "building"))
+    assert.are.equal("ao-fallout", Payloads.damage_type("fallout"))
+    assert.are.same({ damage = 20, radius = 12, ticks = 10800 }, Payloads.numbers("fallout"))
+  end)
+
+  it("is no payload of a larva", function()
+    assert.is_nil(Payloads.decode("ao-hatch-biter-fallout"))
+    for _, loadout in ipairs(Payloads.loadouts(2)) do
+      assert.is_nil(Payloads.key(loadout):find("fallout", 1, true))
+    end
+  end)
+
+  it("names the payload of each hazard plan", function()
+    local exists = function()
+      return true
+    end
+    for _, name in ipairs({ "acid", "poison", "flame" }) do
+      local plan = Payloads.on_death({ name }, { x = 0, y = 0 }, exists)[1]
+      assert.are.equal(name, plan.hazard.payload)
+    end
   end)
 end)

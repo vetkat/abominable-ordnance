@@ -25,6 +25,10 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   payload. The monster runs the live effect of each payload that has
   one, and both death effects fire when it dies. It goes feral 2 tiles
   further out and turns unstable twice as fast.
+- The atomic bomb payload and the research Nuclear payload. The research
+  unlocks the loading recipes of a larva with an atomic bomb, alone or
+  with a second payload. A dying atomic monster leaves a fallout that
+  hurts creatures and plants.
 
 ### Changed
 

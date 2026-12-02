@@ -339,7 +339,7 @@ local function start_hazard(d, plan)
   storage.hazards[storage.hazard_counter] = Hazards.new(
     d.surface,
     d.position,
-    plan.payload,
+    plan.hazard.payload,
     d.force,
     game.tick,
     plan.hazard.ticks,
