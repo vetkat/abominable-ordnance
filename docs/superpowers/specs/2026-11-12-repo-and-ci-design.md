@@ -160,6 +160,11 @@ The [Lua tooling spec](2026-11-13-lua-tooling-design.md) adds
 `make gates`, `make format`, the API folder, StyLua and LuaLS to these
 targets.
 
+A later change took `make fast` from about 35 seconds to about 8. The
+coverage floor moved from `make lua` to `make coverage`, which runs in
+`make check` and in the CI job `lua`. `make fast` runs its three targets
+at the same time.
+
 The PR checks (`pr_checks.py`) need a PR title and a list of changed files,
 so they run only in CI, outside Make.
 

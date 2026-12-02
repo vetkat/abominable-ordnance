@@ -113,7 +113,12 @@ def test_stylua_passes_two_space_indents(tmp_path):
 LIBRARY = ROOT / ".factorio-api/factorio"
 
 
-def luals_check(tmp_path, source):
+BAD_EVENT = "script.on_event(defines.events.on_entity_dyed, function() end)\n"
+
+
+def luals_check(tmp_path, files):
+    """Run the LuaLS gate of make lua in a new folder with these files."""
+    from tools import luals_config
     luals = shutil.which("lua-language-server")
     assert luals, "lua-language-server is missing: see README.md"
     assert LIBRARY.exists(), "the API folder is missing: run make gates"
@@ -123,24 +128,63 @@ def luals_check(tmp_path, source):
     config["runtime.plugin"] = str(LIBRARY / "plugin.lua")
     config["workspace.library"] = [str(LIBRARY / "library")]
     (work / ".luarc.json").write_text(json.dumps(config), encoding="utf-8")
-    (work / "control.lua").write_text(source, encoding="utf-8")
-    return run([luals, "--check", ".", "--checklevel=Warning",
-                "--logpath", str(tmp_path / "log")], cwd=work)
+    assert luals_config.main([str(work / ".luarc.json"), str(work / "check.json")]) == 0
+    for name, text in files.items():
+        (work / name).parent.mkdir(parents=True, exist_ok=True)
+        (work / name).write_text(text, encoding="utf-8")
+    return run([luals, "--check", ".", "--checklevel=Warning", "--configpath",
+                "check.json", "--logpath", str(tmp_path / "log")], cwd=work)
 
 
 @pytest.mark.gates
 def test_luals_fails_on_an_unknown_event(tmp_path):
-    result = luals_check(
-        tmp_path, "script.on_event(defines.events.on_entity_dyed, function() end)\n")
+    result = luals_check(tmp_path, {"control.lua": BAD_EVENT})
     assert result.returncode == 1
     assert "undefined-field" in result.stdout + result.stderr
 
 
 @pytest.mark.gates
 def test_luals_passes_a_known_event(tmp_path):
-    result = luals_check(
-        tmp_path, "script.on_event(defines.events.on_entity_died, function() end)\n")
+    result = luals_check(tmp_path, {"control.lua": BAD_EVENT.replace("dyed", "died")})
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.gates
+def test_luals_skips_a_problem_in_a_spec(tmp_path):
+    # .luarc.json reads spec/ for the editor. The gate must not, because
+    # LuaLS has no types for the busted assertions.
+    result = luals_check(tmp_path, {"control.lua": "return 1\n",
+                                    "spec/bad_spec.lua": BAD_EVENT})
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.gates
+def test_luals_still_fails_on_the_mod_next_to_a_bad_spec(tmp_path):
+    result = luals_check(tmp_path, {"control.lua": BAD_EVENT,
+                                    "spec/bad_spec.lua": BAD_EVENT})
+    assert result.returncode == 1
+    output = result.stdout + result.stderr
+    assert "control.lua" in output and "bad_spec.lua" not in output
+
+
+def planned(target):
+    """The commands that a Make target runs, with those of the targets it
+    calls. CI's tools job has no busted, so the plan names one. make
+    tools runs this test, and its flags must not reach this make: they
+    add lines to the plan."""
+    env = {k: v for k, v in NO_GIT_ENV.items() if k not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL")}
+    return subprocess.run(["make", "--no-print-directory", "-n", "BUSTED=busted", target],
+                          cwd=ROOT, env=env, capture_output=True, text=True,
+                          check=True).stdout.splitlines()
+
+
+def test_make_lua_checks_with_the_gate_settings():
+    lines = planned("lua")
+    write = "python3 -m tools.luals_config .luarc.json build/luarc.check.json"
+    check = [line for line in lines if line.startswith("lua-language-server ")]
+    assert len(check) == 1, lines
+    assert "--configpath build/luarc.check.json" in check[0]
+    assert write in lines and lines.index(write) < lines.index(check[0])
 
 
 def test_styluaignore_lists_every_luacheck_exclusion():
@@ -217,3 +261,36 @@ def test_make_format_rewrites_only_tracked_files_outside_the_exclusions(tmp_path
     after = {name: (tmp_path / "repo" / name).read_text(encoding="utf-8") for name in files}
     assert after["core/bad.lua"] != BAD_LUA
     assert after["scratch/bad.lua"] == after["spec/fixtures/bad.lua"] == BAD_LUA
+
+
+COVERAGE = ["luacov", "python3 -m tools.coverage_floor build/luacov.report.out"]
+
+
+def test_the_commit_gate_runs_the_unit_tests_without_coverage():
+    # The line hook of luacov makes the unit tests about 25 times slower.
+    lines = planned("fast")
+    busted = [line for line in lines if "busted" in line]
+    assert len(busted) == 1 and "--coverage" not in busted[0], lines
+    assert not set(COVERAGE) & set(lines)
+
+
+def test_make_coverage_runs_the_unit_tests_with_the_coverage_floor():
+    lines = planned("coverage")
+    busted = [i for i, line in enumerate(lines) if "busted" in line and "--coverage" in line]
+    assert len(busted) == 1, lines
+    assert lines[busted[0] + 1:] == COVERAGE
+
+
+def test_make_check_keeps_the_coverage_floor():
+    assert set(COVERAGE) <= set(planned("check"))
+
+
+def test_the_commit_gate_runs_its_three_targets_at_the_same_time():
+    lines = planned("fast")
+    calls = [line for line in lines if line.endswith(" text lua tools")]
+    assert len(calls) == 1 and " -j3 " in calls[0], lines
+
+
+def test_the_git_hook_runs_the_commit_gate():
+    hook = (ROOT / ".githooks/pre-commit").read_text(encoding="utf-8")
+    assert hook.rstrip().endswith("\nexec make fast")
