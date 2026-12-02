@@ -81,6 +81,13 @@ For VS Code, the FMTK extension (Factorio Modding Tool Kit) gives a
 debugger and a profiler for the running game. If it offers to write
 `.luarc.json`, keep the committed file.
 
+`.luarc.json` holds the settings for the editor. It reads `spec/`, so a
+search for references finds the calls in the specs. `make lua` does not
+check `spec/`: it writes its own settings to `build/luarc.check.json`
+with `tools/luals_config.py`. So an editor shows about 1,000 problems
+in `spec/`, most of them on the busted assertions. Expect them, and do
+not fix them.
+
 To move to a new FMTK version:
 
 1. Change the version of `factoriomod-debug` in `package.json`.

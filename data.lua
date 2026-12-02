@@ -15,13 +15,16 @@ local space_travel = feature_flags["space_travel"] == true
 
 local Common = require("core.prototypes.common")
 
+-- The one place that reads data.raw with a key that the code builds.
+---@return table?
+local function raw(kind, name)
+  return (data.raw[kind] or {})[name]
+end
+
 -- The larva launcher copies vanilla artillery. Another mod can remove
 -- it, and the mod can't work without it.
 local function vanilla(kind, name)
-  return assert(
-    (data.raw[kind] or {})[name],
-    "Abominable Ordnance needs the vanilla " .. kind .. " " .. name
-  )
+  return assert(raw(kind, name), "Abominable Ordnance needs the vanilla " .. kind .. " " .. name)
 end
 
 -- A payload whose item does not exist is left out. Another mod can
@@ -29,7 +32,7 @@ end
 -- that loads before this one removed.
 local function item_exists(name)
   for kind in pairs(defines.prototypes.item) do
-    if (data.raw[kind] or {})[name] then
+    if raw(kind, name) then
       return true
     end
   end
@@ -80,7 +83,7 @@ Common.append(sources, ordnance)
 -- data-final-fixes.lua, still breaks the load.
 local has = {}
 for _, need in ipairs(Stasis.CRYO.needs) do
-  has[Stasis.key(need.type, need.name)] = (data.raw[need.type] or {})[need.name] ~= nil
+  has[Stasis.key(need.type, need.name)] = raw(need.type, need.name) ~= nil
 end
 -- The ward recipe runs where Aquilo's pressure holds, so read it from the
 -- planet and not from a number of our own.

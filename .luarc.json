@@ -5,7 +5,7 @@
   "runtime.plugin": ".factorio-api/factorio/plugin.lua",
   "workspace.library": [".factorio-api/factorio/library"],
   "workspace.ignoreDir": [
-    ".factorio-api", "spec", "tools", "build", "node_modules", "docs",
+    ".factorio-api", "tools", "build", "node_modules", "docs",
     ".lua", ".luarocks", ".install"
   ],
   "workspace.checkThirdParty": false,

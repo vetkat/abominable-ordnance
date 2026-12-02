@@ -10,6 +10,8 @@ local LauncherPrototypes = require("core.prototypes.launcher")
 local Names = require("core.names")
 local Ordnance = require("core.prototypes.ordnance")
 
+-- The one place that reads data.raw with a key that the code builds.
+---@return table?
 local function raw(kind, name)
   return (data.raw[kind] or {})[name]
 end
