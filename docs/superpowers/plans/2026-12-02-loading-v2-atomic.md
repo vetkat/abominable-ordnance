@@ -104,14 +104,14 @@ These are the totals of the spec.
 
 ## Decisions the plan makes
 
-Two facts of the probe failed. The maintainer decides both before the
-build, and the other calls in this list too.
+Two facts of the probe failed. The maintainer decided the first five
+calls of this list on 2026-12-02. The last two are the planner's.
 
 - **The atomic blast and friendly fire (probe fact 2).** The vanilla
   rocket spares the monsters of its own force when that force has
   friendly fire off. The mod never turns friendly fire off, so in a
-  normal game the blast hurts everything. The plan keeps the vanilla
-  rocket and adds one line to `wiki/Compatibility.md`. The other choice
+  normal game the blast hurts everything. Decided: the plan keeps the
+  vanilla rocket and adds one line to `wiki/Compatibility.md`. The other choice
   is the fallback of the spec for every atomic death: a picture and one
   script hit of 400 damage in 12 tiles. That loses the vanilla ground
   effects, the sound and the 35 tiles of reach.
@@ -130,8 +130,11 @@ build, and the other calls in this list too.
   above 5 ms again at a gap of 15: twenty deaths give about 6.6 ms. A
   gap of about 40 ticks keeps any number of deaths below 5 ms, and ten
   monsters then take 6 seconds. A player who fires twenty vanilla
-  atomic bombs pays the same cost. Task 0 measures the gaps and the
-  cost of one blast, so that the maintainer sees both numbers.
+  atomic bombs pays the same cost.
+
+  Decided: the maintainer chooses the gap after the measurement. Task
+  0 measures the gaps and the cost of one blast. The build of Tasks 1
+  to 4 waits for the maintainer's number.
 - **The science packs of Nuclear payload.** The spec lists the packs of
   the vanilla Atomic bomb research for each mode. The plan reads them
   from that research in the data stage, so that they also follow a mod
@@ -215,10 +218,11 @@ Measure one blast alone too, and write the whole update time that it
 adds, in ms, for each mode. Take it as the profiler's time over 278
 ticks with the blast, less the time of a run with no blast over the
 same number of ticks. Write the machine's CPU beside the table.
-`Balance.atomic.gap` in Task 1 is the smallest gap of the table whose
-mean is at most 5 ms in both modes. If no gap of the table holds,
-stop and report: the maintainer then decides between a larger gap and
-the fallback.
+
+Then stop and report. The maintainer reads the table and chooses the
+gap. `Balance.atomic.gap` in Task 1 is that number, and the value 15
+in the Interfaces block of Task 1 stands only until then. If no gap of
+the table keeps the mean at 5 ms or below, say so in the report.
 
 - [ ] **Step 4: Commit the table**
 
