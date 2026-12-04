@@ -143,8 +143,9 @@ package:
 ## The recipe reads the ref from the environment, so the shell never
 ## parses it, and git does not read it as an option. Git gets a WIKI_REF
 ## from the command line or the environment as typed: only the default
-## below is make code. WIKI_SOURCE is a recursive variable, so only this
-## target asks git for the tag.
+## below is make code. Make still expands a variable on its own command
+## line. WIKI_SOURCE is a recursive variable, so only this target asks
+## git for the tag.
 WIKI_REF ?= $(shell git describe --tags --abbrev=0 --match 'v*')
 wiki: export WIKI_SOURCE = $(if $(filter file,$(origin WIKI_REF)),$(WIKI_REF),$(value WIKI_REF))
 wiki:
