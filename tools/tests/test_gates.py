@@ -171,8 +171,10 @@ def planned(target):
     """The commands that a Make target runs, with those of the targets it
     calls. CI's tools job has no busted, so the plan names one. make
     tools runs this test, and its flags must not reach this make: they
-    add lines to the plan."""
-    return subprocess.run(["make", "--no-print-directory", "-n", "BUSTED=busted", target],
+    add lines to the plan. CI's tools job has no API folder either, so
+    -o keeps the commands that build it out of the plan."""
+    return subprocess.run(["make", "--no-print-directory", "-n", "-o", ".factorio-api/stamp",
+                           "BUSTED=busted", target],
                           cwd=ROOT, env=PLAIN_MAKE_ENV, capture_output=True, text=True,
                           check=True).stdout.splitlines()
 
@@ -288,10 +290,61 @@ def test_make_check_keeps_the_coverage_floor():
     assert set(COVERAGE) <= set(planned("check"))
 
 
-def test_the_commit_gate_runs_its_three_targets_at_the_same_time():
+def test_the_commit_gate_runs_all_its_steps_at_the_same_time():
+    # -j without a number: the steps are few, and each has a target.
     lines = planned("fast")
     calls = [line for line in lines if line.endswith(" text lua tools")]
-    assert len(calls) == 1 and " -j3 " in calls[0], lines
+    assert len(calls) == 1 and " -j " in calls[0], lines
+
+
+# The steps of the commit gate. Each step is a target of its own, so make
+# -j runs the steps of one part at the same time: the unit tests beside
+# LuaLS, and mdl beside the text check.
+STEPS = {
+    "text": ["text-mdl", "text-check", "text-links"],
+    "lua": ["lua-luacheck", "lua-format", "lua-types", "lua-unit"],
+    "tools": ["tools-tests", "tools-version"],
+}
+
+
+@pytest.mark.parametrize("part", STEPS)
+def test_each_part_of_the_commit_gate_only_names_its_steps(part):
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    [steps] = re.findall(rf"^{part}:(.*)\n(?!\t)", makefile, re.M)
+    assert steps.split() == STEPS[part]
+    phony = " ".join(re.findall(r"^\.PHONY:(.*)$", makefile, re.M)).split()
+    assert set(STEPS[part]) <= set(phony)
+
+
+def first_words(target):
+    return [line.split()[0] for line in planned(target)]
+
+
+def test_make_text_and_make_lua_run_the_same_checks_as_before():
+    # Without -j, a part runs its steps in the order of the list.
+    assert first_words("text") == ["mdl", "python3", "lychee"]
+    assert first_words("lua") == ["luacheck", "node_modules/.bin/stylua", "mkdir", "python3",
+                                  "lua-language-server", "busted"]
+
+
+def test_make_tools_runs_the_tests_on_all_cores():
+    lines = planned("tools")
+    assert 'python3 -m pytest -n auto -m "not gates"' in lines
+    assert lines[-1] == "python3 -m tools.check_version"
+
+
+def test_make_tools_says_what_to_do_without_pytest_xdist(tmp_path):
+    # Without the message, pytest only says that it does not know -n.
+    fake = tmp_path / "bin/python3"
+    fake.parent.mkdir()
+    fake.write_text('#!/bin/sh\n[ "$1" = -c ] && exit 1\ntouch ran-pytest\n', encoding="utf-8")
+    fake.chmod(0o755)
+    shutil.copy(ROOT / "Makefile", tmp_path)
+    (tmp_path / ".factorio-version").write_text("2.1.0\n", encoding="utf-8")
+    env = PLAIN_MAKE_ENV | {"PATH": f"{fake.parent}{os.pathsep}{PLAIN_MAKE_ENV['PATH']}"}
+    done = subprocess.run(["make", "tools"], cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert done.returncode != 0 and "pytest-xdist is missing" in done.stdout + done.stderr
+    assert not (tmp_path / "ran-pytest").exists()
 
 
 def test_the_git_hook_runs_the_commit_gate():
@@ -309,6 +362,23 @@ STUBS = ["mdl", "lychee", "luacheck", "lua-language-server", "busted", "luacov",
          "tools/ingame.sh"]
 
 
+def stub_repo(tmp_path, stub):
+    """Put the Makefile, a current API stamp and a stub for each tool in
+    tmp_path. Give back the environment for a make that finds the stubs."""
+    for name in STUBS:
+        path = tmp_path / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(stub, encoding="utf-8")
+        path.chmod(0o755)
+    shutil.copy(ROOT / "Makefile", tmp_path)
+    for name in (".factorio-version", "package-lock.json", ".factorio-api/stamp"):
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("2.1.0\n", encoding="utf-8")
+    return PLAIN_MAKE_ENV | {"PATH": f"{tmp_path}{os.pathsep}{PLAIN_MAKE_ENV['PATH']}",
+                             "HOME": str(tmp_path)}
+
+
 def part_of_check(command):
     """The prerequisite of make check that runs a stub command."""
     if command.startswith("ingame.sh"):
@@ -324,19 +394,8 @@ def test_make_check_runs_its_parts_one_at_a_time_under_j(tmp_path):
     # commit gate runs them: each part waits for the part before it. The
     # test runs make check with stub tools. It takes about a second, so it
     # has the marker gates and stays out of the git hook.
-    for name in STUBS:
-        stub = tmp_path / name
-        stub.parent.mkdir(parents=True, exist_ok=True)
-        stub.write_text(STUB, encoding="utf-8")
-        stub.chmod(0o755)
-    shutil.copy(ROOT / "Makefile", tmp_path)
-    for name in (".factorio-version", "package-lock.json", ".factorio-api/stamp"):
-        path = tmp_path / name
-        path.parent.mkdir(exist_ok=True)
-        path.write_text("2.1.0\n", encoding="utf-8")
     log = tmp_path / "log"
-    env = PLAIN_MAKE_ENV | {"PATH": f"{tmp_path}{os.pathsep}{PLAIN_MAKE_ENV['PATH']}",
-                            "HOME": str(tmp_path), "STUB_LOG": str(log)}
+    env = stub_repo(tmp_path, STUB) | {"STUB_LOG": str(log)}
     subprocess.run(["make", "-j4", "BUSTED=busted", "check"], cwd=tmp_path, env=env,
                    capture_output=True, text=True, check=True)
     # The log has a line at the start and at the end of each command. So
@@ -375,3 +434,37 @@ def test_make_does_not_expand_a_mode_from_the_environment(tmp_path):
     mode = "$(shell touch INJECTED)"
     assert ingame_mode(tmp_path, [], PLAIN_MAKE_ENV | {"MODE": mode}) == f"1\n{mode}\n"
     assert not (tmp_path / "INJECTED").exists()
+
+
+# The first command of each step of the commit gate, as the stub below
+# names it: the tool, or the module that python3 runs.
+STEP_COMMANDS = {"mdl", "tools.text_check", "lychee", "luacheck", "stylua", "tools.luals_config",
+                 "busted", "pytest", "tools.check_version"}
+# The stub leaves a file with its name in $STARTED and then waits until
+# all nine steps have left one. So it only ends when the nine steps run
+# at the same time. After 5 seconds it gives up and fails.
+WAITING_STUB = """#!/bin/sh
+name=$(basename "$0")
+if [ "$name" = python3 ]; then
+  [ "$1" = -c ] && exit 0
+  name=$2
+fi
+[ "$name" = lua-language-server ] && exit 0
+touch "$STARTED/$name"
+tries=0
+while [ "$(ls "$STARTED" | wc -l)" -lt 9 ]; do
+  tries=$((tries + 1))
+  [ "$tries" -gt 100 ] && exit 1
+  sleep 0.05
+done
+"""
+
+
+def test_the_commit_gate_runs_its_nine_steps_at_the_same_time(tmp_path):
+    started = tmp_path / "started"
+    started.mkdir()
+    env = stub_repo(tmp_path, WAITING_STUB) | {"STARTED": str(started)}
+    done = subprocess.run(["make", "BUSTED=busted", "fast"], cwd=tmp_path, env=env,
+                          capture_output=True, text=True)
+    assert {path.name for path in started.iterdir()} == STEP_COMMANDS
+    assert done.returncode == 0, done.stdout + done.stderr

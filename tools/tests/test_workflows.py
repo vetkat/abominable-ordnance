@@ -21,7 +21,7 @@ def makefile():
 
 def test_make_fast_leaves_out_the_gate_tests():
     text = makefile()
-    assert 'python3 -m pytest -m "not gates"' in text
+    assert 'python3 -m pytest -n auto -m "not gates"' in text
     assert "python3 -m pytest -m gates" in text
     recipe = re.search(r"\ncheck:\n(?:\t.*\n)+", text)
     assert recipe and "\t$(MAKE) --no-print-directory gates\n" in recipe.group(0)
@@ -29,7 +29,7 @@ def test_make_fast_leaves_out_the_gate_tests():
 
 def test_lua_and_gates_depend_on_the_api_folder():
     text = makefile()
-    assert "\nlua: $(API)/stamp\n" in text
+    assert "\nlua-types: $(API)/stamp\n" in text
     assert "\ngates: $(API)/stamp\n" in text
 
 
@@ -303,3 +303,9 @@ def test_both_workflows_install_the_same_lychee():
     [check] = [s for w, n, s in download_steps() if (w, n) == ("check.yml", "Install lychee")]
     [weekly] = [s for w, n, s in download_steps() if (w, n) == ("weekly.yml", "Install lychee")]
     assert check == weekly
+
+
+def test_the_tools_job_installs_pytest_xdist():
+    # make tools runs pytest with -n, which pytest-xdist provides.
+    steps = yaml.safe_load(read("check.yml"))["jobs"]["tools"]["steps"]
+    assert {"run": "pip install pytest pytest-xdist pyyaml"} in steps
