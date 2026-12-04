@@ -345,3 +345,21 @@ def test_make_check_runs_its_parts_one_at_a_time_under_j(tmp_path):
              for line in log.read_text(encoding="utf-8").splitlines()]
     order = [part for i, part in enumerate(parts) if i == 0 or part != parts[i - 1]]
     assert order == ["fast", "gates", "coverage", "ingame"], parts
+
+
+@pytest.mark.parametrize("mode", ["", "base", "x; touch INJECTED", "$(touch INJECTED)", 'a" b',
+                                  "a'; touch INJECTED; '"])
+def test_make_ingame_gives_the_mode_to_the_script_as_one_word(tmp_path, mode):
+    # The shell of the recipe must not read MODE as code. tools/ingame.sh
+    # refuses a mode that it does not know.
+    script = tmp_path / "tools/ingame.sh"
+    script.parent.mkdir()
+    script.write_text('#!/bin/sh\nprintf "%s\\n" "$#" "$@" > seen\n', encoding="utf-8")
+    script.chmod(0o755)
+    shutil.copy(ROOT / "Makefile", tmp_path)
+    (tmp_path / ".factorio-version").write_text("2.1.0\n", encoding="utf-8")
+    # Make reads $ in a variable on its command line, so $$ gives one $.
+    subprocess.run(["make", "MODE=" + mode.replace("$", "$$"), "ingame"], cwd=tmp_path,
+                   env=PLAIN_MAKE_ENV, capture_output=True, text=True, check=True)
+    assert (tmp_path / "seen").read_text(encoding="utf-8") == f"1\n{mode}\n"
+    assert not (tmp_path / "INJECTED").exists()

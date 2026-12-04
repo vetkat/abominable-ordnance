@@ -114,9 +114,12 @@ tools:
 gates: $(API)/stamp
 	python3 -m pytest -m gates
 
-## MODE=base or MODE=space-age runs one mode; empty runs both
+## MODE=base or MODE=space-age runs one mode; empty runs both. The
+## recipe reads the mode from the environment, so the shell never parses
+## it. Make expands MODE, so write $$ for a $.
+ingame: export INGAME_MODE := $(MODE)
 ingame:
-	tools/ingame.sh $(MODE)
+	tools/ingame.sh "$$INGAME_MODE"
 
 ## one API entry, for example: make api NAME=LuaSurface.create_entity
 ## The recipe reads the name from the environment, so the shell never parses
