@@ -172,9 +172,8 @@ def planned(target):
     calls. CI's tools job has no busted, so the plan names one. make
     tools runs this test, and its flags must not reach this make: they
     add lines to the plan."""
-    env = {k: v for k, v in NO_GIT_ENV.items() if k not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL")}
     return subprocess.run(["make", "--no-print-directory", "-n", "BUSTED=busted", target],
-                          cwd=ROOT, env=env, capture_output=True, text=True,
+                          cwd=ROOT, env=PLAIN_MAKE_ENV, capture_output=True, text=True,
                           check=True).stdout.splitlines()
 
 
@@ -198,6 +197,10 @@ def test_styluaignore_lists_every_luacheck_exclusion():
 # A hook exports GIT_DIR and GIT_INDEX_FILE, and they would point the git
 # calls below at the repository being committed.
 NO_GIT_ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+# For a make that must not get the flags or the job slots of a make that
+# runs these tests.
+PLAIN_MAKE_ENV = {k: v for k, v in NO_GIT_ENV.items()
+                  if k not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL")}
 BAD_LUA = "stray_global = 1\nlocal t = {\n        1,\n}\nreturn t\n"
 
 
@@ -294,3 +297,51 @@ def test_the_commit_gate_runs_its_three_targets_at_the_same_time():
 def test_the_git_hook_runs_the_commit_gate():
     hook = (ROOT / ".githooks/pre-commit").read_text(encoding="utf-8")
     assert hook.rstrip().endswith("\nexec make fast")
+
+
+STUB = """#!/bin/sh
+echo "start $(basename "$0") $*" >> "$STUB_LOG"
+sleep 0.05
+echo "end $(basename "$0") $*" >> "$STUB_LOG"
+"""
+STUBS = ["mdl", "lychee", "luacheck", "lua-language-server", "busted", "luacov",
+         "python3", "curl", "node_modules/.bin/stylua", "node_modules/.bin/fmtk",
+         "tools/ingame.sh"]
+
+
+def part_of_check(command):
+    """The prerequisite of make check that runs a stub command."""
+    if command.startswith("ingame.sh"):
+        return "ingame"
+    if "--coverage" in command or command.startswith(("luacov", "python3 -m tools.coverage_floor")):
+        return "coverage"
+    return "gates" if command == "python3 -m pytest -m gates" else "fast"
+
+
+@pytest.mark.gates
+def test_make_check_runs_its_parts_one_at_a_time_under_j(tmp_path):
+    # make -j check must not start the unit tests with coverage while the
+    # commit gate runs them: each part waits for the part before it. The
+    # test runs make check with stub tools. It takes about a second, so it
+    # has the marker gates and stays out of the git hook.
+    for name in STUBS:
+        stub = tmp_path / name
+        stub.parent.mkdir(parents=True, exist_ok=True)
+        stub.write_text(STUB, encoding="utf-8")
+        stub.chmod(0o755)
+    shutil.copy(ROOT / "Makefile", tmp_path)
+    for name in (".factorio-version", "package-lock.json", ".factorio-api/stamp"):
+        path = tmp_path / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text("2.1.0\n", encoding="utf-8")
+    log = tmp_path / "log"
+    env = PLAIN_MAKE_ENV | {"PATH": f"{tmp_path}{os.pathsep}{PLAIN_MAKE_ENV['PATH']}",
+                            "HOME": str(tmp_path), "STUB_LOG": str(log)}
+    subprocess.run(["make", "-j4", "BUSTED=busted", "check"], cwd=tmp_path, env=env,
+                   capture_output=True, text=True, check=True)
+    # The log has a line at the start and at the end of each command. So
+    # each part must appear once, with all its lines together.
+    parts = [part_of_check(line.partition(" ")[2])
+             for line in log.read_text(encoding="utf-8").splitlines()]
+    order = [part for i, part in enumerate(parts) if i == 0 or part != parts[i - 1]]
+    assert order == ["fast", "gates", "coverage", "ingame"], parts

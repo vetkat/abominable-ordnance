@@ -59,8 +59,13 @@ setup:
 fast: $(API)/stamp
 	$(MAKE) --no-print-directory -j3 --output-sync=target text lua tools
 
-## before a PR
-check: fast gates coverage ingame
+## before a PR. The parts run one after the other, also under make -j,
+## so fast and coverage do not run the unit tests at the same time.
+check:
+	$(MAKE) --no-print-directory fast
+	$(MAKE) --no-print-directory gates
+	$(MAKE) --no-print-directory coverage
+	$(MAKE) --no-print-directory ingame
 
 text:
 	mdl $(MARKDOWN)
