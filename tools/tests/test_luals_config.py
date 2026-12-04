@@ -38,6 +38,19 @@ def test_the_editor_settings_read_spec():
     assert "spec" not in config["workspace.ignoreDir"]
 
 
+# The folders that LuaLS does not read, in the editor and in the gate.
+# None of them holds code of the mod.
+IGNORED = {".factorio-api", "tools", "build", "node_modules", "docs",
+           ".lua", ".luarocks", ".install"}
+
+
+def test_the_editor_settings_ignore_only_the_known_folders():
+    # A folder of the mod in this list, such as core, would pass the gate
+    # without a check.
+    config = json.loads((ROOT / ".luarc.json").read_text(encoding="utf-8"))
+    assert set(config["workspace.ignoreDir"]) == IGNORED
+
+
 def test_main_writes_the_gate_settings(tmp_path):
     source = tmp_path / ".luarc.json"
     source.write_text('{"workspace.ignoreDir": ["build"]}', encoding="utf-8")
@@ -71,3 +84,39 @@ def test_main_refuses_a_target_it_cannot_write(tmp_path, capsys):
     target = tmp_path / "build" / "luarc.check.json"
     assert luals_config.main([str(source), str(target)]) == 1
     assert str(target) in capsys.readouterr().err
+
+
+def test_main_replaces_a_link_and_leaves_the_file_behind_it(tmp_path):
+    # A link in place of the gate's settings must not send the write to
+    # another file.
+    source = tmp_path / ".luarc.json"
+    source.write_text("{}", encoding="utf-8")
+    other = tmp_path / "other.json"
+    other.write_text("keep", encoding="utf-8")
+    target = tmp_path / "luarc.check.json"
+    target.symlink_to(other)
+    assert luals_config.main([str(source), str(target)]) == 0
+    assert other.read_text(encoding="utf-8") == "keep"
+    assert not target.is_symlink()
+    assert json.loads(target.read_text(encoding="utf-8")) == {"workspace.ignoreDir": ["spec"]}
+
+
+def test_main_leaves_the_other_name_of_a_hard_link(tmp_path):
+    source = tmp_path / ".luarc.json"
+    source.write_text("{}", encoding="utf-8")
+    other = tmp_path / "other.json"
+    other.write_text("keep", encoding="utf-8")
+    target = tmp_path / "luarc.check.json"
+    target.hardlink_to(other)
+    assert luals_config.main([str(source), str(target)]) == 0
+    assert other.read_text(encoding="utf-8") == "keep"
+
+
+def test_main_does_not_make_the_file_that_a_broken_link_names(tmp_path):
+    source = tmp_path / ".luarc.json"
+    source.write_text("{}", encoding="utf-8")
+    other = tmp_path / "other.json"
+    target = tmp_path / "luarc.check.json"
+    target.symlink_to(other)
+    assert luals_config.main([str(source), str(target)]) == 0
+    assert not other.exists() and target.is_file() and not target.is_symlink()
