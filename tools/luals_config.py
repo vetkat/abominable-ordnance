@@ -47,6 +47,10 @@ def main(argv: list[str]) -> int:
         return 1
     try:
         target.parent.mkdir(parents=True, exist_ok=True)
+        # A write goes through a link to the file behind it. Remove the
+        # link, so the write makes a new file here.
+        if target.is_symlink():
+            target.unlink()
         target.write_text(json.dumps(check_config(config), indent=2) + "\n", encoding="utf-8")
     except OSError as error:
         print(f"{target}: {error}", file=sys.stderr)
