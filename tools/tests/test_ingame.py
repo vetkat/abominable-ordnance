@@ -68,6 +68,6 @@ def test_an_empty_mode_runs_the_base_game_and_then_space_age(tmp_path):
     # make ingame without MODE gives the script one empty argument.
     done, _, _ = run_ingame(tmp_path, mode="")
     assert done.returncode == 0, done.stderr
-    base, space_age = (tmp_path / "npx.log").read_text(encoding="utf-8").splitlines()
-    assert base.endswith("--tag-blacklist space-age")
-    assert space_age.endswith("--mods space-age --tag-blacklist base")
+    runs = (tmp_path / "npx.log").read_text(encoding="utf-8").splitlines()
+    assert [run.partition(" --forbid-only ")[2] for run in runs] == [
+        "--tag-blacklist space-age", "--mods space-age --tag-blacklist base"]

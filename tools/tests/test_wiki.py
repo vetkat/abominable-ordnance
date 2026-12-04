@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 
+import pytest
 import yaml
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -161,23 +162,24 @@ def test_an_empty_source_folder_leaves_the_wiki_alone(tmp_path):
 def test_make_wiki_publishes_a_commit_and_not_the_working_tree():
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     assert "WIKI_REF ?= $(shell git describe --tags --abbrev=0 --match 'v*')" in makefile
-    assert 'git archive "$$WIKI_SOURCE" wiki | tar -x -C build/wiki-src' in makefile
     assert ("tools/wiki.sh git@github.com:vetkat/abominable-ordnance.wiki.git "
             "build/wiki-src/wiki") in makefile
 
 
-# The fake git answers git describe with a tag. For git archive it logs
-# its arguments, one on each line, and writes an empty archive.
+# The fake git answers git describe with a tag and notes the call. For
+# git archive it logs its arguments, one on each line, and writes an
+# empty archive.
 FAKE_GIT = """#!/bin/sh
 case "$1" in
-  describe) echo v9.9.9 ;;
+  describe) touch describe.log; echo v9.9.9 ;;
   archive) printf '%s\\n' "$@" > archive.log; tar -c -T /dev/null ;;
 esac
 """
 
 
-def make_wiki(tmp_path, *args):
-    """The arguments that make wiki gives to git archive."""
+def make_with_a_fake_git(tmp_path, args, env=None):
+    """Run make on a copy of the Makefile, with a fake git and a
+    tools/wiki.sh that does nothing."""
     for name, text in (("bin/git", FAKE_GIT), ("tools/wiki.sh", "#!/bin/sh\n")):
         path = tmp_path / name
         path.parent.mkdir()
@@ -185,22 +187,53 @@ def make_wiki(tmp_path, *args):
         path.chmod(0o755)
     shutil.copy(ROOT / "Makefile", tmp_path)
     (tmp_path / ".factorio-version").write_text("2.1.0\n", encoding="utf-8")
-    env = {k: v for k, v in GIT_ENV.items() if k not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL")}
-    env["PATH"] = f"{tmp_path / 'bin'}{os.pathsep}{env['PATH']}"
-    subprocess.run(["make", *args, "wiki"], cwd=tmp_path, env=env, check=True,
+    # The flags of a make that runs these tests stay out, and so does a
+    # WIKI_REF that the developer has set.
+    clean = {k: v for k, v in GIT_ENV.items()
+             if k not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL", "WIKI_REF")}
+    clean["PATH"] = f"{tmp_path / 'bin'}{os.pathsep}{clean['PATH']}"
+    subprocess.run(["make", *args], cwd=tmp_path, env=clean | (env or {}), check=True,
                    capture_output=True, text=True)
+
+
+def archived(tmp_path):
+    """The arguments that make wiki gave to git archive."""
     return (tmp_path / "archive.log").read_text(encoding="utf-8").splitlines()
 
 
 def test_make_wiki_takes_the_latest_release_tag_without_a_ref(tmp_path):
-    assert make_wiki(tmp_path) == ["archive", "v9.9.9", "wiki"]
+    make_with_a_fake_git(tmp_path, ["wiki"])
+    assert archived(tmp_path) == ["archive", "--end-of-options", "v9.9.9", "wiki"]
 
 
-def test_make_wiki_gives_the_ref_to_git_as_one_word(tmp_path):
-    # The shell of the recipe must not read WIKI_REF as code.
-    ref = 'x"; touch INJECTED; echo "'
-    assert make_wiki(tmp_path, "WIKI_REF=" + ref) == ["archive", ref, "wiki"]
+def test_only_make_wiki_asks_git_for_the_tag(tmp_path):
+    # git describe fails in a clone without tags, such as CI's.
+    make_with_a_fake_git(tmp_path, ["setup"])
+    assert not (tmp_path / "describe.log").exists()
+
+
+@pytest.mark.parametrize("ref", ['x"; touch INJECTED; echo "', "x'; touch INJECTED; echo '",
+                                 "x; touch INJECTED", "`touch INJECTED`", "$(touch INJECTED)"])
+def test_make_wiki_gives_the_ref_to_git_as_one_word(tmp_path, ref):
+    # The shell of the recipe must not read WIKI_REF as code, and git
+    # gets the ref as typed.
+    make_with_a_fake_git(tmp_path, ["WIKI_REF=" + ref, "wiki"])
+    assert archived(tmp_path) == ["archive", "--end-of-options", ref, "wiki"]
     assert not (tmp_path / "INJECTED").exists()
+
+
+def test_make_does_not_expand_a_ref_from_the_environment(tmp_path):
+    ref = "$(shell touch INJECTED)"
+    make_with_a_fake_git(tmp_path, ["wiki"], {"WIKI_REF": ref})
+    assert archived(tmp_path) == ["archive", "--end-of-options", ref, "wiki"]
+    assert not (tmp_path / "INJECTED").exists()
+
+
+def test_git_does_not_read_a_ref_as_an_option(tmp_path):
+    # git archive --output=Makefile would empty that file.
+    ref = "--output=Makefile"
+    make_with_a_fake_git(tmp_path, ["WIKI_REF=" + ref, "wiki"])
+    assert archived(tmp_path)[1:3] == ["--end-of-options", ref]
 
 
 def workflow(name):

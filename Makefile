@@ -141,10 +141,13 @@ package:
 ## the working tree. A release publishes it too (wiki.yml). The default is
 ## the latest release tag. WIKI_REF=origin/main publishes unreleased pages.
 ## The recipe reads the ref from the environment, so the shell never
-## parses it. Only this target asks git for the tag.
+## parses it, and git does not read it as an option. Git gets a WIKI_REF
+## from the command line or the environment as typed: only the default
+## below is make code. WIKI_SOURCE is a recursive variable, so only this
+## target asks git for the tag.
 WIKI_REF ?= $(shell git describe --tags --abbrev=0 --match 'v*')
-wiki: export WIKI_SOURCE = $(WIKI_REF)
+wiki: export WIKI_SOURCE = $(if $(filter file,$(origin WIKI_REF)),$(WIKI_REF),$(value WIKI_REF))
 wiki:
 	rm -rf build/wiki-src && mkdir -p build/wiki-src
-	git archive "$$WIKI_SOURCE" wiki | tar -x -C build/wiki-src
+	git archive --end-of-options "$$WIKI_SOURCE" wiki | tar -x -C build/wiki-src
 	tools/wiki.sh git@github.com:vetkat/abominable-ordnance.wiki.git build/wiki-src/wiki
