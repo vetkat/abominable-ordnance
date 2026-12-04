@@ -192,7 +192,7 @@ as `---@class LuaEntity`. A search for that line gives one class, not a
 | --- | --- |
 | `.factorio-api/stamp` | New. Builds the API folder (see The API folder). |
 | `make format` | New. `node_modules/.bin/stylua .` |
-| `make lua` | Depends on `.factorio-api/stamp`. Runs luacheck, `stylua --check .`, `lua-language-server --check . --checklevel=Warning` and busted. |
+| `make lua` | Depends on `.factorio-api/stamp`. Runs luacheck, `stylua --check .`, `lua-language-server --check . --checklevel=Warning` and busted. A later change made each of these a step with a target of its own. The step for LuaLS, `lua-types`, now has the dependency. |
 | `make coverage` | Added later, in PR #112. Runs busted with coverage, then the coverage floor. The git hook does not run it. CI's `lua` job does. |
 | `make tools` | `python3 -m pytest -m "not gates"`, then `check_version.py` as now. A later change added `-n auto`, which needs `pytest-xdist`. |
 | `make gates` | New. Depends on `.factorio-api/stamp`. `python3 -m pytest -m gates`. |
@@ -475,7 +475,8 @@ missing API folder fails them. They do not skip.
 
 - `check.yml` installs LuaLS with a `sha256sum -c` line, caches the path
   `.factorio-api`, touches `.factorio-api/stamp` and runs `make gates`.
-- `make lua` in the Makefile depends on `.factorio-api/stamp`.
+- `make lua` in the Makefile depends on `.factorio-api/stamp`. After a
+  later change, its step `lua-types` does.
 
 The tests check strings in the files, as the existing tests in that file
 do.

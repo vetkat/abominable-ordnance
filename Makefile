@@ -130,7 +130,7 @@ tools: tools-tests tools-version
 ## cores.
 tools-tests:
 	@python3 -c "import xdist" 2>/dev/null || \
-	  { echo "pytest-xdist is missing: install it (python-pytest-xdist on Arch), then try again"; exit 1; }
+	  { echo "pytest-xdist is missing: install python-pytest-xdist (Arch) or run \`pip install pytest-xdist\`, then try again"; exit 1; }
 	python3 -m pytest -n auto -m "not gates"
 
 tools-version:

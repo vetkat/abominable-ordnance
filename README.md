@@ -61,7 +61,7 @@ serena project create --language lua --index .
 | --- | --- | --- |
 | `make setup` | Sets `core.hooksPath` to `.githooks` | once, after a clone |
 | `make text` | mdl, the text check, lychee in offline mode | in `make fast`, CI job `text` |
-| `make lua` | Builds the API folder if needed, then luacheck, StyLua, LuaLS, busted under Lua 5.2 | in `make fast`, CI job `lua` |
+| `make lua` | luacheck, StyLua, LuaLS (after it builds the API folder if needed), busted under Lua 5.2 | in `make fast`, CI job `lua` |
 | `make coverage` | busted again with coverage, then the coverage floor | in `make check`, CI job `lua` |
 | `make tools` | pytest on all cores without the gate tests, `check_version.py` without a tag | in `make fast`, CI job `tools` |
 | `make gates` | The gate tests that need LuaLS, StyLua and the API folder | in `make check`, CI job `lua` |
