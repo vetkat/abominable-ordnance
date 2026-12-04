@@ -288,10 +288,61 @@ def test_make_check_keeps_the_coverage_floor():
     assert set(COVERAGE) <= set(planned("check"))
 
 
-def test_the_commit_gate_runs_its_three_targets_at_the_same_time():
+def test_the_commit_gate_runs_all_its_steps_at_the_same_time():
+    # -j without a number: the steps are few, and each has a target.
     lines = planned("fast")
     calls = [line for line in lines if line.endswith(" text lua tools")]
-    assert len(calls) == 1 and " -j3 " in calls[0], lines
+    assert len(calls) == 1 and " -j " in calls[0], lines
+
+
+# The steps of the commit gate. Each step is a target of its own, so make
+# -j runs the steps of one part at the same time: the unit tests beside
+# LuaLS, and mdl beside the text check.
+STEPS = {
+    "text": ["text-mdl", "text-check", "text-links"],
+    "lua": ["lua-luacheck", "lua-format", "lua-types", "lua-unit"],
+    "tools": ["tools-tests", "tools-version"],
+}
+
+
+@pytest.mark.parametrize("part", STEPS)
+def test_each_part_of_the_commit_gate_only_names_its_steps(part):
+    makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
+    [steps] = re.findall(rf"^{part}:(.*)\n(?!\t)", makefile, re.M)
+    assert steps.split() == STEPS[part]
+    phony = " ".join(re.findall(r"^\.PHONY:(.*)$", makefile, re.M)).split()
+    assert set(STEPS[part]) <= set(phony)
+
+
+def first_words(target):
+    return [line.split()[0] for line in planned(target)]
+
+
+def test_make_text_and_make_lua_run_the_same_checks_as_before():
+    # Without -j, a part runs its steps in the order of the list.
+    assert first_words("text") == ["mdl", "python3", "lychee"]
+    assert first_words("lua") == ["luacheck", "node_modules/.bin/stylua", "mkdir", "python3",
+                                  "lua-language-server", "busted"]
+
+
+def test_make_tools_runs_the_tests_on_all_cores():
+    lines = planned("tools")
+    assert 'python3 -m pytest -n auto -m "not gates"' in lines
+    assert lines[-1] == "python3 -m tools.check_version"
+
+
+def test_make_tools_says_what_to_do_without_pytest_xdist(tmp_path):
+    # Without the message, pytest only says that it does not know -n.
+    fake = tmp_path / "bin/python3"
+    fake.parent.mkdir()
+    fake.write_text('#!/bin/sh\n[ "$1" = -c ] && exit 1\ntouch ran-pytest\n', encoding="utf-8")
+    fake.chmod(0o755)
+    shutil.copy(ROOT / "Makefile", tmp_path)
+    (tmp_path / ".factorio-version").write_text("2.1.0\n", encoding="utf-8")
+    env = PLAIN_MAKE_ENV | {"PATH": f"{fake.parent}{os.pathsep}{PLAIN_MAKE_ENV['PATH']}"}
+    done = subprocess.run(["make", "tools"], cwd=tmp_path, env=env, capture_output=True, text=True)
+    assert done.returncode != 0 and "pytest-xdist is missing" in done.stdout + done.stderr
+    assert not (tmp_path / "ran-pytest").exists()
 
 
 def test_the_git_hook_runs_the_commit_gate():

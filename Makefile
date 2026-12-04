@@ -48,16 +48,19 @@ MARKDOWN = $(shell git ls-files '*.md')
 LUA_FILES = $(shell git ls-files '*.lua')
 
 .PHONY: setup fast check text lua coverage tools gates format ingame stamp package api wiki
+.PHONY: text-mdl text-check text-links lua-luacheck lua-format lua-types lua-unit
+.PHONY: tools-tests tools-version
 
 ## once, after a clone: turn on the git hook
 setup:
 	git config core.hooksPath .githooks
 
-## every commit (the git hook). The three targets share no files, so
-## they run at the same time. The API folder comes first: a test of make
-## tools reads it, and make lua must not rebuild it in the meantime.
+## every commit (the git hook). Each step of text, lua and tools is a
+## target of its own. The steps share no files, so they all run at the
+## same time. The API folder comes first: a test of make tools reads it,
+## and make lua must not rebuild it in the meantime.
 fast: $(API)/stamp
-	$(MAKE) --no-print-directory -j3 --output-sync=target text lua tools
+	$(MAKE) --no-print-directory -j --output-sync=target text lua tools
 
 ## before a PR. The parts run one after the other, also under make -j,
 ## so fast and coverage do not run the unit tests at the same time.
@@ -67,9 +70,16 @@ check:
 	$(MAKE) --no-print-directory coverage
 	$(MAKE) --no-print-directory ingame
 
-text:
+## Without -j, a part runs its steps in the order of its list.
+text: text-mdl text-check text-links
+
+text-mdl:
 	mdl $(MARKDOWN)
+
+text-check:
 	python3 -m tools.text_check
+
+text-links:
 	lychee --offline --no-progress $(MARKDOWN)
 
 # The recipe deletes the old folder first, so no class from an old
@@ -85,12 +95,20 @@ $(API)/stamp: .factorio-version package-lock.json
 	$(FMTK) docs -d $(API)/runtime-api.json -p $(API)/prototype-api.json $(API)
 	echo "factorio $(FACTORIO)" > $@
 
-lua: $(API)/stamp
-	mkdir -p build
+lua: lua-luacheck lua-format lua-types lua-unit
+
+lua-luacheck:
 	luacheck -- $(LUA_FILES)
+
+lua-format:
 	$(STYLUA) --check --respect-ignores -- $(LUA_FILES)
+
+lua-types: $(API)/stamp
+	mkdir -p build
 	python3 -m tools.luals_config .luarc.json build/luarc.check.json
 	lua-language-server --check . --checklevel=Warning --configpath build/luarc.check.json --logpath build/luals
+
+lua-unit:
 	$(RUN_BUSTED)
 
 ## the unit tests again with coverage, and the coverage floor. The line
@@ -106,8 +124,16 @@ coverage:
 format:
 	$(STYLUA) --respect-ignores -- $(LUA_FILES)
 
-tools:
-	python3 -m pytest -m "not gates"
+tools: tools-tests tools-version
+
+## pytest-xdist gives pytest the option -n, which runs the tests on all
+## cores.
+tools-tests:
+	@python3 -c "import xdist" 2>/dev/null || \
+	  { echo "pytest-xdist is missing: install it (python-pytest-xdist on Arch), then try again"; exit 1; }
+	python3 -m pytest -n auto -m "not gates"
+
+tools-version:
 	python3 -m tools.check_version
 
 ## the gate tests that need LuaLS, StyLua and the API folder

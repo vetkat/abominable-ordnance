@@ -194,7 +194,7 @@ as `---@class LuaEntity`. A search for that line gives one class, not a
 | `make format` | New. `node_modules/.bin/stylua .` |
 | `make lua` | Depends on `.factorio-api/stamp`. Runs luacheck, `stylua --check .`, `lua-language-server --check . --checklevel=Warning` and busted. |
 | `make coverage` | Added later, in PR #112. Runs busted with coverage, then the coverage floor. The git hook does not run it. CI's `lua` job does. |
-| `make tools` | `python3 -m pytest -m "not gates"`, then `check_version.py` as now. |
+| `make tools` | `python3 -m pytest -m "not gates"`, then `check_version.py` as now. A later change added `-n auto`, which needs `pytest-xdist`. |
 | `make gates` | New. Depends on `.factorio-api/stamp`. `python3 -m pytest -m gates`. |
 | `make check` | `make fast`, `make gates`, `make coverage` and `make ingame`. |
 | `make setup` | No change. It stays offline. |

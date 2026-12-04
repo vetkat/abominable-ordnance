@@ -38,7 +38,7 @@ The tools, on Arch Linux:
 
 ```bash
 sudo pacman -S lua52 lua52-busted luacheck luarocks lychee lua-language-server
-sudo pacman -S ruby nodejs npm python-pytest python-yaml poppler
+sudo pacman -S ruby nodejs npm python-pytest python-pytest-xdist python-yaml poppler
 gem install mdl
 luarocks --lua-version 5.2 install --local luacov
 npm ci
@@ -63,11 +63,11 @@ serena project create --language lua --index .
 | `make text` | mdl, the text check, lychee in offline mode | in `make fast`, CI job `text` |
 | `make lua` | Builds the API folder if needed, then luacheck, StyLua, LuaLS, busted under Lua 5.2 | in `make fast`, CI job `lua` |
 | `make coverage` | busted again with coverage, then the coverage floor | in `make check`, CI job `lua` |
-| `make tools` | pytest without the gate tests, `check_version.py` without a tag | in `make fast`, CI job `tools` |
+| `make tools` | pytest on all cores without the gate tests, `check_version.py` without a tag | in `make fast`, CI job `tools` |
 | `make gates` | The gate tests that need LuaLS, StyLua and the API folder | in `make check`, CI job `lua` |
 | `make api NAME=<name>` | Prints one Factorio API entry, or the closest names | before you use an API name |
 | `make format` | Rewrites the Lua files in the repository's format | before you stage Lua |
-| `make fast` | `make text`, `make lua`, `make tools`, at the same time | every commit (git hook) |
+| `make fast` | Each step of `make text`, `make lua` and `make tools`, at the same time | every commit (git hook) |
 | `make ingame` | The in-game tests in the headless server, base game only and with Space Age | CI job `ingame`, by hand |
 | `make check` | `make fast`, `make gates`, `make coverage`, `make ingame` | before a PR |
 | `make stamp` | Writes the review stamp for the staged files | after the review skills |

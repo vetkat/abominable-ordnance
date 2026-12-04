@@ -165,6 +165,11 @@ coverage floor moved from `make lua` to `make coverage`, which runs in
 `make check` and in the CI job `lua`. `make fast` runs its three targets
 at the same time.
 
+A third change made each step of the three targets a target of its own.
+So `make fast` runs all the steps at the same time. pytest runs on all
+cores with `pytest-xdist`. On the maintainer's machine, `make fast` then
+took about 7.5 seconds, where it took about 9.3 before.
+
 The PR checks (`pr_checks.py`) need a PR title and a list of changed files,
 so they run only in CI, outside Make.
 
