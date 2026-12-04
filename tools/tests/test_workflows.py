@@ -23,7 +23,8 @@ def test_make_fast_leaves_out_the_gate_tests():
     text = makefile()
     assert 'python3 -m pytest -m "not gates"' in text
     assert "python3 -m pytest -m gates" in text
-    assert "\ncheck: fast gates coverage ingame\n" in text
+    recipe = re.search(r"\ncheck:\n(?:\t.*\n)+", text)
+    assert recipe and "\t$(MAKE) --no-print-directory gates\n" in recipe.group(0)
 
 
 def test_lua_and_gates_depend_on_the_api_folder():

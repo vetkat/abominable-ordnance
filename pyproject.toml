@@ -4,5 +4,6 @@
 testpaths = ["tools/tests"]
 pythonpath = ["."]
 addopts = "-q"
-# make gates runs these. They need LuaLS, StyLua and the API folder.
-markers = ["gates: needs LuaLS, StyLua or the API folder; run by make gates"]
+# make gates runs these. They need LuaLS, StyLua and the API folder, or
+# they take about a second, which is too long for the git hook.
+markers = ["gates: needs LuaLS, StyLua or the API folder, or is slow; run by make gates"]
