@@ -347,19 +347,31 @@ def test_make_check_runs_its_parts_one_at_a_time_under_j(tmp_path):
     assert order == ["fast", "gates", "coverage", "ingame"], parts
 
 
-@pytest.mark.parametrize("mode", ["", "base", "x; touch INJECTED", "$(touch INJECTED)", 'a" b',
-                                  "a'; touch INJECTED; '"])
-def test_make_ingame_gives_the_mode_to_the_script_as_one_word(tmp_path, mode):
-    # The shell of the recipe must not read MODE as code. tools/ingame.sh
-    # refuses a mode that it does not know.
+def ingame_mode(tmp_path, args, env):
+    """What make ingame gives to a stub of tools/ingame.sh: the number of
+    arguments, then one argument on each line."""
     script = tmp_path / "tools/ingame.sh"
     script.parent.mkdir()
     script.write_text('#!/bin/sh\nprintf "%s\\n" "$#" "$@" > seen\n', encoding="utf-8")
     script.chmod(0o755)
     shutil.copy(ROOT / "Makefile", tmp_path)
     (tmp_path / ".factorio-version").write_text("2.1.0\n", encoding="utf-8")
-    # Make reads $ in a variable on its command line, so $$ gives one $.
-    subprocess.run(["make", "MODE=" + mode.replace("$", "$$"), "ingame"], cwd=tmp_path,
-                   env=PLAIN_MAKE_ENV, capture_output=True, text=True, check=True)
-    assert (tmp_path / "seen").read_text(encoding="utf-8") == f"1\n{mode}\n"
+    subprocess.run(["make", *args, "ingame"], cwd=tmp_path, env=env,
+                   capture_output=True, text=True, check=True)
+    return (tmp_path / "seen").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("mode", ["", "base", "x; touch INJECTED", "$(touch INJECTED)", 'a" b',
+                                  "a'; touch INJECTED; '"])
+def test_make_ingame_gives_the_mode_to_the_script_as_one_word(tmp_path, mode):
+    # The shell of the recipe must not read MODE as code, and the script
+    # gets MODE as typed. tools/ingame.sh refuses a mode that it does not
+    # know.
+    assert ingame_mode(tmp_path, ["MODE=" + mode], PLAIN_MAKE_ENV) == f"1\n{mode}\n"
+    assert not (tmp_path / "INJECTED").exists()
+
+
+def test_make_does_not_expand_a_mode_from_the_environment(tmp_path):
+    mode = "$(shell touch INJECTED)"
+    assert ingame_mode(tmp_path, [], PLAIN_MAKE_ENV | {"MODE": mode}) == f"1\n{mode}\n"
     assert not (tmp_path / "INJECTED").exists()

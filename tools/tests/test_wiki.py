@@ -161,9 +161,46 @@ def test_an_empty_source_folder_leaves_the_wiki_alone(tmp_path):
 def test_make_wiki_publishes_a_commit_and_not_the_working_tree():
     makefile = (ROOT / "Makefile").read_text(encoding="utf-8")
     assert "WIKI_REF ?= $(shell git describe --tags --abbrev=0 --match 'v*')" in makefile
-    assert 'git archive "$(WIKI_REF)" wiki | tar -x -C build/wiki-src' in makefile
+    assert 'git archive "$$WIKI_SOURCE" wiki | tar -x -C build/wiki-src' in makefile
     assert ("tools/wiki.sh git@github.com:vetkat/abominable-ordnance.wiki.git "
             "build/wiki-src/wiki") in makefile
+
+
+# The fake git answers git describe with a tag. For git archive it logs
+# its arguments, one on each line, and writes an empty archive.
+FAKE_GIT = """#!/bin/sh
+case "$1" in
+  describe) echo v9.9.9 ;;
+  archive) printf '%s\\n' "$@" > archive.log; tar -c -T /dev/null ;;
+esac
+"""
+
+
+def make_wiki(tmp_path, *args):
+    """The arguments that make wiki gives to git archive."""
+    for name, text in (("bin/git", FAKE_GIT), ("tools/wiki.sh", "#!/bin/sh\n")):
+        path = tmp_path / name
+        path.parent.mkdir()
+        path.write_text(text, encoding="utf-8")
+        path.chmod(0o755)
+    shutil.copy(ROOT / "Makefile", tmp_path)
+    (tmp_path / ".factorio-version").write_text("2.1.0\n", encoding="utf-8")
+    env = {k: v for k, v in GIT_ENV.items() if k not in ("MAKEFLAGS", "MFLAGS", "MAKELEVEL")}
+    env["PATH"] = f"{tmp_path / 'bin'}{os.pathsep}{env['PATH']}"
+    subprocess.run(["make", *args, "wiki"], cwd=tmp_path, env=env, check=True,
+                   capture_output=True, text=True)
+    return (tmp_path / "archive.log").read_text(encoding="utf-8").splitlines()
+
+
+def test_make_wiki_takes_the_latest_release_tag_without_a_ref(tmp_path):
+    assert make_wiki(tmp_path) == ["archive", "v9.9.9", "wiki"]
+
+
+def test_make_wiki_gives_the_ref_to_git_as_one_word(tmp_path):
+    # The shell of the recipe must not read WIKI_REF as code.
+    ref = 'x"; touch INJECTED; echo "'
+    assert make_wiki(tmp_path, "WIKI_REF=" + ref) == ["archive", ref, "wiki"]
+    assert not (tmp_path / "INJECTED").exists()
 
 
 def workflow(name):

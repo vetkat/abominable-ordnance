@@ -116,8 +116,9 @@ gates: $(API)/stamp
 
 ## MODE=base or MODE=space-age runs one mode; empty runs both. The
 ## recipe reads the mode from the environment, so the shell never parses
-## it. Make expands MODE, so write $$ for a $.
-ingame: export INGAME_MODE := $(MODE)
+## it. The script gets MODE as typed: $(value) stops make from expanding
+## it here. Make still expands a variable on its own command line.
+ingame: export INGAME_MODE := $(value MODE)
 ingame:
 	tools/ingame.sh "$$INGAME_MODE"
 
@@ -139,8 +140,11 @@ package:
 ## Publishes wiki/ to the GitHub wiki by hand, from a commit and not from
 ## the working tree. A release publishes it too (wiki.yml). The default is
 ## the latest release tag. WIKI_REF=origin/main publishes unreleased pages.
+## The recipe reads the ref from the environment, so the shell never
+## parses it. Only this target asks git for the tag.
 WIKI_REF ?= $(shell git describe --tags --abbrev=0 --match 'v*')
+wiki: export WIKI_SOURCE = $(WIKI_REF)
 wiki:
 	rm -rf build/wiki-src && mkdir -p build/wiki-src
-	git archive "$(WIKI_REF)" wiki | tar -x -C build/wiki-src
+	git archive "$$WIKI_SOURCE" wiki | tar -x -C build/wiki-src
 	tools/wiki.sh git@github.com:vetkat/abominable-ordnance.wiki.git build/wiki-src/wiki
