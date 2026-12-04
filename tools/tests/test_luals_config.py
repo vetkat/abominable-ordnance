@@ -99,3 +99,24 @@ def test_main_replaces_a_link_and_leaves_the_file_behind_it(tmp_path):
     assert other.read_text(encoding="utf-8") == "keep"
     assert not target.is_symlink()
     assert json.loads(target.read_text(encoding="utf-8")) == {"workspace.ignoreDir": ["spec"]}
+
+
+def test_main_leaves_the_other_name_of_a_hard_link(tmp_path):
+    source = tmp_path / ".luarc.json"
+    source.write_text("{}", encoding="utf-8")
+    other = tmp_path / "other.json"
+    other.write_text("keep", encoding="utf-8")
+    target = tmp_path / "luarc.check.json"
+    target.hardlink_to(other)
+    assert luals_config.main([str(source), str(target)]) == 0
+    assert other.read_text(encoding="utf-8") == "keep"
+
+
+def test_main_does_not_make_the_file_that_a_broken_link_names(tmp_path):
+    source = tmp_path / ".luarc.json"
+    source.write_text("{}", encoding="utf-8")
+    other = tmp_path / "other.json"
+    target = tmp_path / "luarc.check.json"
+    target.symlink_to(other)
+    assert luals_config.main([str(source), str(target)]) == 0
+    assert not other.exists() and target.is_file() and not target.is_symlink()
