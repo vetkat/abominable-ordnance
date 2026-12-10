@@ -8,5 +8,10 @@
     "cspell": "10.4.1",
     "factorio-test-cli": "3.9.0",
     "factoriomod-debug": "2.1.9"
+  },
+  "overrides": {
+    "factorio-test-cli": {
+      "minimatch": "^11.0.8"
+    }
   }
 }
