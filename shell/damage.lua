@@ -462,9 +462,9 @@ end
 -- Runs up to detonation_batch detonations of the main queue.
 --
 -- The atomic detonations wait in a queue of their own, which
--- Damage.run_atomic runs. An atomic blast is costly, so one goes off at
--- most once per Balance.atomic.gap ticks. A waiting atomic blast must
--- not hold up the other death effects, so they keep this queue.
+-- Damage.run_atomic runs. At most one atomic blast goes off in each
+-- Balance.atomic.gap ticks. The main queue runs several detonations in
+-- a tick, so the atomic blasts keep a queue of their own.
 function Damage.run_detonations()
   Damage.ensure_storage()
   drain("detonations", Balance.payload_damage.detonation_batch)

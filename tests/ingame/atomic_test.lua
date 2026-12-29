@@ -186,7 +186,7 @@ local function count(calls, payload)
   return n
 end
 
-test("atomic blasts wait for the gap, and grenades do not wait", function()
+test("one atomic blast goes off per gap, and grenades do not wait", function()
   local spot = Helpers.at({ 4900.5, 10000.5 })
   local gap = Balance.atomic.gap
   local start = 1000
@@ -205,6 +205,9 @@ test("atomic blasts wait for the gap, and grenades do not wait", function()
       local wrong = {}
       for t = start + 1, start + 4 * gap do
         local before = count(calls, "atomic")
+        -- The second call in the same tick must run nothing, also with
+        -- a gap of 1.
+        Damage.run_atomic(t)
         Damage.run_atomic(t)
         local fired = count(calls, "atomic") - before
         local due = (t - start) % gap == 0 and 1 or 0
@@ -369,6 +372,31 @@ test("an atomic monster keeps its sticker and its light when it goes feral", fun
     assert(unit.force.name == Names.FERAL, "the monster belongs to " .. unit.force.name)
     assert(stickers == 1, stickers .. " atomic stickers")
     assert(lights == 1, lights .. " lights on the monster")
+  end)
+end)
+
+-- The whole path of a larva with two payloads, as a player sees it: the
+-- larva spoils, the monster lives, the monster dies. Poison hurts no
+-- building, so only the atomic blast can hurt the chest.
+test("a monster with an atomic bomb and poison sets off both where it dies", function()
+  local spot = { 6000.5, 10000.5 }
+  Helpers.arena(surface(), spot, ARENA)
+  local chest = Helpers.chest(surface(), { spot[1] + 8, spot[2] })
+  hatch(spot, "ao-biter-larva-atomic-poison", function(unit)
+    local stickers, lights = Helpers.stickers_of(unit, Names.ATOMIC_STICKER), lights_on(unit)
+    local trail = storage.trails[unit.unit_number]
+    unit.die()
+    after_ticks(Balance.atomic.gap + BLAST_TICKS, function()
+      local clouds = Helpers.count_named(Names.CLOUD, spot, 5)
+      local hurt = Helpers.hurt(chest)
+      Helpers.destroy_all({ chest })
+      Helpers.put_out(spot)
+      assert(stickers == 1, stickers .. " atomic stickers")
+      assert(lights == 1, lights .. " lights on the monster")
+      assert(trail, "the monster is not in the live pass")
+      assert(clouds >= 1, "no poison cloud at the death spot")
+      assert(hurt, "the atomic blast left the chest untouched")
+    end)
   end)
 end)
 
