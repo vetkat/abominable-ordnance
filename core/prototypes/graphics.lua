@@ -23,9 +23,40 @@ function Graphics.tech_path(file)
   return MOD .. "graphics/technology/" .. file
 end
 
--- The icons of a technology: its 256 px art.
-function Graphics.tech_icon(file)
-  return { { icon = Graphics.tech_path(file), icon_size = 256 } }
+-- The icons of a technology: its 256 px art, and a mark on it when the
+-- caller gives one.
+function Graphics.tech_icon(file, mark)
+  return { { icon = Graphics.tech_path(file), icon_size = 256 }, mark }
+end
+
+-- A mark on a technology icon. In the 256 px frame, the game draws a
+-- layer icon_size * scale * 2 wide, and a shift counts double. The
+-- last field lets the layer reach past the frame.
+local function tech_mark(icon, icon_size, scale, shift)
+  return {
+    icon = icon,
+    icon_size = icon_size,
+    scale = scale,
+    shift = { shift, shift },
+    floating = true,
+  }
+end
+
+-- The 64 px icon of an item as a mark at the bottom right of a
+-- technology icon, 112 px wide in the frame.
+function Graphics.item_mark(icon)
+  return tech_mark(icon, 64, 0.875, 32)
+end
+
+-- The vanilla mark for more capacity, placed as the vanilla game places
+-- its marks.
+function Graphics.capacity_mark()
+  return tech_mark(
+    "__core__/graphics/icons/technology/constants/constant-capacity.png",
+    128,
+    0.5,
+    50
+  )
 end
 
 -- A small icon in a corner of another icon. shift is { 8, 8 } for the
