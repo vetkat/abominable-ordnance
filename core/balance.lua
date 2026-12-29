@@ -53,9 +53,11 @@ return {
   orifices_research = { count = 750, time = 30 },
   nuclear_research = { count = 1000, time = 45 },
   atomic = {
-    -- Ticks between two atomic blasts. Each blast waits for its own gap,
-    -- so that many atomic deaths do not go off in one tick.
-    gap = 30,
+    -- Ticks between two atomic blasts. With 1, the atomic deaths of one
+    -- moment go off on ticks in a row, and a player sees one moment. The
+    -- maintainer chose 1 in the play test of 2026-12-29 and accepts the
+    -- cost: a wave of blasts slows the game while its effects run.
+    gap = 1,
     rocket_speed = 1,
     -- The movement modifier of an atomic monster.
     speed = 0.6,

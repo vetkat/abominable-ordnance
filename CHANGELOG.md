@@ -30,12 +30,17 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   with a second payload. An atomic monster glows and walks slowly. Its
   death sets off the vanilla atomic blast, and a fallout then hurts
   creatures and plants for three minutes. Atomic deaths that happen
-  together go off one after the other, half a second apart.
+  together go off on game ticks in a row, so they look like one moment.
+  Many blasts at once can slow the game while they run.
 
 ### Changed
 
 - The loaded larvae, their warded versions and their ward recipes now
   sit in a tab of their own.
+- The researches MOAR PAYLOADS, Expand Orifices 1 and Nuclear payload
+  each show a mark on their icon: a grenade, the vanilla capacity mark
+  and an atomic bomb. Before, the three had the same icon as Ordnance
+  loading.
 - The loading recipes no longer show on the player's crafting screen.
   They still show in the loading chamber. Loading by hand was never
   possible.

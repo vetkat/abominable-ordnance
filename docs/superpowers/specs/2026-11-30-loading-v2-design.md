@@ -161,7 +161,7 @@ fallback:
 | --- | --- |
 | A script can create `fire-flame-on-tree` on a tree, and the fire then spreads by the vanilla rules | The fire burst deals its hits to the trees and sets none alight |
 | A script can create `atomic-rocket` at a position for the tamed force and for the feral force. Its blast hurts natives, players, the monsters of its own force and rocks, also with friendly fire off | The vanilla `nuke-explosion` as a picture, and one script hit with the `atomic_fallback` numbers, the classes of `explosive` and `explosion` damage |
-| Ten atomic blasts on ten ticks in a row add at most 5 ms to the mean update time, measured until the last blast's effects end | `atomic.gap` rises until the mean is below 5 ms |
+| Ten atomic blasts on ten ticks in a row add at most 5 ms to the mean update time, measured until the last blast's effects end | `atomic.gap` rises until the mean is below 5 ms. The probe failed, and the maintainer chose 30. In the play test of 2026-12-29 the maintainer chose 1 and accepted the cost |
 | The mod's slow sticker slows a car, a tank, a spider-vehicle and a spider-unit | Slow only the mobile targets that the probe shows slower. Record the rest in Risks |
 | A second sticker of the same prototype on one target renews the first and adds no entity | The slow aura skips a target that already has the sticker |
 | A sticker with the longest duration that the field takes (4 294 967 295 ticks) keeps a unit slow, and shows no picture when it has none | Renew a shorter sticker in the feral batch check, which already visits every loaded monster |

@@ -174,22 +174,29 @@ local function ordnance_loading(recipes)
   })
 end
 
--- A loading research with the icon of Ordnance loading, the count and
--- time of research, and packs, or LATE_PACKS when packs is nil. It
--- unlocks recipes. It returns nil for an empty recipe list.
-local function loading_tech(name, research, recipes, prerequisites, packs)
+-- A loading research with the art of Ordnance loading and a mark of its
+-- own. It has the count and time of research, and packs, or LATE_PACKS
+-- when packs is nil. It unlocks recipes. It returns nil for an empty
+-- recipe list.
+local function loading_tech(name, research, recipes, prerequisites, mark, packs)
   if #recipes == 0 then
     return nil
   end
   return Common.technology({
     name = name,
-    icons = Graphics.tech_icon("ordnance-loading.png"),
+    icons = Graphics.tech_icon("ordnance-loading.png", mark),
     prerequisites = prerequisites,
     count = research.count,
     time = research.time,
     packs = packs or LATE_PACKS,
     unlocks = Common.names(recipes),
   })
+end
+
+-- The mark of a research that stands for a payload: the vanilla icon of
+-- the payload's item.
+local function payload_mark(payload)
+  return Graphics.item_mark(Payloads.icons({ payload })[1])
 end
 
 -- More payloads unlocks the grenade and cluster recipes. It needs
@@ -202,14 +209,26 @@ local function more_payloads(recipes, technologies)
       prerequisites[#prerequisites + 1] = name
     end
   end
-  return loading_tech(Names.MORE_TECH, Balance.more_payloads_research, recipes, prerequisites)
+  return loading_tech(
+    Names.MORE_TECH,
+    Balance.more_payloads_research,
+    recipes,
+    prerequisites,
+    payload_mark("grenade")
+  )
 end
 
 -- Expand Orifices I unlocks the recipes of two payloads. It needs More
 -- payloads when has_more is true, or Ordnance loading when it is not.
 local function expand_orifices(recipes, has_more)
   local parent = has_more and Names.MORE_TECH or Names.ORDNANCE_TECH
-  return loading_tech(Names.ORIFICES_TECH, Balance.orifices_research, recipes, { parent })
+  return loading_tech(
+    Names.ORIFICES_TECH,
+    Balance.orifices_research,
+    recipes,
+    { parent },
+    Graphics.capacity_mark()
+  )
 end
 
 -- The names of the science packs of a research, in the order of its
@@ -247,6 +266,7 @@ local function nuclear_payload(recipes, parent, atomic_research)
     Balance.nuclear_research,
     recipes,
     prerequisites,
+    payload_mark("atomic"),
     Ordnance.pack_names(atomic_research)
   )
 end
