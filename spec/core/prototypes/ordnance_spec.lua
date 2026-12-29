@@ -133,6 +133,19 @@ describe("the ordnance prototypes", function()
     )
   end)
 
+  it("give each later loading research that art with a mark of its own", function()
+    local by_name = build()
+    local art = { icon = Graphics.tech_path("ordnance-loading.png"), icon_size = 256 }
+    local marks = {
+      [Names.MORE_TECH] = Graphics.item_mark("__base__/graphics/icons/grenade.png"),
+      [Names.ORIFICES_TECH] = Graphics.capacity_mark(),
+      [Names.NUCLEAR_TECH] = Graphics.item_mark("__base__/graphics/icons/atomic-bomb.png"),
+    }
+    for name, mark in pairs(marks) do
+      assert.are.same({ art, mark }, by_name["technology/" .. name].icons, name)
+    end
+  end)
+
   it("make larvae that hatch one monster each, with the egg's effect", function()
     local larva = build()["item/ao-biter-larva"]
     assert.are.equal(20, larva.stack_size)
@@ -910,9 +923,10 @@ describe("the larvae with two payloads", function()
       by_name["technology/" .. Names.MORE_TECH].unit.ingredients,
       tech.unit.ingredients
     )
+    -- The two researches share the art, and each has a table of its own.
     local more_icons = by_name["technology/" .. Names.MORE_TECH].icons
-    assert.are.same(more_icons, tech.icons)
-    assert.are_not.equal(more_icons, tech.icons)
+    assert.are.same(more_icons[1], tech.icons[1])
+    assert.are_not.equal(more_icons[1], tech.icons[1])
   end)
 
   it("build nothing with a payload that is left out", function()

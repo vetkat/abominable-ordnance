@@ -37,6 +37,10 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
 
 - The loaded larvae, their warded versions and their ward recipes now
   sit in a tab of their own.
+- The researches MOAR PAYLOADS, Expand Orifices 1 and Nuclear payload
+  each show a mark on their icon: a grenade, the vanilla capacity mark
+  and an atomic bomb. Before, the three had the same icon as Ordnance
+  loading.
 - The loading recipes no longer show on the player's crafting screen.
   They still show in the loading chamber. Loading by hand was never
   possible.

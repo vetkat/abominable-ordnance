@@ -283,6 +283,25 @@ describe("the graphics module", function()
     )
   end)
 
+  -- In the 256 px frame of a technology icon, a layer is
+  -- icon_size * scale * 2 wide, and a shift counts double.
+  it("makes a mark from an item icon for the bottom right of a technology icon", function()
+    assert.are.same(
+      { icon = "x.png", icon_size = 64, scale = 0.875, shift = { 32, 32 }, floating = true },
+      Graphics.item_mark("x.png")
+    )
+  end)
+
+  it("places the capacity mark as the vanilla game does", function()
+    assert.are.same({
+      icon = "__core__/graphics/icons/technology/constants/constant-capacity.png",
+      icon_size = 128,
+      scale = 0.5,
+      shift = { 50, 50 },
+      floating = true,
+    }, Graphics.capacity_mark())
+  end)
+
   it("rejects an unknown machine", function()
     assert.has_error(function()
       Graphics.machine("furnace", 3)
