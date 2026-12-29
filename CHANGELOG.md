@@ -30,7 +30,8 @@ mod uses [semantic versioning](https://semver.org/spec/v2.0.0.html).
   with a second payload. An atomic monster glows and walks slowly. Its
   death sets off the vanilla atomic blast, and a fallout then hurts
   creatures and plants for three minutes. Atomic deaths that happen
-  together go off one after the other, half a second apart.
+  together go off on game ticks in a row, so they look like one moment.
+  Many blasts at once can slow the game while they run.
 
 ### Changed
 

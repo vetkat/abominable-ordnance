@@ -54,8 +54,9 @@ death effect and a landing spare nobody.
 
 A nest counts as a building. Poison, tesla and the fallout do not hurt it.
 
-Several atomic monsters that die together go off one after the other,
-half a second apart. No vanilla entity resists fallout damage.
+Several atomic monsters that die together go off at almost the same
+moment, one on each game tick. Many blasts at once can slow the game
+while they run. No vanilla entity resists fallout damage.
 
 A slowdown works on biters, spitters, characters, cars, tanks,
 spidertrons and pentapods. It does not work on trains, worms or
@@ -108,7 +109,7 @@ within the same radius.
 
 The monster then bursts out at the nearest free spot within 8 tiles.
 With no free spot, for example in water, each payload of the larva goes
-off on the spot. An atomic bomb can wait its turn, up to half a second
-for each atomic blast before it.
+off on the spot. An atomic bomb can wait its turn, one game tick for
+each atomic blast before it.
 
 Loaded monsters can attack you: see [Feral monsters](Feral-monsters).

@@ -793,7 +793,7 @@ describe("the atomic payload", function()
 
   it("keeps its numbers in the balance table", function()
     assert.is_nil(Balance.payload_damage.atomic)
-    assert.are.equal(30, Balance.atomic.gap)
+    assert.are.equal(1, Balance.atomic.gap)
     assert.are.same({ count = 1000, time = 45 }, Balance.nuclear_research)
   end)
 end)
